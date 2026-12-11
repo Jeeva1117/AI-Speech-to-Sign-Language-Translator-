@@ -43,7 +43,9 @@
       <nav class="nav-pills">
         <span class="pill active" id="nav-live">Live</span>
         <span class="pill" id="nav-demo">Demo</span>
+        <span class="pill" id="nav-recognizer" title="Upload ISL Sign Video or Holistic Landmarks for AI Recognition">Sign Recognizer</span>
         <span class="pill" id="nav-dataset">Dataset Hub</span>
+        <span class="pill" id="nav-telemetry" title="Microsoft-Style Pipeline Observability & Structured Telemetry">Telemetry</span>
         <span class="pill" id="nav-debug" title="Toggle Skeleton Rig & ASL Signing Space">Debug Rig</span>
       </nav>
 
@@ -92,11 +94,49 @@
         </div>
       </div>
 
+      <!-- Target Sign Language & Translation Engine Mode -->
+      <div class="field-group">
+        <label class="field-label" for="target-language-select">Target Sign Language</label>
+        <select class="text-input select-input" id="target-language-select">
+          <option value="ISL" selected>Indian Sign Language (ISL · INCLUDE)</option>
+          <option value="ASL">American Sign Language (ASL · WLASL)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="translation-mode-select">Translation Engine Mode</label>
+        <select class="text-input select-input" id="translation-mode-select">
+          <option value="ASL_GRAMMATICAL" selected>Grammatical (Natural Sign Grammar)</option>
+          <option value="WORD_BY_WORD_DEMO">Word-by-Word Demo (Verbatim)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="speech-provider-select">Speech Provider (ASR)</label>
+        <select class="text-input select-input" id="speech-provider-select">
+          <option value="local_whisper" selected>Local Whisper (Offline, Default)</option>
+          <option value="azure_speech">Microsoft Azure Speech SDK</option>
+        </select>
+      </div>
+
       <!-- Manual input -->
       <div class="field-group">
         <label class="field-label" for="manual-input">Or Type Directly</label>
         <input class="text-input" id="manual-input" type="text"
-               placeholder="e.g. I am going to school and I am happy" />
+               placeholder="e.g. Good morning how are you" />
+      </div>
+
+      <!-- Audio Upload -->
+      <div class="field-group audio-upload-group">
+        <label class="field-label">Or Upload Audio (.wav, .mp3, .m4a, .webm, .ogg, .flac)</label>
+        <div class="audio-upload-row">
+          <input type="file" id="audio-file-input"
+                 accept=".wav,.mp3,.m4a,.webm,.ogg,.flac,.aac,.mp4" hidden />
+          <button class="btn btn-ghost" id="btn-upload-audio" type="button">
+            📁 Upload Speech Audio
+          </button>
+        </div>
+        <div class="audio-upload-status" id="audio-upload-status" hidden></div>
       </div>
 
       <!-- Buttons -->
@@ -112,8 +152,9 @@
 
       <!-- Gloss + Chunks display -->
       <div class="gloss-section" id="gloss-section" hidden>
-        <label class="field-label">ASL Gloss Chunks</label>
+        <label class="field-label" id="gloss-section-label">ISL Gloss Chunks</label>
         <div class="chunks-list" id="chunks-list"></div>
+        <div class="unsupported-warning" id="unsupported-warning" hidden></div>
         <label class="field-label" style="margin-top:10px">Animation Queue</label>
         <div class="queue-chips" id="queue-chips"></div>
       </div>
@@ -171,9 +212,10 @@
 
       <!-- Playback bar -->
       <div class="playback-bar glass">
-        <button class="pb-btn" id="pb-play"  title="Play"  disabled>▶</button>
-        <button class="pb-btn" id="pb-pause" title="Pause" disabled>⏸</button>
-        <button class="pb-btn" id="pb-stop"  title="Stop"  disabled>⏹</button>
+        <button class="pb-btn" id="pb-play"   title="Play / Resume" disabled>▶</button>
+        <button class="pb-btn" id="pb-pause"  title="Pause"         disabled>⏸</button>
+        <button class="pb-btn" id="pb-stop"   title="Stop"          disabled>⏹</button>
+        <button class="pb-btn" id="pb-replay" title="Replay"        disabled>↻</button>
         <div class="pb-speed">
           <label>Speed</label>
           <input type="range" id="speed-slider" min="0.25" max="2" step="0.25" value="1" />
@@ -309,9 +351,225 @@
     </div>
   </div>
 
+  <!-- ══════════ MICROSOFT PIPELINE TELEMETRY MODAL ══════════ -->
+  <div class="modal-backdrop" id="telemetry-modal" hidden>
+    <div class="modal-card glass telemetry-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge msft-badge">MICROSOFT RESEARCH ARCHITECTURE</span>
+          <h2 class="modal-title">Speech-to-Sign Pipeline Telemetry Inspector</h2>
+        </div>
+        <button class="modal-close-btn" id="telemetry-modal-close" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="telemetry-summary-banner">
+          <div class="tsb-item">
+            <span class="tsb-label">Active Speech Provider</span>
+            <span class="tsb-val badge-provider" id="telem-provider-badge">Local Whisper (Offline)</span>
+          </div>
+          <div class="tsb-item">
+            <span class="tsb-label">TrueText Status</span>
+            <span class="tsb-val text-success" id="telem-truetext-badge">Active & Ready</span>
+          </div>
+          <div class="tsb-item">
+            <span class="tsb-label">Signing Space</span>
+            <span class="tsb-val text-success">Frontal Z > +0.15m</span>
+          </div>
+          <div class="tsb-item">
+            <span class="tsb-label">Total Latency</span>
+            <span class="tsb-val font-mono" id="telem-latency-total">– ms</span>
+          </div>
+        </div>
+
+        <div class="stages-timeline" id="stages-timeline">
+          <!-- Stage 1 -->
+          <div class="stage-card glass-inner" id="stage-card-1">
+            <div class="stage-header">
+              <span class="stage-num">STAGE 1</span>
+              <span class="stage-name">Audio Microphone Capture</span>
+              <span class="stage-status-chip chip-success" id="stg-1-status">READY</span>
+            </div>
+            <div class="stage-details font-mono" id="stg-1-details">
+              16kHz Mono PCM AudioContext Stream. Ready for speech input.
+            </div>
+          </div>
+
+          <!-- Stage 2 -->
+          <div class="stage-card glass-inner" id="stage-card-2">
+            <div class="stage-header">
+              <span class="stage-num">STAGE 2</span>
+              <span class="stage-name">Speech-to-Text Recognition (ASR)</span>
+              <span class="stage-status-chip chip-neutral" id="stg-2-status">IDLE</span>
+            </div>
+            <div class="stage-details font-mono" id="stg-2-details">
+              Raw transcript will appear here upon speaking.
+            </div>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="stage-card glass-inner" id="stage-card-3">
+            <div class="stage-header">
+              <span class="stage-num">STAGE 3</span>
+              <span class="stage-name">Microsoft TrueText Conversational Cleaning</span>
+              <span class="stage-status-chip chip-neutral" id="stg-3-status">IDLE</span>
+            </div>
+            <div class="stage-details font-mono" id="stg-3-details">
+              Strips conversational disfluencies ("um", "uh", "like") and repetition false starts.
+            </div>
+          </div>
+
+          <!-- Stage 4 -->
+          <div class="stage-card glass-inner" id="stage-card-4">
+            <div class="stage-header">
+              <span class="stage-num">STAGE 4</span>
+              <span class="stage-name">Context-Aware ASL Translation Planning</span>
+              <span class="stage-status-chip chip-neutral" id="stg-4-status">IDLE</span>
+            </div>
+            <div class="stage-details font-mono" id="stg-4-details">
+              Contextual grammar translation: copula drop, article removal, verb lemmatization.
+            </div>
+          </div>
+
+          <!-- Stage 5 -->
+          <div class="stage-card glass-inner" id="stage-card-5">
+            <div class="stage-header">
+              <span class="stage-num">STAGE 5</span>
+              <span class="stage-name">Dataset Reference Video & Signing Space Audit</span>
+              <span class="stage-status-chip chip-neutral" id="stg-5-status">IDLE</span>
+            </div>
+            <div class="stage-details font-mono" id="stg-5-details">
+              Verifies each sign against raw reference MP4s and canonical landmark sequences.
+            </div>
+          </div>
+
+          <!-- Stage 6 -->
+          <div class="stage-card glass-inner" id="stage-card-6">
+            <div class="stage-header">
+              <span class="stage-num">STAGE 6</span>
+              <span class="stage-name">Avatar Playback Controller Dispatch</span>
+              <span class="stage-status-chip chip-neutral" id="stg-6-status">IDLE</span>
+            </div>
+            <div class="stage-details font-mono" id="stg-6-details">
+              Dispatches animation sequence to 3D avatar rig with frontal space enforcement.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ISL SIGN RECOGNIZER MODAL ══════════ -->
+  <div class="modal-backdrop" id="recognizer-modal" hidden>
+    <div class="modal-card glass" style="max-width:760px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge">SIGN-TO-TEXT (ISL)</span>
+          <h2 class="modal-title">ISL Sign Recognition &amp; Live Webcam Inspector</h2>
+        </div>
+        <button class="modal-close-btn" id="recognizer-modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Model Version Selector + Threshold -->
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+          <div style="flex:1;min-width:220px;">
+            <label class="field-label" for="rec-model-version-select" style="margin-bottom:4px;display:block;">Active ISL Checkpoint</label>
+            <select class="text-input select-input" id="rec-model-version-select">
+              <option value="v2" selected>V2 BiLSTM · 360-dim Hands+Pose (Recommended)</option>
+              <option value="v1">V1 CNN-LSTM · 426-dim Hands+Pose+Face (Legacy)</option>
+            </select>
+          </div>
+          <div style="min-width:160px;">
+            <label class="field-label" for="rec-conf-threshold" style="margin-bottom:4px;display:block;">
+              Unknown Threshold: <span id="rec-conf-threshold-val" class="font-mono">45%</span>
+            </label>
+            <input type="range" id="rec-conf-threshold" min="20" max="80" value="45" style="width:100%;" />
+          </div>
+        </div>
+
+        <!-- Mode Switcher (Sign-to-Text Webcam vs File Upload) -->
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <button class="btn btn-primary" id="btn-tab-webcam" type="button">Live Webcam (Sign-to-Text)</button>
+          <button class="btn btn-ghost" id="btn-tab-upload" type="button">Upload Video / Parquet</button>
+        </div>
+
+        <!-- Panel 1: Live Webcam Sign-to-Text -->
+        <div id="rec-webcam-panel">
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px;">
+            <div style="flex:1;min-width:260px;background:rgba(0,0,0,0.35);border-radius:12px;overflow:hidden;position:relative;aspect-ratio:4/3;">
+              <video id="rec-webcam-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;"></video>
+              <canvas id="rec-webcam-canvas" width="320" height="240" hidden></canvas>
+              <div id="rec-webcam-overlay" style="position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;">
+                <span id="rec-webcam-status" class="chip" style="background:rgba(15,23,42,0.85);">Camera OFF</span>
+                <span id="rec-webcam-hand-badge" class="chip" style="background:rgba(15,23,42,0.85);">Hands: –</span>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="btn-webcam-start" type="button">Start Webcam</button>
+                <button class="btn btn-ghost" id="btn-webcam-stop" type="button" disabled>Stop Webcam</button>
+                <button class="btn btn-ghost" id="btn-webcam-clear" type="button">Clear Text</button>
+              </div>
+              <div id="rec-webcam-metrics" class="font-mono" style="font-size:0.76rem;color:var(--clr-text-muted);">
+                Buffer: 0/64 | FPS: 0.0 | Pipeline: – ms
+              </div>
+              <div class="glass-inner" style="padding:12px;border-radius:10px;">
+                <span style="font-size:0.72rem;color:var(--clr-text-muted);display:block;">STABILIZED SIGN (SIGN-TO-TEXT)</span>
+                <strong id="rec-webcam-stable-sign" style="font-size:1.55rem;color:var(--clr-accent);display:block;margin:2px 0;">–</strong>
+                <div id="rec-webcam-raw-info" class="font-mono" style="font-size:0.76rem;color:var(--clr-text-muted);">
+                  Raw window: – | Conf: –
+                </div>
+              </div>
+              <div id="rec-webcam-top5" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+          </div>
+
+          <div class="glass-inner" style="padding:12px;border-radius:10px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:0.75rem;color:var(--clr-text-muted);">RECOGNIZED SIGN-TO-TEXT STREAM</span>
+              <button class="btn btn-ghost" id="btn-send-transcript-avatar" type="button" style="padding:4px 10px;font-size:0.76rem;" hidden>Send to Avatar</button>
+            </div>
+            <div id="rec-sign-transcript" class="font-mono" style="min-height:28px;font-size:0.95rem;color:var(--clr-text);">
+              Start webcam and perform an ISL sign in front of the camera…
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Upload Video / Parquet -->
+        <div id="rec-upload-panel" hidden>
+          <p style="color:var(--clr-text-muted);font-size:0.9rem;margin-bottom:14px;">
+            Upload an Indian Sign Language video (<code>.mp4</code>, <code>.webm</code>) or Holistic landmark file (<code>.parquet</code>) to run classification with confidence thresholding.
+          </p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;">
+            <input type="file" id="rec-file-input" accept=".mp4,.webm,.avi,.mov,.parquet" class="text-input" style="flex:1;min-width:220px;" />
+            <button class="btn btn-primary" id="btn-run-recognize" type="button">Recognize Sign</button>
+          </div>
+          <div id="rec-result-box" class="glass-inner" style="padding:16px;border-radius:12px;" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div>
+                <span style="font-size:0.75rem;color:var(--clr-text-muted);display:block;">PREDICTED ISL SIGN</span>
+                <strong id="rec-pred-sign" style="font-size:1.5rem;color:var(--clr-accent);">–</strong>
+              </div>
+              <div style="text-align:right;">
+                <span style="font-size:0.75rem;color:var(--clr-text-muted);display:block;">CONFIDENCE / LATENCY</span>
+                <strong id="rec-pred-conf" class="font-mono">–</strong>
+              </div>
+            </div>
+            <div id="rec-pred-reason" style="font-size:0.82rem;color:var(--clr-text-muted);margin-bottom:10px;"></div>
+            <div id="rec-top5-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+            <button class="btn btn-ghost" id="btn-play-recognized" type="button" hidden>Play Recognized Sign on Avatar</button>
+          </div>
+        </div>
+
+        <div id="rec-model-info" class="font-mono" style="margin-top:14px;font-size:0.76rem;color:var(--clr-text-muted);"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="alert" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=36"></script>
+  <script type="module" src="app.js?v=38"></script>
 
 </body>
 </html>

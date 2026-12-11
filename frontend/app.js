@@ -17,9 +17,17 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 /* ════════════════════════════════════════════════════════════
    CONFIG
 ════════════════════════════════════════════════════════════ */
+const _DEFAULT_ORIGIN = (typeof window !== 'undefined' && window.location &&
+  window.location.protocol.startsWith('http') &&
+  !['5500', '5173', '3000'].includes(String(window.location.port || '')))
+  ? window.location.origin
+  : 'http://127.0.0.1:8000';
+const _API_BASE = (typeof window !== 'undefined' && window.SIGNAI_API_BASE) || _DEFAULT_ORIGIN;
+const _WS_BASE  = _API_BASE.replace(/^http/i, 'ws');
+
 const CFG = {
-  API_BASE:             'http://127.0.0.1:8000',
-  WS_URL:               'ws://127.0.0.1:8000/ws/realtime',
+  API_BASE:             _API_BASE,
+  WS_URL:               `${_WS_BASE}/ws/realtime`,
   AVATAR_PATH:          '/assets/tahin_avatar/scene.gltf',
   FALLBACK_AVATAR_PATH: '/assets/avatar.glb',
   ANIM_BASE:            '/assets/animations/',
@@ -142,11 +150,6 @@ const ASL_SIGNS = {
   morning:  { attack: [0.3, -0.35, -1.3, -1.5, 0.2, -0.2, -0.5, -0.6, 0.03, 0.0], repeats: 1 },
   coffee:   { attack: [0.35, -0.35, -1.7, -1.7, 0.2, -0.2, -0.6, -0.6, 0.03, 0.0], repeats: 2 },
   tea:      { attack: [0.35, -0.3, -1.6, -1.8, 0.2, 0.1, -0.5, -0.6, 0.02, 0.0], repeats: 2 },
-  '1': { attack: [0.2, -0.25, -0.1, -1.8, 0.0, 0.3, 0.0, -0.6, 0.02, 0.0], repeats: 1 },
-  '2': { attack: [0.2, -0.25, -0.1, -1.8, 0.0, 0.3, 0.0, -0.6, 0.02, 0.0], repeats: 1 },
-  '3': { attack: [0.2, -0.25, -0.1, -1.8, 0.0, 0.3, 0.0, -0.6, 0.02, 0.0], repeats: 1 },
-  '4': { attack: [0.2, -0.25, -0.1, -1.8, 0.0, 0.3, 0.0, -0.6, 0.02, 0.0], repeats: 1 },
-  '5': { attack: [0.2, -0.25, -0.1, -1.8, 0.0, 0.3, 0.0, -0.6, 0.02, 0.0], repeats: 1 },
 };
 
 /* ════════════════════════════════════════════════════════════
@@ -468,6 +471,15 @@ class AvatarRenderer {
       if (n.isBone) boneSet.add(n);
     });
 
+    this._lUpperArm = null; this._rUpperArm = null;
+    this._lForearm  = null; this._rForearm  = null;
+    this._lForearmTwist = null; this._rForearmTwist = null;
+    this._lClavicle = null; this._rClavicle = null;
+    this._lHand     = null; this._rHand     = null;
+    this.spine      = null; this.headGroup  = null;
+    this._neck      = null;
+    this._lEye      = null; this._rEye      = null;
+
     const bones = [...boneSet];
     console.log('[SignAI] Skeleton scan – total bones found:', bones.length);
 
@@ -476,6 +488,16 @@ class AvatarRenderer {
 
     for (const bone of bones) {
       const n = nm(bone.name);
+
+      // Clavicle / shoulder collar
+      if (!this._lClavicle && (n.includes('leftshoulder') || n.includes('leftclavicle'))) {
+        this._lClavicle = bone;
+        console.log('[SignAI] 🦴 L.Clavicle →', bone.name);
+      }
+      if (!this._rClavicle && (n.includes('rightshoulder') || n.includes('rightclavicle'))) {
+        this._rClavicle = bone;
+        console.log('[SignAI] 🦴 R.Clavicle →', bone.name);
+      }
 
       // Left upper arm: LeftArm_013, LeftUpperArm, mixamorig:LeftArm
       if (!this._lUpperArm &&
@@ -491,19 +513,25 @@ class AvatarRenderer {
         this._rUpperArm = bone;
         console.log('[SignAI] 🦾 R.UpperArm →', bone.name);
       }
-      // Left forearm
+      // Left forearm + twist bone
       if (!this._lForearm &&
           (n.includes('leftforearm') || n.includes('lforearm') || n.includes('leftlowerarm') || n.includes('leftelbow')) &&
           !n.endsWith('1015') && !n.endsWith('2016')) {
         this._lForearm = bone;
         console.log('[SignAI] 💪 L.Forearm →', bone.name);
       }
-      // Right forearm
+      if (!this._lForearmTwist && (n.includes('leftforearm1') || n.endsWith('leftforearm1015'))) {
+        this._lForearmTwist = bone;
+      }
+      // Right forearm + twist bone
       if (!this._rForearm &&
           (n.includes('rightforearm') || n.includes('rforearm') || n.includes('rightlowerarm') || n.includes('rightelbow')) &&
           !n.endsWith('1041') && !n.endsWith('2042')) {
         this._rForearm = bone;
         console.log('[SignAI] 💪 R.Forearm →', bone.name);
+      }
+      if (!this._rForearmTwist && (n.includes('rightforearm1') || n.endsWith('rightforearm1041'))) {
+        this._rForearmTwist = bone;
       }
       // Left hand / wrist
       if (!this._lHand &&
@@ -524,12 +552,19 @@ class AvatarRenderer {
         this.spine = bone;
         console.log('[SignAI] 🫀 Spine →', bone.name);
       }
+      // Neck
+      if (!this._neck && n.includes('neck') && !n.includes('neck1') && !n.includes('neck2')) {
+        this._neck = bone;
+      }
       // Head
       if (!this.headGroup && (n.includes('head') || n.includes('headjnt') || n.includes('bip001head')) &&
           !n.includes('top') && !n.includes('end')) {
         this.headGroup = bone;
         console.log('[SignAI] 👤 Head →', bone.name);
       }
+      // Eyes for subtle non-manual gaze alignment
+      if (!this._lEye && n.includes('lefteye')) this._lEye = bone;
+      if (!this._rEye && n.includes('righteye')) this._rEye = bone;
     }
 
     // Finger mapping for detailed 5-digit sign articulation
@@ -720,6 +755,14 @@ class AvatarRenderer {
       rFY: this._rForearm ? this._rForearm.rotation.y : 0,
       lFZ: this._lForearm ? this._lForearm.rotation.z : 0,
       rFZ: this._rForearm ? this._rForearm.rotation.z : 0,
+      lFTY: this._lForearmTwist ? this._lForearmTwist.rotation.y : 0,
+      rFTY: this._rForearmTwist ? this._rForearmTwist.rotation.y : 0,
+      lCLX: this._lClavicle ? this._lClavicle.rotation.x : 0,
+      lCLY: this._lClavicle ? this._lClavicle.rotation.y : 0,
+      lCLZ: this._lClavicle ? this._lClavicle.rotation.z : 0,
+      rCLX: this._rClavicle ? this._rClavicle.rotation.x : 0,
+      rCLY: this._rClavicle ? this._rClavicle.rotation.y : 0,
+      rCLZ: this._rClavicle ? this._rClavicle.rotation.z : 0,
       lHX: this._lHand ? this._lHand.rotation.x : 0,
       rHX: this._rHand ? this._rHand.rotation.x : 0,
       lHY: this._lHand ? this._lHand.rotation.y : 0,
@@ -729,14 +772,60 @@ class AvatarRenderer {
       spX: this.spine ? this.spine.rotation.x : 0,
       spY: this.spine ? this.spine.rotation.y : 0,
       spZ: this.spine ? this.spine.rotation.z : 0,
+      nkX: this._neck ? this._neck.rotation.x : 0,
+      nkY: this._neck ? this._neck.rotation.y : 0,
+      nkZ: this._neck ? this._neck.rotation.z : 0,
       hdX: this.headGroup ? this.headGroup.rotation.x : 0,
       hdY: this.headGroup ? this.headGroup.rotation.y : 0,
       hdZ: this.headGroup ? this.headGroup.rotation.z : 0,
+      lEyeX: this._lEye ? this._lEye.rotation.x : 0,
+      lEyeY: this._lEye ? this._lEye.rotation.y : 0,
+      rEyeX: this._rEye ? this._rEye.rotation.x : 0,
+      rEyeY: this._rEye ? this._rEye.rotation.y : 0,
     };
 
     console.log(this._isRiggedGLB
-      ? `[SignAI] ✅ 3D Avatar skeleton fully mapped (${bones.length} bones, fingers active)`
+      ? `[SignAI] ✅ 3D Avatar skeleton fully mapped (${bones.length} bones, fingers+wrist+clavicle+head active)`
       : '[SignAI] ⚠️ Virtual animation groups in use');
+  }
+
+  _captureCurrentPose() {
+    const r = this._bindPose || {};
+    return {
+      lUX: this._lUpperArm ? this._lUpperArm.rotation.x : (r.lUX || 0),
+      lUY: this._lUpperArm ? this._lUpperArm.rotation.y : (r.lUY || 0),
+      lUZ: this._lUpperArm ? this._lUpperArm.rotation.z : (r.lUZ || 0),
+      rUX: this._rUpperArm ? this._rUpperArm.rotation.x : (r.rUX || 0),
+      rUY: this._rUpperArm ? this._rUpperArm.rotation.y : (r.rUY || 0),
+      rUZ: this._rUpperArm ? this._rUpperArm.rotation.z : (r.rUZ || 0),
+      lFX: this._lForearm ? this._lForearm.rotation.x : (r.lFX || 0),
+      lFY: this._lForearm ? this._lForearm.rotation.y : (r.lFY || 0),
+      lFZ: this._lForearm ? this._lForearm.rotation.z : (r.lFZ || 0),
+      rFX: this._rForearm ? this._rForearm.rotation.x : (r.rFX || 0),
+      rFY: this._rForearm ? this._rForearm.rotation.y : (r.rFY || 0),
+      rFZ: this._rForearm ? this._rForearm.rotation.z : (r.rFZ || 0),
+      lHX: this._lHand ? this._lHand.rotation.x : (r.lHX || 0),
+      lHY: this._lHand ? this._lHand.rotation.y : (r.lHY || 0),
+      lHZ: this._lHand ? this._lHand.rotation.z : (r.lHZ || 0),
+      rHX: this._rHand ? this._rHand.rotation.x : (r.rHX || 0),
+      rHY: this._rHand ? this._rHand.rotation.y : (r.rHY || 0),
+      rHZ: this._rHand ? this._rHand.rotation.z : (r.rHZ || 0),
+      lFTY: this._lForearmTwist ? this._lForearmTwist.rotation.y : (r.lFTY || 0),
+      rFTY: this._rForearmTwist ? this._rForearmTwist.rotation.y : (r.rFTY || 0),
+      lCLX: this._lClavicle ? this._lClavicle.rotation.x : (r.lCLX || 0),
+      lCLZ: this._lClavicle ? this._lClavicle.rotation.z : (r.lCLZ || 0),
+      rCLX: this._rClavicle ? this._rClavicle.rotation.x : (r.rCLX || 0),
+      rCLZ: this._rClavicle ? this._rClavicle.rotation.z : (r.rCLZ || 0),
+      spX: this.spine ? this.spine.rotation.x : (r.spX || 0),
+      spY: this.spine ? this.spine.rotation.y : (r.spY || 0),
+      spZ: this.spine ? this.spine.rotation.z : (r.spZ || 0),
+      nkX: this._neck ? this._neck.rotation.x : (r.nkX || 0),
+      nkY: this._neck ? this._neck.rotation.y : (r.nkY || 0),
+      nkZ: this._neck ? this._neck.rotation.z : (r.nkZ || 0),
+      hdX: this.headGroup ? this.headGroup.rotation.x : (r.hdX || 0),
+      hdY: this.headGroup ? this.headGroup.rotation.y : (r.hdY || 0),
+      hdZ: this.headGroup ? this.headGroup.rotation.z : (r.hdZ || 0),
+    };
   }
 
   _buildProceduralAvatar() {
@@ -947,15 +1036,27 @@ class AvatarRenderer {
     el.style.pointerEvents = 'none';
   }
 
-  playSign(signName, url, speed = 1.0, durationMs = CFG.SIGN_DURATION) {
+  playSign(signName, url, speed = 1.0, durationMs = CFG.SIGN_DURATION, targetLanguage = 'ASL', opts = {}) {
     return new Promise(async resolve => {
-      const key = (signName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const rawName = (signName || '').trim();
+      const lang = (targetLanguage || 'ASL').toUpperCase();
+      const isFingerspellToken = rawName.toLowerCase().startsWith('fs:') || (url && String(url).includes('/api/isl/fingerspell/'));
+      const key = isFingerspellToken
+        ? rawName.toLowerCase().replace(/^fs:/, '').replace(/[^a-z0-9]/g, '')
+        : rawName.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-      // 1. Try real WLASL landmark motion sequence if rigged skeleton is active
+      // 1. Try real landmark motion sequence (strictly separated ISL vs ASL, including two-handed ISL fingerspelling)
       if (this._isRiggedGLB && this._fingers) {
-        const landmarkOk = await this._playLandmarkSign(key, speed, durationMs);
+        const landmarkOk = await this._playLandmarkSign(
+          isFingerspellToken && lang === 'ISL' ? `fs:${key}` : key,
+          speed,
+          durationMs,
+          lang,
+          url,
+          opts
+        );
         if (landmarkOk) {
-          console.log(`[SignAI] ✅ Verified WLASL sign played: '${key}'`);
+          console.log(`[SignAI] ✅ Verified ${lang} sign played: '${isFingerspellToken ? `fs:${key}` : key}'`);
           resolve(true);
           return;
         }
@@ -970,8 +1071,9 @@ class AvatarRenderer {
         }
       }
 
-      // 3. If single character (letters a-z, digits 0-9), play verified manual ASL fingerspelling
-      if (key.length === 1 && this._playFingerspellSign) {
+      // 3. In ASL mode only: if single character (letters a-z, digits 0-9), play verified manual ASL fingerspelling
+      // (Never substitute 1-handed ASL fingerspelling silently in ISL mode!)
+      if (lang !== 'ISL' && key.length === 1 && this._playFingerspellSign) {
         const spellOk = await this._playFingerspellSign(key, speed, durationMs);
         if (spellOk) {
           resolve(true);
@@ -979,49 +1081,68 @@ class AvatarRenderer {
         }
       }
 
-      // 4. Fallback for authenticated procedural ASL dictionary
-      if (ASL_SIGNS[key]) {
+      // 4. Fallback for authenticated procedural ASL dictionary (ASL mode only)
+      if (lang !== 'ISL' && ASL_SIGNS[key]) {
         this._playProceduralSign(key, durationMs, resolve);
         return;
       }
 
       // 5. Word has no verified motion sequence in dataset:
       // DO NOT invent a random flailing gesture!
-      console.warn(`[SignAI] ⚠️ Sign '${key}' is unsupported in verified dataset. Avatar maintained in neutral pose.`);
-      showToast(`Sign '${key}' not in verified dataset`, 'warning', 2500);
+      console.warn(`[SignAI] ⚠️ Sign '${key}' is unsupported in verified ${lang} dataset. Avatar maintained in neutral pose.`);
+      showToast(`Sign '${key}' not in verified ${lang} dataset`, 'warning', 2500);
       this.resetPose(false);
-      await sleep(Math.min(durationMs, 500));
+      await sleep(Math.min(durationMs, 450));
       resolve(false);
     });
   }
 
   /**
-   * Play WLASL kinematics-driven upper body and hand animation from verified dataset.
+   * Play INCLUDE/WLASL/ISL holistic kinematics-driven upper body, wrist, finger, posture, and head animation.
    */
-  async _playLandmarkSign(signName, speed = 1.0, durationMs = CFG.SIGN_DURATION) {
+  async _playLandmarkSign(signName, speed = 1.0, durationMs = CFG.SIGN_DURATION, targetLanguage = 'ASL', customUrl = null, opts = {}) {
     if (!this._isRiggedGLB || !this._fingers) return false;
-    const key = (signName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (!key) return false;
+    const rawStr = (signName || '').trim().toLowerCase();
+    const isFS = rawStr.startsWith('fs:') || (customUrl && String(customUrl).includes('/api/isl/fingerspell/'));
+    const cleanKey = rawStr.replace(/^fs:/, '').replace(/[^a-z0-9]/g, '');
+    if (!cleanKey) return false;
 
-    // 1. Fetch / Cache Landmark Sequence
-    let motionData = this._landmarkCache[key];
+    const lang = (targetLanguage || 'ASL').toUpperCase();
+    const cacheKey = isFS ? `${lang}:fs:${cleanKey}` : `${lang}:${cleanKey}`;
+    const resolvedCustomUrl = customUrl
+      ? (String(customUrl).startsWith('http') ? String(customUrl) : `${CFG.API_BASE}${customUrl}`)
+      : null;
+
+    // 1. Fetch / Cache Landmark Sequence (strictly partitioned by language)
+    let motionData = this._landmarkCache[cacheKey];
     if (!motionData) {
-      const candidatePaths = [
-        `${CFG.API_BASE}/api/sign-motion/${key}`,
-        `${CFG.API_BASE}/dataset/WLASL/landmarks/${key}.json`,
-        `${CFG.API_BASE}/dataset/WLASL/landmarks/${key}_69455.json`,
-        `${CFG.API_BASE}/dataset/WLASL/landmarks/${key}_27173.json`
-      ];
+      let candidatePaths;
+      if (lang === 'ISL') {
+        if (isFS) {
+          candidatePaths = [`${CFG.API_BASE}/api/isl/fingerspell/${cleanKey}`];
+        } else if (resolvedCustomUrl && resolvedCustomUrl.includes('/api/isl/')) {
+          candidatePaths = [resolvedCustomUrl, `${CFG.API_BASE}/api/isl/sign-motion/${cleanKey}`];
+        } else {
+          candidatePaths = [`${CFG.API_BASE}/api/isl/sign-motion/${cleanKey}`];
+        }
+      } else {
+        candidatePaths = [
+          `${CFG.API_BASE}/api/sign-motion/${cleanKey}`,
+          `${CFG.API_BASE}/dataset/WLASL/landmarks/${cleanKey}.json`,
+          `${CFG.API_BASE}/dataset/WLASL/landmarks/${cleanKey}_69455.json`,
+          `${CFG.API_BASE}/dataset/WLASL/landmarks/${cleanKey}_27173.json`
+        ];
+      }
 
       for (const path of candidatePaths) {
         try {
           const resp = await fetch(path);
           if (resp.ok) {
             const data = await resp.json();
-            if (data && (Array.isArray(data.frames) || Array.isArray(data))) {
+            if (data && data.status !== 'unsupported' && (Array.isArray(data.frames) || Array.isArray(data))) {
               motionData = data;
-              this._landmarkCache[key] = data;
-              console.log(`[SignAI] 🎯 WLASL motion data loaded for '${key}' from ${path}`);
+              this._landmarkCache[cacheKey] = data;
+              console.log(`[SignAI] 🎯 ${lang} motion data loaded for '${isFS ? `fs:${cleanKey}` : cleanKey}' from ${path}`);
               break;
             }
           }
@@ -1034,7 +1155,10 @@ class AvatarRenderer {
     const rawFrames = Array.isArray(motionData.frames) ? motionData.frames : (Array.isArray(motionData) ? motionData : []);
     if (!rawFrames || rawFrames.length === 0) return false;
 
-    // 2. Play Kinematics Retargeting Animation with Front Signing Space Enforcement
+    const coarticulateFromPrev = Boolean(opts?.coarticulateFromPrev);
+    const holdIntoNext = Boolean(opts?.holdIntoNext);
+
+    // 2. Play Holistic Kinematics Retargeting Animation with Front Signing Space Enforcement & Smooth Coarticulation
     return new Promise(resolve => {
       this._proceduralActive = true;
       const myToken = ++this._animToken;
@@ -1043,21 +1167,38 @@ class AvatarRenderer {
         lUX: 1.35, rUX: 1.35, lUZ: 0.0, rUZ: 0.0,
         lUY: 0.0, rUY: 0.0, lFX: 0.05, rFX: 0.05,
         lFY: 0.0, rFY: 0.0, lFZ: 0.0, rFZ: 0.0,
-        lHX: 0, rHX: 0, spX: 0, spY: 0
+        lFTY: 0.0, rFTY: 0.0,
+        lCLX: 0.0, lCLZ: 0.0, rCLX: 0.0, rCLZ: 0.0,
+        lHX: 0, rHX: 0, lHY: 0, rHY: 0, lHZ: 0, rHZ: 0,
+        spX: 0, spY: 0, spZ: 0,
+        nkX: 0, nkY: 0, nkZ: 0,
+        hdX: 0, hdY: 0, hdZ: 0
       };
+      const START = coarticulateFromPrev ? this._captureCurrentPose() : REST;
 
       const totalFrames = rawFrames.length;
       const motionDur = motionData.duration_ms || (totalFrames * 33.3);
-      const totalDur = Math.max(1200, Math.min(3500, motionDur / Math.max(0.2, speed)));
+      const totalDur = Math.max(isFS ? 650 : 1200, Math.min(3500, motionDur / Math.max(0.2, speed)));
+      const transitionMs = Math.min(totalDur * 0.35, motionData.transition_ms || 220);
+      const blendInFrac = Math.max(0.08, Math.min(0.32, transitionMs / totalDur));
       const t0 = now();
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v || 0));
 
       const tick = () => {
         if (this._animToken !== myToken) return;
         const el = (now() - t0) * speed;
         const progress = Math.min(1.0, el / totalDur);
 
-        // Smooth ease-in & ease-out envelope: sign lifts from resting pose and returns cleanly to resting pose
-        const armWeight = Math.sin(progress * Math.PI) ** 0.65;
+        // Smooth coarticulation envelope:
+        // - Ease into sign from START (prev pose or REST) over blendInFrac
+        // - If another sign follows, hold active pose into transition; otherwise ease smoothly back to REST
+        const inEase = progress < blendInFrac ? smooth(progress / blendInFrac) : 1.0;
+        const outEase = (!holdIntoNext && progress > 0.78) ? smooth((1.0 - progress) / 0.22) : 1.0;
+        const armWeight = Math.max(0, Math.min(1, inEase * outEase));
+        const poseMix = (!coarticulateFromPrev && !holdIntoNext)
+          ? Math.sin(progress * Math.PI) ** 0.65
+          : armWeight;
 
         // Sample frame
         const frameFloat = progress * (totalFrames - 1);
@@ -1071,7 +1212,8 @@ class AvatarRenderer {
         const getRetarget = (f) => f.retargeting || {
           right_arm: { elevation: 0.4, abduction: 0.2, elbow_flex: 1.0 },
           left_arm: { elevation: 0.0, abduction: 0.0, elbow_flex: 0.0 },
-          right_fingers: {}, left_fingers: {}
+          right_fingers: {}, left_fingers: {},
+          body_posture: {}, head_and_face: {}
         };
 
         const r0 = getRetarget(f0);
@@ -1087,39 +1229,66 @@ class AvatarRenderer {
         const lAbd  = lerpVal(r0.left_arm?.abduction, r1.left_arm?.abduction);
         const lFlex = lerpVal(r0.left_arm?.elbow_flex, r1.left_arm?.elbow_flex);
 
-        // Dominant-arm vs dual-arm classification
-        const isSingleHanded = [
+        const key = cleanKey;
+        const singleHandHint = !isFS && [
           'hello', 'hi', 'hey', 'you', 'your', 'me', 'i', 'my', 'bye', 'goodbye',
           'drink', 'water', 'eat', 'food', 'please', 'sorry', 'yes', 'no', '1', '2', '3', '4', '5'
         ].includes(key);
+        const requiresBoth = motionData.requires_both_hands;
 
-        const hasLeftHand = !isSingleHanded && (Boolean(f0.has_left_hand) || Boolean(f1.has_left_hand) || lElev > -0.75);
-        const hasRightHand = Boolean(f0.has_right_hand) || Boolean(f1.has_right_hand) || rElev > -0.75 || isSingleHanded;
+        const hasLeftHand = (requiresBoth === true)
+          || (!singleHandHint && (Boolean(f0.has_left_hand) || Boolean(f1.has_left_hand) || lElev > -0.75));
+        const hasRightHand = Boolean(f0.has_right_hand) || Boolean(f1.has_right_hand) || rElev > -0.75 || singleHandHint;
 
-        // Realistic elevation lift (MediaPipe shoulder space: ~ -1.25 at side, ~ -0.3 at temple)
         const rLift = Math.max(0.0, Math.min(1.5, (rElev + 1.25) / 1.1));
         const lLift = Math.max(0.0, Math.min(1.5, (lElev + 1.25) / 1.1));
 
-        // Right Arm Front Signing Kinematics:
-        let tgtRUX = REST.rUX;
-        let tgtRUZ = REST.rUZ;
-        let tgtRFX = REST.rFX;
-        let tgtRFZ = REST.rFZ || 0;
+        // Base arm angles blended from START (prev pose when coarticulating, else REST)
+        const base = progress < blendInFrac && coarticulateFromPrev
+          ? START
+          : REST;
+        const startBlend = progress < blendInFrac && coarticulateFromPrev
+          ? (1 - inEase)
+          : 0;
+
+        let tgtRUX = REST.rUX, tgtRUY = REST.rUY || 0, tgtRUZ = REST.rUZ;
+        let tgtRFX = REST.rFX, tgtRFY = REST.rFY || 0, tgtRFZ = REST.rFZ || 0;
+        let tgtRFTY = REST.rFTY || 0;
+        let tgtRCLX = REST.rCLX || 0, tgtRCLZ = REST.rCLZ || 0;
+        let tgtRHX = REST.rHX || 0, tgtRHY = REST.rHY || 0, tgtRHZ = REST.rHZ || 0;
 
         if (hasRightHand) {
-          tgtRUX = REST.rUX - (0.35 + rLift * 0.70) * armWeight;
-          tgtRUZ = -(0.45 + Math.max(0, -rAbd) * 0.25 + Math.min(0.4, Math.abs(rFlex || 0) * 0.15)) * armWeight;
-          tgtRFX = (0.25 + Math.min(2.0, Math.abs(rFlex || 0)) * 0.25) * armWeight;
-          tgtRFZ = -(0.35 + Math.min(2.0, Math.abs(rFlex || 0)) * 0.20) * armWeight;
+          const rWrNoseY = lerpVal(r0.right_arm?.wrist_rel_nose_y, r1.right_arm?.wrist_rel_nose_y);
+          const rWrShX   = lerpVal(r0.right_arm?.wrist_rel_sh_x, r1.right_arm?.wrist_rel_sh_x);
+          const rHeightBoost = rWrNoseY !== 0 ? clamp(-rWrNoseY * 0.28, -0.25, 0.35) : 0;
+          const rLatAdjust   = rWrShX !== 0 ? clamp(rWrShX * 0.25, -0.25, 0.25) : 0;
 
-          // Precision ASL phonological tuning for HELLO and YOU
-          if (key === 'hello' || key === 'hi') {
-            // Salute: hand at temple sweeping outward (Z in [+0.40, +0.70])
-            tgtRUX = (0.25 + progress * 0.10) * armWeight + REST.rUX * (1 - armWeight);
-            tgtRUZ = -(0.65 - progress * 0.15) * armWeight + REST.rUZ * (1 - armWeight);
-            tgtRFX = (0.52 - progress * 0.08) * armWeight + REST.rFX * (1 - armWeight);
-            tgtRFZ = -(0.72 - progress * 0.20) * armWeight + (REST.rFZ || 0) * (1 - armWeight);
-          } else if (key === 'you' || key === 'your') {
+          tgtRUX = REST.rUX - (0.35 + rLift * 0.70 + rHeightBoost) * poseMix;
+          tgtRUZ = -(0.42 + Math.max(0, -rAbd) * 0.25 + Math.min(0.4, Math.abs(rFlex || 0) * 0.15) - rLatAdjust) * poseMix;
+          tgtRFX = (0.25 + Math.min(2.0, Math.abs(rFlex || 0)) * 0.25) * poseMix;
+          tgtRFZ = -(0.35 + Math.min(2.0, Math.abs(rFlex || 0)) * 0.20 + Math.max(0, rHeightBoost * 0.4)) * poseMix;
+
+          // Clavicle lift + forearm supination/pronation twist
+          const rShLift = lerpVal(r0.right_arm?.shoulder_lift, r1.right_arm?.shoulder_lift);
+          const rTwist  = lerpVal(r0.right_arm?.forearm_twist, r1.right_arm?.forearm_twist);
+          tgtRCLZ = (REST.rCLZ || 0) + clamp(rShLift, -0.15, 0.22) * poseMix;
+          tgtRCLX = (REST.rCLX || 0) - Math.max(0, rLift * 0.08) * poseMix;
+          tgtRFTY = (REST.rFTY || 0) + clamp(rTwist, -0.8, 0.8) * poseMix;
+
+          // Wrist orientation (pitch/yaw/roll) from hand detail / arm retargeting
+          const rwP = lerpVal(r0.right_hand_detail?.wrist_pitch ?? r0.right_arm?.wrist_pitch, r1.right_hand_detail?.wrist_pitch ?? r1.right_arm?.wrist_pitch);
+          const rwY = lerpVal(r0.right_hand_detail?.wrist_yaw ?? r0.right_arm?.wrist_yaw, r1.right_hand_detail?.wrist_yaw ?? r1.right_arm?.wrist_yaw);
+          const rwR = lerpVal(r0.right_hand_detail?.wrist_roll ?? r0.right_arm?.wrist_roll, r1.right_hand_detail?.wrist_roll ?? r1.right_arm?.wrist_roll);
+          tgtRHX = (REST.rHX || 0) + clamp(rwP, -0.75, 0.75) * poseMix;
+          tgtRHY = (REST.rHY || 0) + clamp(rwY, -0.65, 0.65) * poseMix;
+          tgtRHZ = (REST.rHZ || 0) + clamp(rwR, -0.75, 0.75) * poseMix;
+
+          if (lang === 'ASL' && (key === 'hello' || key === 'hi')) {
+            tgtRUX = (0.25 + progress * 0.10) * poseMix + REST.rUX * (1 - poseMix);
+            tgtRUZ = -(0.65 - progress * 0.15) * poseMix + REST.rUZ * (1 - poseMix);
+            tgtRFX = (0.52 - progress * 0.08) * poseMix + REST.rFX * (1 - poseMix);
+            tgtRFZ = -(0.72 - progress * 0.20) * poseMix + (REST.rFZ || 0) * (1 - poseMix);
+          } else if (lang === 'ASL' && (key === 'you' || key === 'your')) {
             // Point forward directly at interlocutor
             tgtRUX = 0.48 * armWeight + REST.rUX * (1 - armWeight);
             tgtRUZ = -0.45 * armWeight + REST.rUZ * (1 - armWeight);
@@ -1129,38 +1298,103 @@ class AvatarRenderer {
         }
 
         // Left Arm Front Signing Kinematics:
-        let tgtLUX = REST.lUX;
-        let tgtLUZ = REST.lUZ;
-        let tgtLFX = REST.lFX;
-        let tgtLFZ = REST.lFZ || 0;
+        let tgtLUX = REST.lUX, tgtLUY = REST.lUY || 0, tgtLUZ = REST.lUZ;
+        let tgtLFX = REST.lFX, tgtLFY = REST.lFY || 0, tgtLFZ = REST.lFZ || 0;
+        let tgtLFTY = REST.lFTY || 0;
+        let tgtLCLX = REST.lCLX || 0, tgtLCLZ = REST.lCLZ || 0;
+        let tgtLHX = REST.lHX || 0, tgtLHY = REST.lHY || 0, tgtLHZ = REST.lHZ || 0;
 
         if (hasLeftHand) {
-          tgtLUX = REST.lUX - (0.35 + lLift * 0.70) * armWeight;
-          tgtLUZ = +(0.45 + Math.max(0, lAbd) * 0.25 + Math.min(0.4, Math.abs(lFlex || 0) * 0.15)) * armWeight;
-          tgtLFX = (0.25 + Math.min(2.0, Math.abs(lFlex || 0)) * 0.25) * armWeight;
-          tgtLFZ = +(0.35 + Math.min(2.0, Math.abs(lFlex || 0)) * 0.20) * armWeight;
+          const lWrNoseY = lerpVal(r0.left_arm?.wrist_rel_nose_y, r1.left_arm?.wrist_rel_nose_y);
+          const lWrShX   = lerpVal(r0.left_arm?.wrist_rel_sh_x, r1.left_arm?.wrist_rel_sh_x);
+          const lHeightBoost = lWrNoseY !== 0 ? clamp(-lWrNoseY * 0.28, -0.25, 0.35) : 0;
+          const lLatAdjust   = lWrShX !== 0 ? clamp(-lWrShX * 0.25, -0.25, 0.25) : 0;
+
+          tgtLUX = REST.lUX - (0.35 + lLift * 0.70 + lHeightBoost) * poseMix;
+          tgtLUZ = +(0.42 + Math.max(0, lAbd) * 0.25 + Math.min(0.4, Math.abs(lFlex || 0) * 0.15) - lLatAdjust) * poseMix;
+          tgtLFX = (0.25 + Math.min(2.0, Math.abs(lFlex || 0)) * 0.25) * poseMix;
+          tgtLFZ = +(0.35 + Math.min(2.0, Math.abs(lFlex || 0)) * 0.20 + Math.max(0, lHeightBoost * 0.4)) * poseMix;
+
+          const lShLift = lerpVal(r0.left_arm?.shoulder_lift, r1.left_arm?.shoulder_lift);
+          const lTwist  = lerpVal(r0.left_arm?.forearm_twist, r1.left_arm?.forearm_twist);
+          tgtLCLZ = (REST.lCLZ || 0) - clamp(lShLift, -0.15, 0.22) * poseMix;
+          tgtLCLX = (REST.lCLX || 0) - Math.max(0, lLift * 0.08) * poseMix;
+          tgtLFTY = (REST.lFTY || 0) - clamp(lTwist, -0.8, 0.8) * poseMix;
+
+          const lwP = lerpVal(r0.left_hand_detail?.wrist_pitch ?? r0.left_arm?.wrist_pitch, r1.left_hand_detail?.wrist_pitch ?? r1.left_arm?.wrist_pitch);
+          const lwY = lerpVal(r0.left_hand_detail?.wrist_yaw ?? r0.left_arm?.wrist_yaw, r1.left_hand_detail?.wrist_yaw ?? r1.left_arm?.wrist_yaw);
+          const lwR = lerpVal(r0.left_hand_detail?.wrist_roll ?? r0.left_arm?.wrist_roll, r1.left_hand_detail?.wrist_roll ?? r1.left_arm?.wrist_roll);
+          tgtLHX = (REST.lHX || 0) + clamp(lwP, -0.75, 0.75) * poseMix;
+          tgtLHY = (REST.lHY || 0) - clamp(lwY, -0.65, 0.65) * poseMix;
+          tgtLHZ = (REST.lHZ || 0) - clamp(lwR, -0.75, 0.75) * poseMix;
         }
 
+        // Smooth coarticulation blend from previous sign posture across blendInFrac
+        const blendPrev = (tgt, prev) => startBlend > 0 ? prev * startBlend + tgt * (1 - startBlend) : tgt;
+        tgtRUX = blendPrev(tgtRUX, base.rUX); tgtRUZ = blendPrev(tgtRUZ, base.rUZ);
+        tgtRFX = blendPrev(tgtRFX, base.rFX); tgtRFZ = blendPrev(tgtRFZ, base.rFZ);
+        tgtLUX = blendPrev(tgtLUX, base.lUX); tgtLUZ = blendPrev(tgtLUZ, base.lUZ);
+        tgtLFX = blendPrev(tgtLFX, base.lFX); tgtLFZ = blendPrev(tgtLFZ, base.lFZ);
+
         // Guard with SigningSpaceConstraint solver
-        const rChecked = this._signingSpace.validateAngles('right', { ux: tgtRUX, uy: REST.rUY || 0, uz: tgtRUZ, fx: tgtRFX, fy: REST.rFY || 0, fz: tgtRFZ }, armWeight);
-        const lChecked = this._signingSpace.validateAngles('left',  { ux: tgtLUX, uy: REST.lUY || 0, uz: tgtLUZ, fx: tgtLFX, fy: REST.lFY || 0, fz: tgtLFZ }, armWeight);
+        const rChecked = this._signingSpace.validateAngles('right', { ux: tgtRUX, uy: tgtRUY, uz: tgtRUZ, fx: tgtRFX, fy: tgtRFY, fz: tgtRFZ }, poseMix);
+        const lChecked = this._signingSpace.validateAngles('left',  { ux: tgtLUX, uy: tgtLUY, uz: tgtLUZ, fx: tgtLFX, fy: tgtLFY, fz: tgtLFZ }, poseMix);
 
         this._rUpperArm.rotation.set(rChecked.ux, rChecked.uy, rChecked.uz);
         if (this._rForearm) this._rForearm.rotation.set(rChecked.fx, rChecked.fy, rChecked.fz);
+        if (this._rForearmTwist) this._rForearmTwist.rotation.y = blendPrev(tgtRFTY, base.rFTY);
+        if (this._rClavicle) this._rClavicle.rotation.set(blendPrev(tgtRCLX, base.rCLX), REST.rCLY || 0, blendPrev(tgtRCLZ, base.rCLZ));
+        if (this._rHand) this._rHand.rotation.set(blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ));
 
         this._lUpperArm.rotation.set(lChecked.ux, lChecked.uy, lChecked.uz);
         if (this._lForearm) this._lForearm.rotation.set(lChecked.fx, lChecked.fy, lChecked.fz);
+        if (this._lForearmTwist) this._lForearmTwist.rotation.y = blendPrev(tgtLFTY, base.lFTY);
+        if (this._lClavicle) this._lClavicle.rotation.set(blendPrev(tgtLCLX, base.lCLX), REST.lCLY || 0, blendPrev(tgtLCLZ, base.lCLZ));
+        if (this._lHand) this._lHand.rotation.set(blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ));
 
-        // Retarget Fingers (Thumb, Index, Middle, Ring, Pinky)
+        // Upper-body posture (Spine) & Non-manual Head / Neck / Eye gaze
+        const spPitch = clamp(lerpVal(r0.body_posture?.spine_pitch, r1.body_posture?.spine_pitch), -0.18, 0.22) * poseMix;
+        const spYaw   = clamp(lerpVal(r0.body_posture?.spine_yaw,   r1.body_posture?.spine_yaw),   -0.22, 0.22) * poseMix;
+        const spRoll  = clamp(lerpVal(r0.body_posture?.spine_roll,  r1.body_posture?.spine_roll),  -0.15, 0.15) * poseMix;
+        if (this.spine) {
+          this.spine.rotation.set(
+            blendPrev((REST.spX || 0) + spPitch, base.spX),
+            blendPrev((REST.spY || 0) + spYaw,   base.spY),
+            blendPrev((REST.spZ || 0) + spRoll,  base.spZ)
+          );
+        }
+
+        const hdPitch = clamp(lerpVal(r0.head_and_face?.head_pitch, r1.head_and_face?.head_pitch), -0.30, 0.30) * poseMix;
+        const hdYaw   = clamp(lerpVal(r0.head_and_face?.head_yaw,   r1.head_and_face?.head_yaw),   -0.38, 0.38) * poseMix;
+        const hdRoll  = clamp(lerpVal(r0.head_and_face?.head_roll,  r1.head_and_face?.head_roll),  -0.25, 0.25) * poseMix;
+        if (this._neck) {
+          this._neck.rotation.set(
+            blendPrev((REST.nkX || 0) + hdPitch * 0.35, base.nkX),
+            blendPrev((REST.nkY || 0) + hdYaw * 0.35,   base.nkY),
+            blendPrev((REST.nkZ || 0) + hdRoll * 0.35,  base.nkZ)
+          );
+        }
+        if (this.headGroup) {
+          this.headGroup.rotation.set(
+            blendPrev((REST.hdX || 0) + hdPitch * 0.65, base.hdX),
+            blendPrev((REST.hdY || 0) + hdYaw * 0.65,   base.hdY),
+            blendPrev((REST.hdZ || 0) + hdRoll * 0.65,  base.hdZ)
+          );
+        }
+        if (this._lEye) this._lEye.rotation.set((REST.lEyeX || 0) + hdPitch * 0.2, (REST.lEyeY || 0) + hdYaw * 0.25, 0);
+        if (this._rEye) this._rEye.rotation.set((REST.rEyeX || 0) + hdPitch * 0.2, (REST.rEyeY || 0) + hdYaw * 0.25, 0);
+
+        // Two-Stage Finger Articulation: MCP base + PIP/DIP distal curls + Thumb Abduction
         for (const side of ['left', 'right']) {
           const fingerMap = this._fingers[side];
           if (!fingerMap) continue;
+          const handActive = side === 'left' ? hasLeftHand : hasRightHand;
 
-          if (side === 'left' && !hasLeftHand) {
-            // Keep non-dominant left hand in relaxed neutral pose
-            for (const [digit, bones] of Object.entries(fingerMap)) {
+          if (!handActive) {
+            for (const bones of Object.values(fingerMap)) {
               bones.forEach((b, bIdx) => {
-                if (bIdx > 0) b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, 0.15, 0.35);
+                b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, bIdx === 0 ? 0.06 : 0.14, 0.35);
+                if (bIdx === 0) b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, 0, 0.35);
               });
             }
             continue;
@@ -1168,13 +1402,26 @@ class AvatarRenderer {
 
           const fin0 = side === 'right' ? r0.right_fingers : r0.left_fingers;
           const fin1 = side === 'right' ? r1.right_fingers : r1.left_fingers;
+          const det0 = side === 'right' ? r0.right_hand_detail : r0.left_hand_detail;
+          const det1 = side === 'right' ? r1.right_hand_detail : r1.left_hand_detail;
+          const thumbAbd = lerpVal(det0?.thumb_abduction, det1?.thumb_abduction) * poseMix;
 
           for (const [digit, bones] of Object.entries(fingerMap)) {
             if (!bones || bones.length === 0) continue;
-            const curlVal = lerpVal(fin0?.[digit], fin1?.[digit]) * armWeight;
+            const avgCurl = lerpVal(fin0?.[digit], fin1?.[digit]) * poseMix;
+            const mcpCurl = det0?.mcp_curls?.[digit] !== undefined
+              ? lerpVal(det0.mcp_curls[digit], det1?.mcp_curls?.[digit]) * poseMix
+              : avgCurl * 0.65;
+            const pipCurl = det0?.pip_curls?.[digit] !== undefined
+              ? lerpVal(det0.pip_curls[digit], det1?.pip_curls?.[digit]) * poseMix
+              : avgCurl;
+
             bones.forEach((b, bIdx) => {
-              if (bIdx > 0) {
-                b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, curlVal, 0.35);
+              const targetX = bIdx === 0 ? mcpCurl * 0.65 : (bIdx <= 2 ? pipCurl : pipCurl * 0.6);
+              b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, targetX, 0.42);
+              if (digit === 'thumb' && bIdx === 0) {
+                const signMul = side === 'right' ? -1 : 1;
+                b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, signMul * clamp(thumbAbd, 0, 0.8), 0.4);
               }
             });
           }
@@ -1183,8 +1430,10 @@ class AvatarRenderer {
         if (progress < 1.0) {
           requestAnimationFrame(tick);
         } else {
-          this._proceduralActive = false;
-          this.resetPose(false);
+          if (!holdIntoNext) {
+            this._proceduralActive = false;
+            this.resetPose(false);
+          }
           resolve(true);
         }
       };
@@ -1611,9 +1860,17 @@ class AvatarRenderer {
       this._rUpperArm.rotation.set(REST.rUX || 0, REST.rUY || 0, REST.rUZ || 0);
       if (this._lForearm) this._lForearm.rotation.set(REST.lFX || 0, REST.lFY || 0, REST.lFZ || 0);
       if (this._rForearm) this._rForearm.rotation.set(REST.rFX || 0, REST.rFY || 0, REST.rFZ || 0);
+      if (this._lForearmTwist) this._lForearmTwist.rotation.y = REST.lFTY || 0;
+      if (this._rForearmTwist) this._rForearmTwist.rotation.y = REST.rFTY || 0;
+      if (this._lClavicle) this._lClavicle.rotation.set(REST.lCLX || 0, REST.lCLY || 0, REST.lCLZ || 0);
+      if (this._rClavicle) this._rClavicle.rotation.set(REST.rCLX || 0, REST.rCLY || 0, REST.rCLZ || 0);
       if (this._lHand) this._lHand.rotation.set(REST.lHX || 0, REST.lHY || 0, REST.lHZ || 0);
       if (this._rHand) this._rHand.rotation.set(REST.rHX || 0, REST.rHY || 0, REST.rHZ || 0);
       if (this.spine) this.spine.rotation.set(REST.spX || 0, REST.spY || 0, REST.spZ || 0);
+      if (this._neck) this._neck.rotation.set(REST.nkX || 0, REST.nkY || 0, REST.nkZ || 0);
+      if (this.headGroup) this.headGroup.rotation.set(REST.hdX || 0, REST.hdY || 0, REST.hdZ || 0);
+      if (this._lEye) this._lEye.rotation.set(REST.lEyeX || 0, REST.lEyeY || 0, 0);
+      if (this._rEye) this._rEye.rotation.set(REST.rEyeX || 0, REST.rEyeY || 0, 0);
       if (this._fingers) {
         for (const side of ['left', 'right']) {
           for (const bones of Object.values(this._fingers[side])) {
@@ -1626,13 +1883,7 @@ class AvatarRenderer {
 
     const dur = 280;
     const t0  = now();
-    const curr = {
-      lUZ: this._lUpperArm.rotation.z, rUZ: this._rUpperArm.rotation.z,
-      lUX: this._lUpperArm.rotation.x, rUX: this._rUpperArm.rotation.x,
-      lFX: this._lForearm?.rotation.x || 0, rFX: this._rForearm?.rotation.x || 0,
-      lFZ: this._lForearm?.rotation.z || 0, rFZ: this._rForearm?.rotation.z || 0,
-      spX: this.spine?.rotation.x || 0, spY: this.spine?.rotation.y || 0,
-    };
+    const curr = this._captureCurrentPose();
     const tick = () => {
       if (this._animToken !== myToken) return;
       const el = now() - t0;
@@ -1641,7 +1892,17 @@ class AvatarRenderer {
         this._rUpperArm.rotation.set(REST.rUX || 0, REST.rUY || 0, REST.rUZ || 0);
         if (this._lForearm) this._lForearm.rotation.set(REST.lFX || 0, REST.lFY || 0, REST.lFZ || 0);
         if (this._rForearm) this._rForearm.rotation.set(REST.rFX || 0, REST.rFY || 0, REST.rFZ || 0);
-        if (this.spine) this.spine.rotation.set(REST.spX || 0, REST.spY || 0, 0);
+        if (this._lForearmTwist) this._lForearmTwist.rotation.y = REST.lFTY || 0;
+        if (this._rForearmTwist) this._rForearmTwist.rotation.y = REST.rFTY || 0;
+        if (this._lClavicle) this._lClavicle.rotation.set(REST.lCLX || 0, REST.lCLY || 0, REST.lCLZ || 0);
+        if (this._rClavicle) this._rClavicle.rotation.set(REST.rCLX || 0, REST.rCLY || 0, REST.rCLZ || 0);
+        if (this._lHand) this._lHand.rotation.set(REST.lHX || 0, REST.lHY || 0, REST.lHZ || 0);
+        if (this._rHand) this._rHand.rotation.set(REST.rHX || 0, REST.rHY || 0, REST.rHZ || 0);
+        if (this.spine) this.spine.rotation.set(REST.spX || 0, REST.spY || 0, REST.spZ || 0);
+        if (this._neck) this._neck.rotation.set(REST.nkX || 0, REST.nkY || 0, REST.nkZ || 0);
+        if (this.headGroup) this.headGroup.rotation.set(REST.hdX || 0, REST.hdY || 0, REST.hdZ || 0);
+        if (this._lEye) this._lEye.rotation.set(REST.lEyeX || 0, REST.lEyeY || 0, 0);
+        if (this._rEye) this._rEye.rotation.set(REST.rEyeX || 0, REST.rEyeY || 0, 0);
         if (this._fingers) {
           for (const side of ['left', 'right']) {
             for (const bones of Object.values(this._fingers[side])) {
@@ -1676,9 +1937,20 @@ class AvatarRenderer {
           curr.rFZ * (1 - t) + (REST.rFZ || 0) * t
         );
       }
+      if (this._lHand) this._lHand.rotation.set(curr.lHX * (1 - t) + (REST.lHX || 0) * t, curr.lHY * (1 - t) + (REST.lHY || 0) * t, curr.lHZ * (1 - t) + (REST.lHZ || 0) * t);
+      if (this._rHand) this._rHand.rotation.set(curr.rHX * (1 - t) + (REST.rHX || 0) * t, curr.rHY * (1 - t) + (REST.rHY || 0) * t, curr.rHZ * (1 - t) + (REST.rHZ || 0) * t);
+      if (this._lClavicle) this._lClavicle.rotation.set(curr.lCLX * (1 - t) + (REST.lCLX || 0) * t, REST.lCLY || 0, curr.lCLZ * (1 - t) + (REST.lCLZ || 0) * t);
+      if (this._rClavicle) this._rClavicle.rotation.set(curr.rCLX * (1 - t) + (REST.rCLX || 0) * t, REST.rCLY || 0, curr.rCLZ * (1 - t) + (REST.rCLZ || 0) * t);
+      if (this._lForearmTwist) this._lForearmTwist.rotation.y = curr.lFTY * (1 - t) + (REST.lFTY || 0) * t;
+      if (this._rForearmTwist) this._rForearmTwist.rotation.y = curr.rFTY * (1 - t) + (REST.rFTY || 0) * t;
       if (this.spine) {
-        this.spine.rotation.set(curr.spX * (1 - t) + (REST.spX || 0) * t, curr.spY * (1 - t) + (REST.spY || 0) * t, 0);
-        if (this.headGroup) this.headGroup.rotation.y = this.spine.rotation.y * -0.5;
+        this.spine.rotation.set(curr.spX * (1 - t) + (REST.spX || 0) * t, curr.spY * (1 - t) + (REST.spY || 0) * t, curr.spZ * (1 - t) + (REST.spZ || 0) * t);
+      }
+      if (this._neck) {
+        this._neck.rotation.set(curr.nkX * (1 - t) + (REST.nkX || 0) * t, curr.nkY * (1 - t) + (REST.nkY || 0) * t, curr.nkZ * (1 - t) + (REST.nkZ || 0) * t);
+      }
+      if (this.headGroup) {
+        this.headGroup.rotation.set(curr.hdX * (1 - t) + (REST.hdX || 0) * t, curr.hdY * (1 - t) + (REST.hdY || 0) * t, curr.hdZ * (1 - t) + (REST.hdZ || 0) * t);
       }
       requestAnimationFrame(tick);
     };
@@ -1912,6 +2184,7 @@ class RealtimeEngine {
   load(items, autoPlay = true) {
     this._stop    = true;
     this._playing = false;
+    this._paused  = false;
     this._queue   = items.slice();
     this._cur     = -1;
     this.avatar.resetPose(false); // smooth reset for manual translate
@@ -1924,6 +2197,7 @@ class RealtimeEngine {
   interrupt(items) {
     this._stop    = true;
     this._playing = false;
+    this._paused  = false;
     this._queue   = items.slice();
     this._cur     = -1;
     this.avatar.resetPose(true);
@@ -1932,14 +2206,14 @@ class RealtimeEngine {
 
   append(items) {
     // If not playing and reached end, clear the finished queue first
-    if (!this._playing && this._cur >= this._queue.length) {
+    if (!this._playing && !this._paused && this._cur >= this._queue.length) {
       this._queue = [];
       this._cur = -1;
     }
     // Append at the end of the queue for smooth sequential playback
     this._queue.push(...items);
-    
-    if (!this._playing) {
+
+    if (!this._playing && !this._paused) {
       this._stop = false;
       this._run();
     } else {
@@ -1947,33 +2221,60 @@ class RealtimeEngine {
     }
   }
 
-  play()  { if (!this._playing) { this._stop = false; this._run(); } }
-  pause() { this._stop = true; this._playing = false; }
-  stop()  { this._stop = true; this._playing = false; this._cur = -1; this.avatar.resetPose(); this._fireUpdate(); }
+  play() {
+    if (this._playing) return;
+    if (!this._queue.length) return;
+    if (!this._paused && this._cur >= this._queue.length - 1) {
+      this._cur = -1;
+    }
+    this._stop = false;
+    this._run();
+  }
+  pause() { this._stop = true; this._playing = false; this._paused = true; this._fireUpdate(); }
+  replay() {
+    if (!this._queue.length) return;
+    this._stop = true; this._playing = false; this._paused = false;
+    this._cur = -1;
+    this.avatar.resetPose(true);
+    setTimeout(() => { this._stop = false; this._run(); }, 25);
+  }
+  stop()  { this._stop = true; this._playing = false; this._paused = false; this._cur = -1; this.avatar.resetPose(); this._fireUpdate(); }
   setSpeed(s) { this._speed = Math.max(0.25, Math.min(4, s)); }
   onUpdate(cb) { this._onUpdate = cb; }
 
   get total()    { return this._queue.length; }
   get current()  { return this._cur; }
   get isPlaying(){ return this._playing; }
+  get isPaused() { return this._paused; }
 
   async _run() {
     if (this._playing) return; // prevent re-entrant runs
     this._playing = true;
+    const resuming = this._paused && this._cur >= 0 && this._cur < this._queue.length;
+    this._paused = false;
     this._fireUpdate();
+
+    let firstIteration = true;
     while (!this._stop) {
-      this._cur++;
+      if (!(firstIteration && resuming)) {
+        this._cur++;
+      }
+      firstIteration = false;
       if (this._cur >= this._queue.length) break;
       if (this._stop) break;
       this._fireUpdate();
       const item = this._queue[this._cur];
       const dur  = Math.round(CFG.SIGN_DURATION / this._speed);
-      console.log(`[SignAI] Engine playing [${this._cur}/${this._queue.length - 1}]: '${item.name}'`);
-      await this.avatar.playSign(item.name, item.url, this._speed, dur);
-      if (!this._stop) await sleep(Math.round(150 / this._speed));
+      const hasNext = this._cur < this._queue.length - 1;
+      console.log(`[SignAI] Engine playing [${this._cur}/${this._queue.length - 1}]: '${item.name}' (${item.targetLanguage || 'ASL'})`);
+      await this.avatar.playSign(item.name, item.url, this._speed, dur, item.targetLanguage || 'ASL', {
+        coarticulateFromPrev: this._cur > 0,
+        holdIntoNext: hasNext
+      });
+      if (!this._stop && hasNext) await sleep(Math.round(50 / this._speed));
     }
     this._playing = false;
-    if (this._cur >= this._queue.length) this._cur = this._queue.length;
+    if (!this._paused && this._cur >= this._queue.length) this._cur = this._queue.length;
     this._fireUpdate();
   }
 
@@ -2042,7 +2343,9 @@ class WSClient {
     return true;
   }
 
-  sendText(text) { return this.send('text', { text }); }
+  sendText(text, mode = 'ASL_GRAMMATICAL', targetLanguage = 'ISL') {
+    return this.send('text', { text, translation_mode: mode, target_language: targetLanguage });
+  }
 
   _startPing() { this._keepAlive = setInterval(() => { this.send('ping'); }, 20000); }
   _stopPing()  { clearInterval(this._keepAlive); }
@@ -2050,8 +2353,36 @@ class WSClient {
   get connected() { return this._alive; }
 }
 
+function _pcmToWav(samples, sampleRate = 16000) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  function writeStr(offset, str) {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  }
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // Mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true); // byte rate
+  view.setUint16(32, 2, true); // block align
+  view.setUint16(34, 16, true); // bits per sample
+  writeStr(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
 /* ════════════════════════════════════════════════════════════
-   REALTIME SPEECH
+   REALTIME SPEECH (Dual-Mode: Web Speech API + Whisper WAV)
 ════════════════════════════════════════════════════════════ */
 class RealtimeSpeech {
   constructor({ onInterim, onFinal, onStart, onStop }) {
@@ -2063,15 +2394,18 @@ class RealtimeSpeech {
     this._active       = false;
     this._silenceTimer = null;
     this._lastFinal    = '';
-    this._supported    = false;
-    this._isLive       = false;  // set by setLiveMode()
+    this._isLive       = false;
+    this._webSpeechHeard = false;
+    this._audioContext = null;
+    this._mediaStream  = null;
+    this._processor    = null;
+    this._pcmChunks    = [];
+    this._supported    = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition || navigator.mediaDevices?.getUserMedia);
     this._init();
   }
 
-  /** Call when live mode is toggled so silence timing adjusts automatically */
   setLiveMode(on) {
     this._isLive = on;
-    // If switching to live, flush any accumulated text immediately
     if (on && this._lastFinal.trim()) {
       clearTimeout(this._silenceTimer);
       this.onFinal?.(this._lastFinal.trim(), true);
@@ -2081,13 +2415,22 @@ class RealtimeSpeech {
 
   _init() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { console.warn('[SignAI] Speech API unavailable'); return; }
+    if (!SR) {
+      console.warn('[SignAI] Web Speech API unavailable; falling back to backend Whisper audio recorder');
+      return;
+    }
     const r           = new SR();
     r.continuous      = true;
     r.interimResults  = true;
     r.lang            = 'en-US';
     r.maxAlternatives = 1;
-    r.onstart = () => { this._active = true; this.onStart?.(); };
+
+    r.onstart = () => {
+      this._active = true;
+      this._webSpeechHeard = false;
+      this.onStart?.();
+    };
+
     r.onresult = event => {
       let interim = '', finalPart = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -2096,18 +2439,16 @@ class RealtimeSpeech {
         else             interim   += res[0].transcript;
       }
       if (finalPart) {
+        this._webSpeechHeard = true;
         this._lastFinal += finalPart;
 
         if (this._isLive) {
-          // Live mode: commit EACH recognised segment immediately (word-by-word)
-          // so the avatar starts signing the moment a word is confirmed.
           clearTimeout(this._silenceTimer);
           const chunk = finalPart.trim();
           if (chunk) {
             this.onFinal?.(chunk, true);
-            this._lastFinal = '';   // reset accumulator after each live commit
+            this._lastFinal = '';
           }
-          // Also set a short 200ms fallback in case more words follow
           this._silenceTimer = setTimeout(() => {
             if (this._lastFinal.trim()) {
               this.onFinal?.(this._lastFinal.trim(), true);
@@ -2115,7 +2456,6 @@ class RealtimeSpeech {
             }
           }, 200);
         } else {
-          // Normal mode: accumulate and commit after 500ms of silence
           this.onFinal?.(this._lastFinal.trim());
           clearTimeout(this._silenceTimer);
           this._silenceTimer = setTimeout(() => {
@@ -2128,6 +2468,7 @@ class RealtimeSpeech {
       }
       if (interim) this.onInterim?.(interim);
     };
+
     r.onend = () => {
       if (this._active) {
         try { r.start(); } catch { setTimeout(() => { try { r.start(); } catch {} }, 300); }
@@ -2135,47 +2476,124 @@ class RealtimeSpeech {
         this.onStop?.();
       }
     };
+
     r.onerror = e => {
       console.warn('[SignAI] SpeechRecognition error:', e.error);
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         showToast('Microphone permission denied', 'error');
-        this._active = false; this.onStop?.();
+        this._active = false;
+        this.onStop?.();
       }
     };
+
     this._rec = r;
-    this._supported = true;
+  }
+
+  async _startAudioRecorder() {
+    try {
+      this._mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      this._audioContext = new AudioCtx({ sampleRate: 16000 });
+      const source = this._audioContext.createMediaStreamSource(this._mediaStream);
+      this._processor = this._audioContext.createScriptProcessor(4096, 1, 1);
+      this._pcmChunks = [];
+      this._processor.onaudioprocess = e => {
+        if (!this._active) return;
+        const inputData = e.inputBuffer.getChannelData(0);
+        this._pcmChunks.push(new Float32Array(inputData));
+      };
+      source.connect(this._processor);
+      this._processor.connect(this._audioContext.destination);
+    } catch (err) {
+      console.warn('[SignAI] AudioRecorder setup notice:', err.message);
+    }
+  }
+
+  async _stopAudioRecorderAndTranscribe() {
+    if (!this._pcmChunks || this._pcmChunks.length === 0) return;
+    try {
+      const totalLen = this._pcmChunks.reduce((acc, c) => acc + c.length, 0);
+      const merged = new Float32Array(totalLen);
+      let offset = 0;
+      for (const c of this._pcmChunks) {
+        merged.set(c, offset);
+        offset += c.length;
+      }
+      this._pcmChunks = [];
+
+      // If Web Speech already received the utterance, don't duplicate
+      if (this._webSpeechHeard && this._lastFinal.trim()) {
+        return;
+      }
+
+      if (totalLen > 4800) {
+        const wavBlob = _pcmToWav(merged, 16000);
+        const fd = new FormData();
+        fd.append('file', wavBlob, 'microphone.wav');
+        console.log(`[SignAI] 🎙️ Sending audio (${(totalLen/16000).toFixed(2)}s) to /speech-to-text...`);
+        const res = await fetch(`${CFG.API_BASE}/speech-to-text`, { method: 'POST', body: fd });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.text && data.text.trim()) {
+            console.log(`[SignAI] ✅ Server Whisper transcribed: "${data.text.trim()}"`);
+            this.onFinal?.(data.text.trim(), true);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[SignAI] /speech-to-text transcription error:', err.message);
+    } finally {
+      if (this._mediaStream) {
+        this._mediaStream.getTracks().forEach(t => t.stop());
+        this._mediaStream = null;
+      }
+      if (this._audioContext) {
+        this._audioContext.close().catch(() => {});
+        this._audioContext = null;
+      }
+    }
   }
 
   async start() {
-    if (!this._supported) { showToast('Speech API not supported (use Chrome/Edge)', 'error'); return; }
-    if (this._active) return;
-    
-    try {
-      await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (err) {
-      console.warn('[SignAI] getUserMedia failed:', err);
-      showToast('Microphone permission denied', 'error');
+    if (!this._supported) {
+      showToast('Speech capture not supported in this browser', 'error');
       return;
     }
+    if (this._active) return;
 
     this._lastFinal = '';
-    this._active    = true;
-    try {
-      this._rec.start();
-    } catch (e) {
-      console.warn('[SignAI] SpeechRec start error:', e);
+    this._webSpeechHeard = false;
+    this._active = true;
+    this.onStart?.();
+
+    // Start PCM Audio recorder
+    await this._startAudioRecorder();
+
+    // Start Web Speech API if present
+    if (this._rec) {
+      try {
+        this._rec.start();
+      } catch (e) {
+        console.warn('[SignAI] WebSpeech start notice:', e.message);
+      }
     }
   }
-  stop() {
+
+  async stop() {
     this._active = false;
     clearTimeout(this._silenceTimer);
-    // Flush any accumulated speech that wasn't committed yet
+    this.onStop?.();
+
     if (this._lastFinal.trim()) {
       this.onFinal?.(this._lastFinal.trim(), true);
       this._lastFinal = '';
     }
+
     try { this._rec?.stop(); } catch {}
+    await this._stopAudioRecorderAndTranscribe();
   }
+
   toggle() { this._active ? this.stop() : this.start(); }
   get isActive()    { return this._active; }
   get isSupported() { return this._supported; }
@@ -2298,6 +2716,9 @@ class SignAIApp {
       if (el) el.textContent = `${this._wsLatency} ms`;
       const row = $('latency-row');
       if (row) row.hidden = false;
+      if (msg.telemetry) {
+        this._updateTelemetry(msg.telemetry, msg.truetext, msg.sign_status, msg.translation_mode);
+      }
       this._applyAnimations(msg);
     }
   }
@@ -2413,11 +2834,13 @@ class SignAIApp {
     if (!text) return;
 
     this._wsSendTime = now();
+    const mode = $('translation-mode-select')?.value || 'ASL_GRAMMATICAL';
+    const targetLanguage = $('target-language-select')?.value || 'ISL';
     let data;
 
     // ── Tier 1: WebSocket (already connected → hybrid result from server) ────
     if (!this.demoMode && this.ws?.connected) {
-      this.ws.sendText(text);
+      this.ws.sendText(text, mode, targetLanguage);
       return;
     }
 
@@ -2427,26 +2850,32 @@ class SignAIApp {
         const res = await fetch(`${CFG.API_BASE}/process-text`, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ text }),
+          body:    JSON.stringify({ text, translation_mode: mode, target_language: targetLanguage }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const body = await res.json();
 
-        // body = { text, animations: ["me.glb",...], urls: ["http://..."], count }
         const animations = body.animations || [];
         const urls       = body.urls       || [];
-        // Derive display tokens from filenames (strip .glb)
-        const all_tokens = animations.map(f => f.replace(/\.glb$/i, ''));
+        const all_tokens = body.play_tokens || body.all_tokens || body.tokens || animations.map(f => f.replace(/\.glb$/i, ''));
 
         data = {
-          sentence:   text,
-          chunks:     [all_tokens.join(' ')],   // single display chunk
+          sentence:           text,
+          target_language:    body.target_language || targetLanguage,
+          chunks:             body.chunks || [all_tokens.join(' ')],
           all_tokens,
           animations,
           urls,
-          facial:  body.facial || null,
+          sign_status:        body.sign_status || {},
+          unsupported_words:  body.unsupported_words || [],
+          fingerspelled_words: body.fingerspelled_words || [],
+          facial:             body.facial || null,
           _source: 'hybrid',
         };
+
+        if (body.telemetry) {
+          this._updateTelemetry(body.telemetry, body.truetext, body.sign_status, mode);
+        }
 
         console.log(`[SignAI] ✅ Hybrid /process-text → ${animations.length} animations`);
 
@@ -2514,13 +2943,23 @@ class SignAIApp {
   }
 
   _applyAnimations(data) {
-    const { sentence, chunks, all_tokens, animations, urls, isLive, facial, sign_status } = data;
+    const {
+      sentence, chunks, play_tokens, all_tokens, animations, urls, isLive, facial, sign_status, target_language,
+      unsupported_words = [], fingerspelled_words = []
+    } = data;
+    const activeLang = (target_language || $('target-language-select')?.value || 'ASL').toUpperCase();
 
-    // Normalize tokens to lowercase
-    const tokens = (all_tokens || []).map(t => String(t).toLowerCase());
+    // Normalize tokens to lowercase (prefer expanded play_tokens for two-handed ISL fingerspelling)
+    const tokens = (play_tokens || all_tokens || []).map(t => String(t).toLowerCase());
 
     if (!tokens.length) {
-      showToast('No signable words found.', 'warning');
+      if (unsupported_words.length) {
+        const gs = $('gloss-section'); if (gs) gs.hidden = false;
+        this._renderChunks([], [], sign_status, unsupported_words, fingerspelled_words, activeLang);
+        showToast(`Unsupported words in ${activeLang}: ${unsupported_words.join(', ')}`, 'warning', 3500);
+      } else {
+        showToast('No signable words found.', 'warning');
+      }
       return;
     }
 
@@ -2529,15 +2968,17 @@ class SignAIApp {
       const animUrl  = urls?.[i]
         ? (urls[i].startsWith('http') ? urls[i] : `${CFG.API_BASE}${urls[i]}`)
         : `${CFG.API_BASE}${CFG.ANIM_BASE}${animFile}`;
-      const status = sign_status?.[name] || (name.length === 1 ? 'fingerspell' : 'verified_wlasl');
-      return { name, file: animFile, url: animUrl, status };
+      const isFS = name.startsWith('fs:');
+      const status = sign_status?.[name]
+        || (isFS ? 'verified_isl_fingerspell' : (name.length === 1 ? 'fingerspell' : (activeLang === 'ISL' ? 'verified_isl_include' : 'verified_wlasl')));
+      return { name, file: animFile, url: animUrl, status, targetLanguage: activeLang };
     });
 
-    // Render gloss chunks in UI with verification badge
+    // Render gloss chunks in UI with verification badge and unsupported warning
     const chunkStrs = Array.isArray(chunks)
       ? chunks.map(c => (typeof c === 'string' ? c : (c.gloss || '')))
       : [];
-    this._renderChunks(chunkStrs, tokens, sign_status);
+    this._renderChunks(chunkStrs, tokens, sign_status, unsupported_words, fingerspelled_words, activeLang);
 
     if (isLive) {
       this.engine.append(queue);
@@ -2593,9 +3034,12 @@ class SignAIApp {
   }
 
   // ── UI Rendering ──────────────────────────────────────────
-  _renderChunks(chunks, tokens, signStatus = {}) {
+  _renderChunks(chunks, tokens, signStatus = {}, unsupportedWords = [], fingerspelledWords = [], activeLang = 'ISL') {
     const section = $('gloss-section');
     if (section) section.hidden = false;
+
+    const lbl = $('gloss-section-label');
+    if (lbl) lbl.textContent = `${activeLang} Gloss Chunks`;
 
     const list = $('chunks-list');
     if (list) {
@@ -2603,9 +3047,27 @@ class SignAIApp {
       chunks.forEach((ch, i) => {
         const row = document.createElement('div');
         row.className = 'chunk-row';
-        row.innerHTML = `<span class="chunk-num">#${i + 1}</span>${ch.toUpperCase()}`;
+        row.innerHTML = `<span class="chunk-num">#${i + 1}</span>${String(ch).toUpperCase()}`;
         list.appendChild(row);
       });
+    }
+
+    const warnEl = $('unsupported-warning');
+    if (warnEl) {
+      const msgs = [];
+      if (fingerspelledWords && fingerspelledWords.length) {
+        msgs.push(`🔤 OOV words fingerspelled (2-handed ISL): ${fingerspelledWords.map(w => w.toUpperCase()).join(', ')}`);
+      }
+      if (unsupportedWords && unsupportedWords.length) {
+        msgs.push(`⚠️ Unsupported words (no verified ${activeLang} sign, not substituted): ${unsupportedWords.map(w => w.toUpperCase()).join(', ')}`);
+      }
+      if (msgs.length) {
+        warnEl.innerHTML = msgs.join('<br/>');
+        warnEl.hidden = false;
+      } else {
+        warnEl.innerHTML = '';
+        warnEl.hidden = true;
+      }
     }
 
     const chips = $('queue-chips');
@@ -2613,14 +3075,22 @@ class SignAIApp {
       chips.innerHTML = '';
       tokens.forEach((tok, i) => {
         const c = document.createElement('span');
-        const st = signStatus?.[tok] || (tok.length === 1 ? 'fingerspell' : 'verified_wlasl');
+        const isFS = tok.startsWith('fs:');
+        const st = signStatus?.[tok] || (isFS ? 'verified_isl_fingerspell' : (tok.length === 1 ? 'fingerspell' : 'verified_wlasl'));
         c.className = `chip ${st}`;
         let badge = '';
-        if (st === 'verified_wlasl') badge = '✓ ';
-        else if (st === 'fingerspell') badge = '🔤 ';
+        if (st === 'verified_wlasl' || st === 'verified_isl_include') badge = '✓ ';
+        else if (st === 'verified_isl_fingerspell' || st === 'fingerspell') badge = '🔤 ';
         else badge = '⚠️ ';
-        c.innerHTML = `<span class="chip-status-icon">${badge}</span>${tok.toUpperCase()}`;
-        c.title = st === 'verified_wlasl' ? 'Verified WLASL Sign' : (st === 'fingerspell' ? 'Fingerspelling' : 'Unsupported Sign');
+        const disp = isFS ? tok.slice(3).toUpperCase() : tok.toUpperCase();
+        c.innerHTML = `<span class="chip-status-icon">${badge}</span>${disp}`;
+        c.title = st === 'verified_isl_include'
+          ? 'Verified ISL INCLUDE Sign'
+          : (st === 'verified_wlasl'
+              ? 'Verified WLASL Sign'
+              : (st === 'verified_isl_fingerspell'
+                  ? `Two-handed ISL Fingerspelling: ${disp}`
+                  : (st === 'fingerspell' ? 'Fingerspelling' : 'Unsupported Sign')));
         c.id = `chip-${i}`;
         chips.appendChild(c);
       });
@@ -2631,18 +3101,30 @@ class SignAIApp {
     const bar  = $('anim-progress');
     const fill = $('anim-progress-fill');
     if (bar)  bar.hidden = (total === 0);
-    if (fill && total > 0) fill.style.width = `${Math.min(((cur + 1) / total) * 100, 100)}%`;
+    if (fill && total > 0) {
+      const pct = this.engine.isPaused && cur >= 0 ? ((cur + 0.5) / total) * 100 : ((cur + 1) / total) * 100;
+      fill.style.width = `${Math.max(0, Math.min(pct, 100))}%`;
+    }
 
-    const ac = $('anim-current'); if (ac) ac.textContent = cur >= 0 ? cur + 1 : 0;
+    const ac = $('anim-current'); if (ac) ac.textContent = cur >= 0 ? Math.min(cur + 1, total) : 0;
     const at = $('anim-total');   if (at) at.textContent = total;
+
+    const pauseBtn = $('pb-pause');
+    if (pauseBtn) pauseBtn.classList.toggle('active', Boolean(this.engine.isPaused));
 
     const np    = $('now-playing');
     const npTxt = $('np-text');
     if (np) {
       if (cur >= 0 && cur < total && item) {
         np.hidden = false;
-        const stLabel = item.status === 'verified_wlasl' ? '✓ Verified' : (item.status === 'fingerspell' ? '🔤 Spelled' : '⚠️ Unsupported');
-        if (npTxt) npTxt.textContent = `Signing: ${item.name.toUpperCase()} (${stLabel})`;
+        const stLabel = item.status === 'verified_isl_include'
+          ? '✓ ISL Verified'
+          : (item.status === 'verified_isl_fingerspell'
+              ? '🔤 2-Hand ISL Spell'
+              : (item.status === 'verified_wlasl' ? '✓ Verified' : (item.status === 'fingerspell' ? '🔤 Spelled' : '⚠️ Unsupported')));
+        const cleanDisp = item.name.startsWith('fs:') ? item.name.slice(3).toUpperCase() : item.name.toUpperCase();
+        const prefix = this.engine.isPaused ? 'Paused' : 'Signing';
+        if (npTxt) npTxt.textContent = `${prefix}: ${cleanDisp} (${stLabel})`;
       } else {
         np.hidden = true;
       }
@@ -2733,9 +3215,20 @@ class SignAIApp {
       const sf = $('subtitle-final'); if (sf) sf.textContent = '';
       const si = $('subtitle-interim'); if (si) si.textContent = '';
       const gs = $('gloss-section'); if (gs) gs.hidden = true;
+      const uw = $('unsupported-warning'); if (uw) { uw.innerHTML = ''; uw.hidden = true; }
       const as = $('avatar-subtitle'); if (as) as.hidden = true;
+      const aus = $('audio-upload-status'); if (aus) { aus.textContent = ''; aus.hidden = true; }
       this.engine.stop();
       this._setPlaybackEnabled(false);
+    });
+
+    // Audio Upload (WAV, MP3, M4A, WebM, OGG, FLAC -> Speech-to-Text -> ISL Avatar)
+    $('btn-upload-audio')?.addEventListener('click', () => $('audio-file-input')?.click());
+    $('audio-file-input')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      await this._handleAudioUpload(file);
+      e.target.value = '';
     });
 
     // Enter → translate
@@ -2744,9 +3237,10 @@ class SignAIApp {
     });
 
     // Playback controls
-    $('pb-play')?.addEventListener('click',  () => this.engine.play());
-    $('pb-pause')?.addEventListener('click', () => { this.engine.isPlaying ? this.engine.pause() : this.engine.play(); });
-    $('pb-stop')?.addEventListener('click',  () => { this.engine.stop(); const np = $('now-playing'); if (np) np.hidden = true; });
+    $('pb-play')?.addEventListener('click',   () => this.engine.play());
+    $('pb-pause')?.addEventListener('click',  () => { this.engine.isPlaying ? this.engine.pause() : this.engine.play(); });
+    $('pb-stop')?.addEventListener('click',   () => { this.engine.stop(); const np = $('now-playing'); if (np) np.hidden = true; });
+    $('pb-replay')?.addEventListener('click', () => this.engine.replay());
 
     // Speed slider
     $('speed-slider')?.addEventListener('input', e => {
@@ -2785,9 +3279,78 @@ class SignAIApp {
       }
     });
 
+    $('nav-recognizer')?.addEventListener('click', () => {
+      const modal = $('recognizer-modal');
+      if (modal) {
+        modal.hidden = false;
+        this._loadISLStatus();
+      }
+    });
+    $('recognizer-modal-close')?.addEventListener('click', () => {
+      this._stopWebcamRecognizer();
+      const modal = $('recognizer-modal');
+      if (modal) modal.hidden = true;
+    });
+    $('recognizer-modal')?.addEventListener('click', e => {
+      if (e.target.id === 'recognizer-modal') {
+        this._stopWebcamRecognizer();
+        $('recognizer-modal').hidden = true;
+      }
+    });
+    $('btn-tab-webcam')?.addEventListener('click', () => this._setRecognizerTab('webcam'));
+    $('btn-tab-upload')?.addEventListener('click', () => this._setRecognizerTab('upload'));
+    $('rec-model-version-select')?.addEventListener('change', e => this._switchISLModel(e.target.value));
+    $('rec-conf-threshold')?.addEventListener('input', e => {
+      const lbl = $('rec-conf-threshold-val');
+      if (lbl) lbl.textContent = `${e.target.value}%`;
+    });
+    $('btn-webcam-start')?.addEventListener('click', () => this._startWebcamRecognizer());
+    $('btn-webcam-stop')?.addEventListener('click', () => this._stopWebcamRecognizer());
+    $('btn-webcam-clear')?.addEventListener('click', () => {
+      this._webcamTranscriptTokens = [];
+      const tEl = $('rec-sign-transcript');
+      if (tEl) tEl.textContent = 'Transcript cleared…';
+      const sendBtn = $('btn-send-transcript-avatar');
+      if (sendBtn) sendBtn.hidden = true;
+      if (this._webcamWS && this._webcamWS.readyState === WebSocket.OPEN) {
+        this._webcamWS.send(JSON.stringify({ type: 'reset' }));
+      }
+    });
+    $('btn-send-transcript-avatar')?.addEventListener('click', () => {
+      const words = (this._webcamTranscriptTokens || []).join(' ').trim();
+      if (words) {
+        this._stopWebcamRecognizer();
+        const modal = $('recognizer-modal');
+        if (modal) modal.hidden = true;
+        if ($('target-language-select')) $('target-language-select').value = 'ISL';
+        this._translate(words, false);
+      }
+    });
+    $('btn-run-recognize')?.addEventListener('click', () => this._runSignRecognition());
+    $('btn-play-recognized')?.addEventListener('click', () => {
+      if (this._lastRecognizedSign && this._lastRecognizedSign !== 'UNKNOWN') {
+        const modal = $('recognizer-modal');
+        if (modal) modal.hidden = true;
+        if ($('target-language-select')) $('target-language-select').value = 'ISL';
+        this._translate(this._lastRecognizedSign, false);
+      }
+    });
+
     $('nav-debug')?.addEventListener('click', () => {
       const active = this.avatar?.toggleDebugMode();
       $('nav-debug')?.classList.toggle('active', !!active);
+    });
+
+    $('nav-telemetry')?.addEventListener('click', () => {
+      const modal = $('telemetry-modal');
+      if (modal) modal.hidden = false;
+    });
+    $('telemetry-modal-close')?.addEventListener('click', () => {
+      const modal = $('telemetry-modal');
+      if (modal) modal.hidden = true;
+    });
+    $('telemetry-modal')?.addEventListener('click', e => {
+      if (e.target.id === 'telemetry-modal') $('telemetry-modal').hidden = true;
     });
 
     $('modal-close')?.addEventListener('click', () => {
@@ -2801,6 +3364,13 @@ class SignAIApp {
       if (e.key === 'Escape') {
         const modal = $('dataset-modal');
         if (modal && !modal.hidden) modal.hidden = true;
+        const telemModal = $('telemetry-modal');
+        if (telemModal && !telemModal.hidden) telemModal.hidden = true;
+        const recModal = $('recognizer-modal');
+        if (recModal && !recModal.hidden) {
+          this._stopWebcamRecognizer();
+          recModal.hidden = true;
+        }
       }
     });
 
@@ -2820,8 +3390,115 @@ class SignAIApp {
     });
   }
 
-    _setPlaybackEnabled(on) {
-    ['pb-play', 'pb-pause', 'pb-stop'].forEach(id => {
+    _updateTelemetry(telemetry, truetext, signStatus, mode = 'ASL_GRAMMATICAL', provider = 'local_whisper') {
+    if (!telemetry) return;
+    this.lastTelemetry = telemetry;
+
+    const latTotal = $('telem-latency-total');
+    if (latTotal) latTotal.textContent = `${telemetry.total_latency_ms || '0'} ms`;
+
+    const provBadge = $('telem-provider-badge');
+    if (provBadge) {
+      provBadge.textContent = provider === 'azure_speech' ? 'Azure Speech SDK' : 'Local Whisper (Offline)';
+    }
+
+    const ttBadge = $('telem-truetext-badge');
+    if (ttBadge) {
+      if (truetext?.has_corrections) {
+        ttBadge.textContent = `Cleaned (${truetext.disfluencies_removed?.length || 0} fillers, ${truetext.repetitions_removed?.length || 0} repeats)`;
+        ttBadge.className = 'tsb-val text-amber';
+      } else {
+        ttBadge.textContent = 'Active & Ready';
+        ttBadge.className = 'tsb-val text-success';
+      }
+    }
+
+    // Populate each stage card in timeline
+    if (Array.isArray(telemetry.stages)) {
+      for (const stg of telemetry.stages) {
+        if (stg.stage_id === 'STAGE_1_AUDIO_CAPTURED') {
+          const chip = $('stg-1-status'); if (chip) { chip.textContent = stg.status.toUpperCase(); chip.className = 'stage-status-chip chip-success'; }
+          const det = $('stg-1-details');
+          if (det) det.textContent = `Format: ${stg.details?.format || '.wav'} | Size: ${stg.details?.size_bytes || 0} bytes | Duration: ~${stg.details?.estimated_duration_sec || 0}s @ ${stg.details?.sample_rate_hz || 16000}Hz`;
+        } else if (stg.stage_id === 'STAGE_2_SPEECH_RECOGNITION') {
+          const chip = $('stg-2-status'); if (chip) { chip.textContent = stg.status.toUpperCase(); chip.className = 'stage-status-chip chip-success'; }
+          const det = $('stg-2-details');
+          if (det) det.textContent = `Provider: ${stg.details?.provider || 'local_whisper'} (${stg.latency_ms}ms, conf: ${stg.details?.confidence || 1.0})\nRaw: "${stg.details?.raw_transcript || ''}"`;
+        } else if (stg.stage_id === 'STAGE_3_TRUETEXT_NORMALIZATION') {
+          const chip = $('stg-3-status'); if (chip) { chip.textContent = stg.status.toUpperCase(); chip.className = 'stage-status-chip chip-success'; }
+          const det = $('stg-3-details');
+          if (det) {
+            const fillers = stg.details?.disfluencies_removed?.length ? `Removed Fillers: [${stg.details.disfluencies_removed.join(', ')}]\n` : '';
+            const reps = stg.details?.repetitions_removed?.length ? `Removed Repeats: [${stg.details.repetitions_removed.join(', ')}]\n` : '';
+            det.textContent = `${fillers}${reps}Normalized Transcript: "${stg.details?.cleaned_text || ''}"`;
+          }
+        } else if (stg.stage_id === 'STAGE_4_CONTEXT_TRANSLATION') {
+          const chip = $('stg-4-status'); if (chip) { chip.textContent = stg.status.toUpperCase(); chip.className = 'stage-status-chip chip-success'; }
+          const det = $('stg-4-details');
+          if (det) det.textContent = `Mode: ${stg.details?.mode || mode}\nGloss Sequence: ${stg.details?.gloss_sequence || ''}\nTokens: [${(stg.details?.tokens || []).join(', ')}]`;
+        } else if (stg.stage_id === 'STAGE_5_ASSET_VERIFICATION') {
+          const chip = $('stg-5-status'); if (chip) {
+            chip.textContent = stg.status.toUpperCase();
+            chip.className = stg.status === 'success' ? 'stage-status-chip chip-success' : 'stage-status-chip chip-warning';
+          }
+          const det = $('stg-5-details');
+          if (det && Array.isArray(stg.details?.assets)) {
+            const lines = stg.details.assets.map(a => `• ${a.token.toUpperCase()}: ${a.status} (Vid: ${a.reference_video || 'none'}, Space: ${a.signing_space})`);
+            det.textContent = lines.join('\n');
+          }
+        } else if (stg.stage_id === 'STAGE_6_AVATAR_DISPATCH') {
+          const chip = $('stg-6-status'); if (chip) { chip.textContent = stg.status.toUpperCase(); chip.className = 'stage-status-chip chip-success'; }
+          const det = $('stg-6-details');
+          if (det) det.textContent = `Animations Queued: ${(stg.details?.animations || []).join(', ')}\nEst. Playback: ${stg.details?.estimated_playback_ms || 0}ms | Frontal Z > +0.15m enforced`;
+        }
+      }
+    }
+  }
+
+  async _handleAudioUpload(file) {
+    const statusEl = $('audio-upload-status');
+    const provider = $('speech-provider-select')?.value || 'local_whisper';
+    const setStatus = (msg, isError = false) => {
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.textContent = msg;
+      statusEl.classList.toggle('error', isError);
+    };
+
+    setStatus(`Transcribing "${file.name}" (${(file.size / 1024).toFixed(1)} KB)...`, false);
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const resp = await fetch(`${CFG.API_BASE}/speech-to-text?provider=${encodeURIComponent(provider)}`, {
+        method: 'POST',
+        body: fd,
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const msg = body.detail || `Audio error (HTTP ${resp.status})`;
+        setStatus(msg, true);
+        showToast(msg, 'error', 4000);
+        return;
+      }
+      const transcript = (body.text || '').trim();
+      if (!transcript) {
+        setStatus('Audio decoded, but no speech detected.', true);
+        showToast('No speech detected in uploaded audio', 'warning', 3000);
+        return;
+      }
+      setStatus(`✓ "${file.name}" → "${transcript}" (${body.conversion_backend || body.source_format || 'decoded'})`, false);
+      const sf = $('subtitle-final'); if (sf) sf.textContent = transcript;
+      const mi = $('manual-input'); if (mi) mi.value = transcript;
+      await this._translate(transcript, false);
+    } catch (err) {
+      const msg = `Upload failed: ${err.message}`;
+      setStatus(msg, true);
+      showToast(msg, 'error', 3500);
+    }
+  }
+
+  _setPlaybackEnabled(on) {
+    ['pb-play', 'pb-pause', 'pb-stop', 'pb-replay'].forEach(id => {
       const el = $(id); if (el) el.disabled = !on;
     });
   }
@@ -2898,6 +3575,277 @@ class SignAIApp {
         loading.innerHTML = `<p style="color:var(--clr-amber)">Unable to load live metrics: ${err.message}. Showing cached view.</p>`;
       }
       if (content) content.hidden = false;
+    }
+  }
+
+  async _loadISLStatus() {
+    const infoEl = $('rec-model-info');
+    if (!infoEl) return;
+    try {
+      const resp = await fetch(`${CFG.API_BASE}/api/isl/status`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const d = await resp.json();
+      const bm = d.best_model || {};
+      const sel = $('rec-model-version-select');
+      if (sel && d.active_model_version) sel.value = d.active_model_version;
+      if (d.classifier_ready && bm.experiment) {
+        const ver = (d.active_model_version || 'v2').toUpperCase();
+        infoEl.textContent =
+          `Active ISL Model [${ver}]: ${bm.experiment} (${bm.input_dim || 360}-dim ${bm.feature_set || 'hands_pose'}) | ` +
+          `Vocab: ${d.vocab_count} | Held-Out Test Top-1: ${(bm.test_top1_acc * 100).toFixed(2)}% ` +
+          `(Top-5: ${(bm.test_top5_acc * 100).toFixed(2)}%) | Macro-F1: ${(bm.macro_f1 * 100).toFixed(2)}% | ` +
+          `Model Latency: ${bm.single_sample_latency_ms}ms`;
+      } else {
+        infoEl.textContent = `ISL Status: ${d.status} | Classes: ${d.vocab_count || 0} | Classifier ready: ${d.classifier_ready}`;
+      }
+    } catch (err) {
+      infoEl.textContent = `Unable to query /api/isl/status: ${err.message}`;
+    }
+  }
+
+  _setRecognizerTab(tab) {
+    const isWebcam = tab === 'webcam';
+    const wPanel = $('rec-webcam-panel');
+    const uPanel = $('rec-upload-panel');
+    const wBtn = $('btn-tab-webcam');
+    const uBtn = $('btn-tab-upload');
+    if (wPanel) wPanel.hidden = !isWebcam;
+    if (uPanel) uPanel.hidden = isWebcam;
+    if (wBtn) wBtn.className = isWebcam ? 'btn btn-primary' : 'btn btn-ghost';
+    if (uBtn) uBtn.className = isWebcam ? 'btn btn-ghost' : 'btn btn-primary';
+    if (!isWebcam) this._stopWebcamRecognizer();
+  }
+
+  async _switchISLModel(version) {
+    try {
+      const resp = await fetch(`${CFG.API_BASE}/api/isl/select-model`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model_version: version }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+      await this._loadISLStatus();
+      showToast(`Switched ISL model to ${data.active_version?.toUpperCase()}`, 'success');
+    } catch (err) {
+      showToast(`Model switch failed: ${err.message}`, 'error');
+    }
+  }
+
+  async _startWebcamRecognizer() {
+    if (this._webcamRunning) return;
+    const videoEl = $('rec-webcam-video');
+    const canvasEl = $('rec-webcam-canvas');
+    const statusEl = $('rec-webcam-status');
+    const startBtn = $('btn-webcam-start');
+    const stopBtn = $('btn-webcam-stop');
+    if (!videoEl || !canvasEl) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (statusEl) statusEl.textContent = 'Camera API Unsupported';
+      showToast('Webcam capture is not supported in this browser', 'error');
+      return;
+    }
+
+    try {
+      if (statusEl) statusEl.textContent = 'Starting Camera…';
+      this._webcamStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' },
+        audio: false,
+      });
+      videoEl.srcObject = this._webcamStream;
+      await videoEl.play();
+
+      const wsUrl = `${_WS_BASE}/ws/isl-webcam`;
+      this._webcamWS = new WebSocket(wsUrl);
+      this._webcamInFlight = false;
+      this._webcamRunning = true;
+      this._webcamTranscriptTokens = this._webcamTranscriptTokens || [];
+      if (startBtn) startBtn.disabled = true;
+      if (stopBtn) stopBtn.disabled = false;
+      if (statusEl) statusEl.textContent = 'Connecting WS…';
+
+      this._webcamWS.onopen = () => {
+        if (statusEl) statusEl.textContent = 'LIVE';
+        const ctx = canvasEl.getContext('2d');
+        const sendNextFrame = () => {
+          if (!this._webcamRunning || !this._webcamWS || this._webcamWS.readyState !== WebSocket.OPEN) return;
+          if (!this._webcamInFlight && videoEl.readyState >= 2) {
+            ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+            const dataUrl = canvasEl.toDataURL('image/jpeg', 0.75);
+            const thr = Number($('rec-conf-threshold')?.value || 45) / 100.0;
+            const mv = $('rec-model-version-select')?.value || 'v2';
+            this._webcamInFlight = true;
+            this._webcamWS.send(JSON.stringify({
+              type: 'frame',
+              image: dataUrl,
+              confidence_threshold: thr,
+              model_version: mv,
+            }));
+          }
+          if (this._webcamRunning) {
+            this._webcamTimer = setTimeout(sendNextFrame, 60);
+          }
+        };
+        sendNextFrame();
+      };
+
+      this._webcamWS.onmessage = evt => {
+        this._webcamInFlight = false;
+        try {
+          const d = JSON.parse(evt.data);
+          if (d.type === 'error') {
+            if (statusEl) statusEl.textContent = `Error: ${d.detail}`;
+            return;
+          }
+          if (d.type !== 'prediction') return;
+
+          const handBadge = $('rec-webcam-hand-badge');
+          if (handBadge) {
+            handBadge.textContent = d.hand_detected ? 'Hands: Detected' : 'Hands: None';
+            handBadge.style.color = d.hand_detected ? 'var(--clr-green)' : 'var(--clr-amber)';
+          }
+          const metricsEl = $('rec-webcam-metrics');
+          if (metricsEl) {
+            metricsEl.textContent =
+              `Buffer: ${d.buffer_frames || 0}/${d.max_frames || 64} | ` +
+              `FPS: ${(d.effective_fps || 0).toFixed(1)} | ` +
+              `Pipeline: ${d.pipeline_latency_ms || 0}ms ` +
+              `(MP: ${d.extract_latency_ms || 0}ms, Model: ${d.model_latency_ms || 0}ms)`;
+          }
+
+          const stableEl = $('rec-webcam-stable-sign');
+          const stableSign = (d.stabilized_sign || 'UNKNOWN').toUpperCase();
+          const stableConf = ((d.stabilized_confidence || 0) * 100).toFixed(1);
+          if (stableEl) {
+            stableEl.textContent = stableSign === 'UNKNOWN' ? 'UNKNOWN (Uncertain)' : `${stableSign} (${stableConf}%)`;
+            stableEl.style.color = stableSign === 'UNKNOWN' ? 'var(--clr-amber)' : 'var(--clr-green)';
+          }
+          const rawEl = $('rec-webcam-raw-info');
+          if (rawEl) {
+            rawEl.textContent = `Raw window: ${(d.raw_top_sign || '–').toUpperCase()} | Conf: ${((d.confidence || 0) * 100).toFixed(1)}% | ${d.status || ''}`;
+          }
+
+          const top5El = $('rec-webcam-top5');
+          if (top5El && Array.isArray(d.top_5)) {
+            top5El.innerHTML = '';
+            d.top_5.forEach(item => {
+              const span = document.createElement('span');
+              span.className = 'chip verified_isl_include';
+              span.textContent = `${item.sign.toUpperCase()} (${(item.confidence * 100).toFixed(1)}%)`;
+              top5El.appendChild(span);
+            });
+          }
+
+          if (stableSign !== 'UNKNOWN') {
+            const last = this._webcamTranscriptTokens[this._webcamTranscriptTokens.length - 1];
+            if (last !== stableSign) {
+              this._webcamTranscriptTokens.push(stableSign);
+              const tEl = $('rec-sign-transcript');
+              if (tEl) tEl.textContent = this._webcamTranscriptTokens.join(' ');
+              const sendBtn = $('btn-send-transcript-avatar');
+              if (sendBtn) sendBtn.hidden = false;
+            }
+          }
+        } catch (_) {}
+      };
+
+      this._webcamWS.onerror = () => {
+        this._webcamInFlight = false;
+        if (statusEl) statusEl.textContent = 'WS Error';
+        showToast('Webcam WebSocket connection error', 'error');
+      };
+
+      this._webcamWS.onclose = () => {
+        this._webcamInFlight = false;
+        if (this._webcamRunning && statusEl) statusEl.textContent = 'Disconnected';
+      };
+    } catch (err) {
+      if (statusEl) statusEl.textContent = 'Camera Error';
+      showToast(`Camera error: ${err.message}`, 'error');
+      this._stopWebcamRecognizer();
+    }
+  }
+
+  _stopWebcamRecognizer() {
+    this._webcamRunning = false;
+    this._webcamInFlight = false;
+    if (this._webcamTimer) {
+      clearTimeout(this._webcamTimer);
+      this._webcamTimer = null;
+    }
+    if (this._webcamWS) {
+      try { this._webcamWS.close(); } catch (_) {}
+      this._webcamWS = null;
+    }
+    if (this._webcamStream) {
+      this._webcamStream.getTracks().forEach(t => t.stop());
+      this._webcamStream = null;
+    }
+    const videoEl = $('rec-webcam-video');
+    if (videoEl) videoEl.srcObject = null;
+    const statusEl = $('rec-webcam-status');
+    if (statusEl) statusEl.textContent = 'Camera OFF';
+    const startBtn = $('btn-webcam-start');
+    const stopBtn = $('btn-webcam-stop');
+    if (startBtn) startBtn.disabled = false;
+    if (stopBtn) stopBtn.disabled = true;
+  }
+
+  async _runSignRecognition() {
+    const fileInput = $('rec-file-input');
+    const file = fileInput?.files?.[0];
+    if (!file) {
+      showToast('Please select a .mp4 or .parquet ISL sign file first', 'error');
+      return;
+    }
+
+    const btn = $('btn-run-recognize');
+    if (btn) { btn.disabled = true; btn.textContent = 'Recognizing…'; }
+
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const thr = Number($('rec-conf-threshold')?.value || 45) / 100.0;
+      const mv = $('rec-model-version-select')?.value || 'v2';
+      const resp = await fetch(`${CFG.API_BASE}/api/isl/recognize?confidence_threshold=${thr}&model_version=${encodeURIComponent(mv)}`, { method: 'POST', body: fd });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+
+      const box = $('rec-result-box');
+      if (box) box.hidden = false;
+      const predEl = $('rec-pred-sign');
+      if (predEl) {
+        predEl.textContent = (data.predicted_sign || 'UNKNOWN').toUpperCase();
+        predEl.style.color = data.is_uncertain ? 'var(--clr-amber)' : 'var(--clr-green)';
+      }
+      const confEl = $('rec-pred-conf');
+      if (confEl) {
+        confEl.textContent = `${((data.confidence || 0) * 100).toFixed(1)}% | ${data.latency_ms || 0} ms`;
+      }
+      const reasonEl = $('rec-pred-reason');
+      if (reasonEl) reasonEl.textContent = data.reason || '';
+
+      const top5El = $('rec-top5-list');
+      if (top5El && Array.isArray(data.top_5)) {
+        top5El.innerHTML = '';
+        data.top_5.forEach(item => {
+          const span = document.createElement('span');
+          span.className = 'chip verified_isl_include';
+          span.textContent = `${item.sign.toUpperCase()} (${(item.confidence * 100).toFixed(1)}%)`;
+          top5El.appendChild(span);
+        });
+      }
+
+      const playBtn = $('btn-play-recognized');
+      this._lastRecognizedSign = data.predicted_sign;
+      if (playBtn) playBtn.hidden = Boolean(data.is_uncertain || !data.predicted_sign || data.predicted_sign === 'UNKNOWN');
+
+      showToast(`Predicted: ${data.predicted_sign?.toUpperCase()} (${((data.confidence || 0) * 100).toFixed(1)}%)`, data.is_uncertain ? 'warning' : 'success');
+    } catch (err) {
+      showToast(`Recognition error: ${err.message}`, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Recognize Sign'; }
     }
   }
 }

@@ -676,7 +676,7 @@ kbd {
   background: rgba(255, 255, 255, 0.05); border: 1px solid var(--clr-border);
   color: var(--clr-text-muted); transition: all 0.25s var(--ease);
 }
-.chip.verified, .chip.verified_wlasl {
+.chip.verified, .chip.verified_wlasl, .chip.verified_isl_include {
   background: rgba(72, 187, 120, 0.12);
   border-color: rgba(72, 187, 120, 0.45);
   color: #68d391;
@@ -856,5 +856,186 @@ kbd {
 }
 .lic-item strong { color: #fff; }
 .lic-terms { color: var(--clr-text-muted); margin-top: 2px; }
+
+/* ══ MICROSOFT PIPELINE TELEMETRY INSPECTOR ══════════════ */
+.select-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2363b3ed'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 32px;
+  cursor: pointer;
+}
+.select-input option {
+  background: #111827;
+  color: #fff;
+}
+
+.telemetry-modal-card {
+  max-width: 920px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.msft-badge {
+  background: linear-gradient(135deg, #0078d4, #8b5cf6);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.telemetry-summary-banner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+.tsb-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tsb-label {
+  font-size: 0.72rem;
+  color: var(--clr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tsb-val {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.badge-provider {
+  display: inline-block;
+  background: rgba(99, 179, 237, 0.18);
+  border: 1px solid rgba(99, 179, 237, 0.4);
+  color: var(--clr-accent);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  width: fit-content;
+}
+
+.stages-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: 54vh;
+  padding-right: 6px;
+}
+.stage-card {
+  border-left: 3px solid var(--clr-accent);
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.025);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.25s ease;
+}
+.stage-card:hover {
+  background: rgba(255, 255, 255, 0.045);
+  transform: translateX(2px);
+}
+.stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.stage-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  letter-spacing: 0.05em;
+}
+.stage-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  flex: 1;
+  margin-left: 10px;
+}
+.stage-status-chip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+.chip-success {
+  background: rgba(104, 211, 145, 0.2);
+  color: var(--clr-green);
+  border: 1px solid rgba(104, 211, 145, 0.4);
+}
+.chip-neutral {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--clr-text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.chip-warning {
+  background: rgba(246, 173, 85, 0.2);
+  color: var(--clr-amber);
+  border: 1px solid rgba(246, 173, 85, 0.4);
+}
+.chip-error {
+  background: rgba(252, 129, 129, 0.2);
+  color: var(--clr-red);
+  border: 1px solid rgba(252, 129, 129, 0.4);
+}
+.stage-details {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Stage 4 Speech-to-Sign Audio Upload & Unsupported Vocabulary Banner */
+.audio-upload-row { display: flex; gap: 8px; }
+.audio-upload-status {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(99, 179, 237, 0.1);
+  border: 1px solid rgba(99, 179, 237, 0.25);
+  color: var(--clr-accent);
+  word-break: break-word;
+}
+.audio-upload-status.error {
+  background: rgba(252, 129, 129, 0.12);
+  border-color: rgba(252, 129, 129, 0.35);
+  color: var(--clr-red);
+}
+.unsupported-warning {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(246, 173, 85, 0.14);
+  border: 1px solid rgba(246, 173, 85, 0.45);
+  color: #fbd38d;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.chip.verified_isl_fingerspell,
+.chip.fingerspell {
+  background: rgba(159, 122, 234, 0.15);
+  border-color: rgba(159, 122, 234, 0.35);
+  color: #d6bcfa;
+}
+.chip.unsupported {
+  background: rgba(246, 173, 85, 0.15);
+  border-color: rgba(246, 173, 85, 0.4);
+  color: #fbd38d;
+}
+
+
 
 
