@@ -1055,6 +1055,10 @@ class AvatarRenderer {
           url,
           opts
         );
+        if (landmarkOk === 'preempted') {
+          resolve(false);
+          return;
+        }
         if (landmarkOk) {
           console.log(`[SignAI] ✅ Verified ${lang} sign played: '${isFingerspellToken ? `fs:${key}` : key}'`);
           resolve(true);
@@ -1187,7 +1191,7 @@ class AvatarRenderer {
 
       const tick = () => {
         if (this._animToken !== myToken) {
-          resolve(false);
+          resolve('preempted');
           return;
         }
         const el = (now() - t0) * speed;
@@ -1512,7 +1516,7 @@ class AvatarRenderer {
 
       const tick = () => {
         if (this._animToken !== myToken) {
-          resolve(false);
+          resolve('preempted');
           return;
         }
         const el = (now() - t0) * speed;
@@ -2012,7 +2016,7 @@ class AvatarRenderer {
     }
 
     if (this._skeletonHelper && this._debugActive) {
-      this._skeletonHelper.update();
+      this._skeletonHelper.updateMatrixWorld(true);
     }
     if (this.mixer && !this._proceduralActive) this.mixer.update(delta);
     this.controls.update();
@@ -2585,7 +2589,16 @@ class RealtimeSpeech {
       return { ok: false, reason: 'unavailable', message: 'Microphone capture unsupported in this browser context' };
     }
     try {
-      this._mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const gumPromise = navigator.mediaDevices.getUserMedia({ audio: true });
+      const timeoutPromise = new Promise((_, rej) =>
+        setTimeout(() => rej(Object.assign(new Error('Microphone permission request timed out'), { name: 'TimeoutError' })), 6000)
+      );
+      this._mediaStream = await Promise.race([gumPromise, timeoutPromise]);
+      if (this._startCancelled || !this._active) {
+        this._mediaStream?.getTracks().forEach(t => t.stop());
+        this._mediaStream = null;
+        return { ok: false, reason: 'cancelled', message: 'Microphone cancelled' };
+      }
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return { ok: true };
       this._audioContext = new AudioCtx({ sampleRate: 16000 });
@@ -2608,6 +2621,9 @@ class RealtimeSpeech {
       }
       if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
         return { ok: false, reason: 'unavailable', message: 'No microphone device found — connect a mic or upload an audio file' };
+      }
+      if (name === 'TimeoutError') {
+        return { ok: false, reason: 'timeout', message: 'Microphone did not respond (permission pending or no mic). Use Upload Speech Audio.' };
       }
       return { ok: false, reason: 'error', message: `Microphone error: ${err.message || name || 'unavailable'}` };
     }
@@ -2674,6 +2690,7 @@ class RealtimeSpeech {
     }
     if (this._active || this._transitioning) return false;
     this._transitioning = true;
+    this._startCancelled = false;
 
     try {
       this._lastFinal = '';
@@ -2681,14 +2698,16 @@ class RealtimeSpeech {
       this._active = true;
       this.onStart?.();
 
-      // Acquire microphone stream cleanly; fail explicitly if permission denied or device missing
+      // Acquire microphone stream cleanly; fail explicitly if permission denied, timed out, or device missing
       const recInit = await this._startAudioRecorder();
-      if (!recInit.ok) {
+      if (!recInit.ok || this._startCancelled || !this._active) {
         this._active = false;
         this.onStop?.();
-        const mh = $('mic-hint');
-        if (mh) mh.textContent = recInit.reason === 'denied' ? 'Mic permission denied' : 'No microphone detected';
-        showToast(recInit.message, recInit.reason === 'denied' ? 'error' : 'warning', 4000);
+        if (recInit.reason !== 'cancelled') {
+          const mh = $('mic-hint');
+          if (mh) mh.textContent = recInit.reason === 'denied' ? 'Mic permission denied' : 'Mic unavailable';
+          showToast(recInit.message, recInit.reason === 'denied' ? 'error' : 'warning', 4000);
+        }
         return false;
       }
 
@@ -2706,13 +2725,20 @@ class RealtimeSpeech {
   }
 
   async stop() {
-    if (this._transitioning) return;
+    this._startCancelled = true;
+    this._active = false;
+    clearTimeout(this._silenceTimer);
+    this.onStop?.();
+
+    if (this._transitioning) {
+      if (this._mediaStream) {
+        this._mediaStream.getTracks().forEach(t => t.stop());
+        this._mediaStream = null;
+      }
+      return;
+    }
     this._transitioning = true;
     try {
-      this._active = false;
-      clearTimeout(this._silenceTimer);
-      this.onStop?.();
-
       if (this._lastFinal.trim()) {
         this._emitFinal(this._lastFinal.trim(), true);
         this._lastFinal = '';
@@ -2725,7 +2751,7 @@ class RealtimeSpeech {
     }
   }
 
-  toggle() { if (!this._transitioning) { this._active ? this.stop() : this.start(); } }
+  toggle() { this._active ? this.stop() : this.start(); }
   get isActive()    { return this._active; }
   get isSupported() { return this._supported; }
 }
@@ -3258,6 +3284,7 @@ class SignAIApp {
         if (npTxt) npTxt.textContent = `${prefix}: ${cleanDisp} (${stLabel})`;
       } else {
         np.hidden = true;
+        if (npTxt) npTxt.textContent = '';
       }
     }
 
@@ -3780,10 +3807,16 @@ class SignAIApp {
 
     try {
       if (statusEl) statusEl.textContent = 'Starting Camera…';
-      this._webcamStream = await navigator.mediaDevices.getUserMedia({
+      if (startBtn) startBtn.disabled = true;
+      if (stopBtn) stopBtn.disabled = false;
+      const gumPromise = navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' },
         audio: false,
       });
+      const timeoutPromise = new Promise((_, rej) =>
+        setTimeout(() => rej(Object.assign(new Error('Camera permission/device timed out'), { name: 'TimeoutError' })), 6000)
+      );
+      this._webcamStream = await Promise.race([gumPromise, timeoutPromise]);
       videoEl.srcObject = this._webcamStream;
       await videoEl.play();
 
@@ -3895,7 +3928,9 @@ class SignAIApp {
       const name = err?.name || '';
       const errLabel = (name === 'NotAllowedError' || name === 'PermissionDeniedError')
         ? 'Permission Denied'
-        : ((name === 'NotFoundError' || name === 'DevicesNotFoundError') ? 'No Camera Found' : 'Camera Error');
+        : ((name === 'NotFoundError' || name === 'DevicesNotFoundError')
+            ? 'No Camera Found'
+            : (name === 'TimeoutError' ? 'Camera Timed Out' : 'Camera Error'));
       if (statusEl) statusEl.textContent = errLabel;
       showToast(`${errLabel}: ${err.message}`, 'error', 4000);
       this._stopWebcamRecognizer(true);
