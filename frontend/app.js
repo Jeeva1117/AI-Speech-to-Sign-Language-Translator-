@@ -1186,7 +1186,10 @@ class AvatarRenderer {
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v || 0));
 
       const tick = () => {
-        if (this._animToken !== myToken) return;
+        if (this._animToken !== myToken) {
+          resolve(false);
+          return;
+        }
         const el = (now() - t0) * speed;
         const progress = Math.min(1.0, el / totalDur);
 
@@ -1508,7 +1511,10 @@ class AvatarRenderer {
       const digits = ['thumb', 'index', 'middle', 'ring', 'pinky'];
 
       const tick = () => {
-        if (this._animToken !== myToken) return;
+        if (this._animToken !== myToken) {
+          resolve(false);
+          return;
+        }
         const el = (now() - t0) * speed;
         const progress = Math.min(1.0, el / totalDur);
         const w = Math.sin(progress * Math.PI) ** 0.7;
@@ -2172,16 +2178,28 @@ class AvatarRenderer {
 ════════════════════════════════════════════════════════════ */
 class RealtimeEngine {
   constructor(avatar) {
-    this.avatar   = avatar;
-    this._queue   = [];
-    this._playing = false;
-    this._stop    = false;
-    this._speed   = 1.0;
-    this._cur     = -1;
-    this._onUpdate = null;
+    this.avatar     = avatar;
+    this._queue     = [];
+    this._playing   = false;
+    this._stop      = false;
+    this._paused    = false;
+    this._speed     = 1.0;
+    this._cur       = -1;
+    this._runToken  = 0;
+    this._startTimer = null;
+    this._onUpdate  = null;
+  }
+
+  _clearPendingStart() {
+    if (this._startTimer) {
+      clearTimeout(this._startTimer);
+      this._startTimer = null;
+    }
   }
 
   load(items, autoPlay = true) {
+    this._clearPendingStart();
+    this._runToken++;
     this._stop    = true;
     this._playing = false;
     this._paused  = false;
@@ -2189,19 +2207,34 @@ class RealtimeEngine {
     this._cur     = -1;
     this.avatar.resetPose(false); // smooth reset for manual translate
     if (autoPlay && items.length) {
-      // Wait just long enough for the reset rAF to register first frame
-      setTimeout(() => { this._stop = false; this._run(); }, 30);
+      const token = this._runToken;
+      this._startTimer = setTimeout(() => {
+        this._startTimer = null;
+        if (token !== this._runToken) return;
+        this._stop = false;
+        this._run();
+      }, 30);
+    } else {
+      this._fireUpdate();
     }
   }
 
   interrupt(items) {
+    this._clearPendingStart();
+    this._runToken++;
     this._stop    = true;
     this._playing = false;
     this._paused  = false;
     this._queue   = items.slice();
     this._cur     = -1;
     this.avatar.resetPose(true);
-    setTimeout(() => { this._stop = false; this._run(); }, 20);
+    const token = this._runToken;
+    this._startTimer = setTimeout(() => {
+      this._startTimer = null;
+      if (token !== this._runToken) return;
+      this._stop = false;
+      this._run();
+    }, 20);
   }
 
   append(items) {
@@ -2210,35 +2243,65 @@ class RealtimeEngine {
       this._queue = [];
       this._cur = -1;
     }
-    // Append at the end of the queue for smooth sequential playback
     this._queue.push(...items);
 
     if (!this._playing && !this._paused) {
       this._stop = false;
       this._run();
     } else {
-      this._fireUpdate(); // refresh UI queue immediately
+      this._fireUpdate();
     }
   }
 
   play() {
     if (this._playing) return;
     if (!this._queue.length) return;
+    this._clearPendingStart();
     if (!this._paused && this._cur >= this._queue.length - 1) {
       this._cur = -1;
     }
     this._stop = false;
     this._run();
   }
-  pause() { this._stop = true; this._playing = false; this._paused = true; this._fireUpdate(); }
+  pause() {
+    this._clearPendingStart();
+    this._runToken++;
+    this._stop = true;
+    this._playing = false;
+    this._paused = true;
+    if (this.avatar) {
+      this.avatar._animToken++;
+      this.avatar._proceduralActive = false;
+    }
+    this._fireUpdate();
+  }
   replay() {
     if (!this._queue.length) return;
-    this._stop = true; this._playing = false; this._paused = false;
+    this._clearPendingStart();
+    this._runToken++;
+    this._stop = true;
+    this._playing = false;
+    this._paused = false;
     this._cur = -1;
     this.avatar.resetPose(true);
-    setTimeout(() => { this._stop = false; this._run(); }, 25);
+    const token = this._runToken;
+    this._startTimer = setTimeout(() => {
+      this._startTimer = null;
+      if (token !== this._runToken) return;
+      this._stop = false;
+      this._run();
+    }, 25);
   }
-  stop()  { this._stop = true; this._playing = false; this._paused = false; this._cur = -1; this.avatar.resetPose(); this._fireUpdate(); }
+  stop() {
+    this._clearPendingStart();
+    this._runToken++;
+    this._stop = true;
+    this._playing = false;
+    this._paused = false;
+    this._cur = -1;
+    this.avatar.resetPose();
+    this._fireUpdate();
+  }
   setSpeed(s) { this._speed = Math.max(0.25, Math.min(4, s)); }
   onUpdate(cb) { this._onUpdate = cb; }
 
@@ -2248,20 +2311,21 @@ class RealtimeEngine {
   get isPaused() { return this._paused; }
 
   async _run() {
-    if (this._playing) return; // prevent re-entrant runs
+    if (this._playing) return;
+    const myRun = ++this._runToken;
     this._playing = true;
     const resuming = this._paused && this._cur >= 0 && this._cur < this._queue.length;
     this._paused = false;
     this._fireUpdate();
 
     let firstIteration = true;
-    while (!this._stop) {
+    while (!this._stop && myRun === this._runToken) {
       if (!(firstIteration && resuming)) {
         this._cur++;
       }
       firstIteration = false;
       if (this._cur >= this._queue.length) break;
-      if (this._stop) break;
+      if (this._stop || myRun !== this._runToken) break;
       this._fireUpdate();
       const item = this._queue[this._cur];
       const dur  = Math.round(CFG.SIGN_DURATION / this._speed);
@@ -2271,11 +2335,13 @@ class RealtimeEngine {
         coarticulateFromPrev: this._cur > 0,
         holdIntoNext: hasNext
       });
-      if (!this._stop && hasNext) await sleep(Math.round(50 / this._speed));
+      if (!this._stop && myRun === this._runToken && hasNext) await sleep(Math.round(50 / this._speed));
     }
-    this._playing = false;
-    if (!this._paused && this._cur >= this._queue.length) this._cur = this._queue.length;
-    this._fireUpdate();
+    if (myRun === this._runToken) {
+      this._playing = false;
+      if (!this._paused && this._cur >= this._queue.length) this._cur = this._queue.length;
+      this._fireUpdate();
+    }
   }
 
   _fireUpdate() {
@@ -2394,7 +2460,10 @@ class RealtimeSpeech {
     this._active       = false;
     this._silenceTimer = null;
     this._lastFinal    = '';
+    this._lastSubmittedNorm = '';
+    this._lastSubmittedAt = 0;
     this._isLive       = false;
+    this._transitioning = false;
     this._webSpeechHeard = false;
     this._audioContext = null;
     this._mediaStream  = null;
@@ -2446,21 +2515,21 @@ class RealtimeSpeech {
           clearTimeout(this._silenceTimer);
           const chunk = finalPart.trim();
           if (chunk) {
-            this.onFinal?.(chunk, true);
+            this._emitFinal(chunk, true);
             this._lastFinal = '';
           }
           this._silenceTimer = setTimeout(() => {
             if (this._lastFinal.trim()) {
-              this.onFinal?.(this._lastFinal.trim(), true);
+              this._emitFinal(this._lastFinal.trim(), true);
               this._lastFinal = '';
             }
           }, 200);
         } else {
-          this.onFinal?.(this._lastFinal.trim());
+          this._emitFinal(this._lastFinal.trim(), false);
           clearTimeout(this._silenceTimer);
           this._silenceTimer = setTimeout(() => {
             if (this._lastFinal.trim()) {
-              this.onFinal?.(this._lastFinal.trim(), true);
+              this._emitFinal(this._lastFinal.trim(), true);
               this._lastFinal = '';
             }
           }, 500);
@@ -2480,20 +2549,45 @@ class RealtimeSpeech {
     r.onerror = e => {
       console.warn('[SignAI] SpeechRecognition error:', e.error);
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        showToast('Microphone permission denied', 'error');
+        showToast('Microphone permission denied — allow mic access or upload audio', 'error', 4000);
         this._active = false;
         this.onStop?.();
+      } else if (e.error === 'audio-capture') {
+        showToast('Microphone unavailable or busy — check device or upload audio', 'error', 4000);
+        this._active = false;
+        this.onStop?.();
+      } else if (e.error === 'no-speech' && !this._isLive) {
+        console.log('[SignAI] No speech detected yet in Web Speech window');
       }
     };
 
     this._rec = r;
   }
 
+  _emitFinal(rawText, commit = false) {
+    const clean = (rawText || '').trim();
+    if (!clean) return;
+    if (commit) {
+      const norm = clean.toLowerCase().replace(/\s+/g, ' ');
+      const elapsed = now() - (this._lastSubmittedAt || 0);
+      if (norm === this._lastSubmittedNorm && elapsed < 1500) {
+        console.log('[SignAI] Suppressed duplicate speech submission:', clean);
+        return;
+      }
+      this._lastSubmittedNorm = norm;
+      this._lastSubmittedAt = now();
+    }
+    this.onFinal?.(clean, commit);
+  }
+
   async _startAudioRecorder() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return { ok: false, reason: 'unavailable', message: 'Microphone capture unsupported in this browser context' };
+    }
     try {
       this._mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
+      if (!AudioCtx) return { ok: true };
       this._audioContext = new AudioCtx({ sampleRate: 16000 });
       const source = this._audioContext.createMediaStreamSource(this._mediaStream);
       this._processor = this._audioContext.createScriptProcessor(4096, 1, 1);
@@ -2505,14 +2599,29 @@ class RealtimeSpeech {
       };
       source.connect(this._processor);
       this._processor.connect(this._audioContext.destination);
+      return { ok: true };
     } catch (err) {
-      console.warn('[SignAI] AudioRecorder setup notice:', err.message);
+      console.warn('[SignAI] AudioRecorder setup error:', err.name, err.message);
+      const name = err?.name || '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        return { ok: false, reason: 'denied', message: 'Microphone permission denied — allow mic access or use Upload Speech Audio' };
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return { ok: false, reason: 'unavailable', message: 'No microphone device found — connect a mic or upload an audio file' };
+      }
+      return { ok: false, reason: 'error', message: `Microphone error: ${err.message || name || 'unavailable'}` };
     }
   }
 
   async _stopAudioRecorderAndTranscribe() {
-    if (!this._pcmChunks || this._pcmChunks.length === 0) return;
     try {
+      // If Web Speech already delivered a recognized utterance during this mic session, do not duplicate via Whisper
+      if (this._webSpeechHeard) {
+        this._pcmChunks = [];
+        return;
+      }
+      if (!this._pcmChunks || this._pcmChunks.length === 0) return;
+
       const totalLen = this._pcmChunks.reduce((acc, c) => acc + c.length, 0);
       const merged = new Float32Array(totalLen);
       let offset = 0;
@@ -2522,27 +2631,30 @@ class RealtimeSpeech {
       }
       this._pcmChunks = [];
 
-      // If Web Speech already received the utterance, don't duplicate
-      if (this._webSpeechHeard && this._lastFinal.trim()) {
+      if (totalLen <= 4800) {
+        showToast('No speech captured — hold mic longer or use Upload Speech Audio', 'warning', 2800);
         return;
       }
 
-      if (totalLen > 4800) {
-        const wavBlob = _pcmToWav(merged, 16000);
-        const fd = new FormData();
-        fd.append('file', wavBlob, 'microphone.wav');
-        console.log(`[SignAI] 🎙️ Sending audio (${(totalLen/16000).toFixed(2)}s) to /speech-to-text...`);
-        const res = await fetch(`${CFG.API_BASE}/speech-to-text`, { method: 'POST', body: fd });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.text && data.text.trim()) {
-            console.log(`[SignAI] ✅ Server Whisper transcribed: "${data.text.trim()}"`);
-            this.onFinal?.(data.text.trim(), true);
-          }
-        }
+      const wavBlob = _pcmToWav(merged, 16000);
+      const fd = new FormData();
+      fd.append('file', wavBlob, 'microphone.wav');
+      console.log(`[SignAI] 🎙️ Sending audio (${(totalLen / 16000).toFixed(2)}s) to /speech-to-text...`);
+      const res = await fetch(`${CFG.API_BASE}/speech-to-text`, { method: 'POST', body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.detail || `Speech recognition failed (HTTP ${res.status})`, 'error', 3500);
+        return;
+      }
+      if (data && data.text && data.text.trim()) {
+        console.log(`[SignAI] ✅ Server Whisper transcribed: "${data.text.trim()}"`);
+        this._emitFinal(data.text.trim(), true);
+      } else {
+        showToast('Microphone audio had no recognizable speech', 'warning', 2800);
       }
     } catch (err) {
       console.warn('[SignAI] /speech-to-text transcription error:', err.message);
+      showToast(`Speech transcription error: ${err.message}`, 'error', 3200);
     } finally {
       if (this._mediaStream) {
         this._mediaStream.getTracks().forEach(t => t.stop());
@@ -2557,44 +2669,63 @@ class RealtimeSpeech {
 
   async start() {
     if (!this._supported) {
-      showToast('Speech capture not supported in this browser', 'error');
-      return;
+      showToast('Speech capture not supported in this browser — use Upload Speech Audio or text', 'error', 3500);
+      return false;
     }
-    if (this._active) return;
+    if (this._active || this._transitioning) return false;
+    this._transitioning = true;
 
-    this._lastFinal = '';
-    this._webSpeechHeard = false;
-    this._active = true;
-    this.onStart?.();
+    try {
+      this._lastFinal = '';
+      this._webSpeechHeard = false;
+      this._active = true;
+      this.onStart?.();
 
-    // Start PCM Audio recorder
-    await this._startAudioRecorder();
-
-    // Start Web Speech API if present
-    if (this._rec) {
-      try {
-        this._rec.start();
-      } catch (e) {
-        console.warn('[SignAI] WebSpeech start notice:', e.message);
+      // Acquire microphone stream cleanly; fail explicitly if permission denied or device missing
+      const recInit = await this._startAudioRecorder();
+      if (!recInit.ok) {
+        this._active = false;
+        this.onStop?.();
+        const mh = $('mic-hint');
+        if (mh) mh.textContent = recInit.reason === 'denied' ? 'Mic permission denied' : 'No microphone detected';
+        showToast(recInit.message, recInit.reason === 'denied' ? 'error' : 'warning', 4000);
+        return false;
       }
+
+      if (this._rec) {
+        try {
+          this._rec.start();
+        } catch (e) {
+          console.warn('[SignAI] WebSpeech start notice:', e.message);
+        }
+      }
+      return true;
+    } finally {
+      this._transitioning = false;
     }
   }
 
   async stop() {
-    this._active = false;
-    clearTimeout(this._silenceTimer);
-    this.onStop?.();
+    if (this._transitioning) return;
+    this._transitioning = true;
+    try {
+      this._active = false;
+      clearTimeout(this._silenceTimer);
+      this.onStop?.();
 
-    if (this._lastFinal.trim()) {
-      this.onFinal?.(this._lastFinal.trim(), true);
-      this._lastFinal = '';
+      if (this._lastFinal.trim()) {
+        this._emitFinal(this._lastFinal.trim(), true);
+        this._lastFinal = '';
+      }
+
+      try { this._rec?.stop(); } catch {}
+      await this._stopAudioRecorderAndTranscribe();
+    } finally {
+      this._transitioning = false;
     }
-
-    try { this._rec?.stop(); } catch {}
-    await this._stopAudioRecorderAndTranscribe();
   }
 
-  toggle() { this._active ? this.stop() : this.start(); }
+  toggle() { if (!this._transitioning) { this._active ? this.stop() : this.start(); } }
   get isActive()    { return this._active; }
   get isSupported() { return this._supported; }
 }
@@ -3761,13 +3892,17 @@ class SignAIApp {
         if (this._webcamRunning && statusEl) statusEl.textContent = 'Disconnected';
       };
     } catch (err) {
-      if (statusEl) statusEl.textContent = 'Camera Error';
-      showToast(`Camera error: ${err.message}`, 'error');
-      this._stopWebcamRecognizer();
+      const name = err?.name || '';
+      const errLabel = (name === 'NotAllowedError' || name === 'PermissionDeniedError')
+        ? 'Permission Denied'
+        : ((name === 'NotFoundError' || name === 'DevicesNotFoundError') ? 'No Camera Found' : 'Camera Error');
+      if (statusEl) statusEl.textContent = errLabel;
+      showToast(`${errLabel}: ${err.message}`, 'error', 4000);
+      this._stopWebcamRecognizer(true);
     }
   }
 
-  _stopWebcamRecognizer() {
+  _stopWebcamRecognizer(preserveStatus = false) {
     this._webcamRunning = false;
     this._webcamInFlight = false;
     if (this._webcamTimer) {
@@ -3785,7 +3920,7 @@ class SignAIApp {
     const videoEl = $('rec-webcam-video');
     if (videoEl) videoEl.srcObject = null;
     const statusEl = $('rec-webcam-status');
-    if (statusEl) statusEl.textContent = 'Camera OFF';
+    if (statusEl && !preserveStatus) statusEl.textContent = 'Camera OFF';
     const startBtn = $('btn-webcam-start');
     const stopBtn = $('btn-webcam-stop');
     if (startBtn) startBtn.disabled = false;
@@ -3843,6 +3978,16 @@ class SignAIApp {
 
       showToast(`Predicted: ${data.predicted_sign?.toUpperCase()} (${((data.confidence || 0) * 100).toFixed(1)}%)`, data.is_uncertain ? 'warning' : 'success');
     } catch (err) {
+      const box = $('rec-result-box');
+      if (box) box.hidden = false;
+      const predEl = $('rec-pred-sign');
+      if (predEl) { predEl.textContent = 'ERROR'; predEl.style.color = 'var(--clr-red)'; }
+      const confEl = $('rec-pred-conf');
+      if (confEl) confEl.textContent = '–';
+      const reasonEl = $('rec-pred-reason');
+      if (reasonEl) reasonEl.textContent = err.message || 'Recognition failed';
+      const playBtn = $('btn-play-recognized');
+      if (playBtn) playBtn.hidden = true;
       showToast(`Recognition error: ${err.message}`, 'error');
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = 'Recognize Sign'; }
