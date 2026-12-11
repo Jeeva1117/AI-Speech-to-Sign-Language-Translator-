@@ -12,3 +12,4 @@ Directory containing empirical validation results, latency/FPS/memory measuremen
 7. [end_to_end_validation.json](./end_to_end_validation.json) — Test 8: Full Speech-to-Sign, Text-to-Sign, and Sign-to-Text E2E latencies, edge cases, and error recovery
 8. [performance_report.json](./performance_report.json) — Backend cold import time, CPU memory footprint, Speech/Translation/Sign-to-Text latencies, and WS FPS
 9. [final_validation_report.md](./final_validation_report.md) — Executive assessment (`PARTIALLY COMPLETE` due to physical mic/webcam/volunteer hardware blockers)
+10. [physical_hardware_validation.md](./physical_hardware_validation.md) — Stage 5.1 physical device inventory, OS USB Camera probe, and honest `PASS`/`BLOCKED`/`NOT TESTED` hardware matrix
