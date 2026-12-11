@@ -1,0 +1,72 @@
+{
+  "stage": 4,
+  "audit_target": "3D Avatar Model & Legacy Animation Assets",
+  "selected_avatar": {
+    "path": "assets/tahin_avatar/scene.gltf",
+    "model_title": "Tahin avater",
+    "author": "Md tahin khan",
+    "source_url": "https://sketchfab.com/3d-models/tahin-avater-51a380a3eb1b489ca130b7541433f3c4",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "credit_notice": "This work is based on \"Tahin avater\" (https://sketchfab.com/3d-models/tahin-avater-51a380a3eb1b489ca130b7541433f3c4) by Md tahin khan licensed under CC-BY-4.0",
+    "gltf_nodes": 93,
+    "skins": 1,
+    "skin_joints": 74,
+    "meshes": 14,
+    "embedded_animations": 0,
+    "morph_targets": 0,
+    "mapped_upper_body_bones": [
+      "Spine_02",
+      "Spine1_03",
+      "Spine2_04",
+      "Neck_05",
+      "Neck1_06",
+      "Neck2_07",
+      "Head_08",
+      "LeftEye_09",
+      "RightEye_010",
+      "LeftShoulder_012",
+      "LeftArm_013",
+      "LeftForeArm_014",
+      "LeftForeArm1_015",
+      "LeftForeArm2_016",
+      "LeftHand_017",
+      "RightShoulder_038",
+      "RightArm_039",
+      "RightForeArm_040",
+      "RightForeArm1_041",
+      "RightForeArm2_042",
+      "RightHand_043"
+    ],
+    "finger_joint_count": 40,
+    "finger_digits_per_hand": ["Thumb1..4", "Index1..4", "Middle1..4", "Ring1..4", "Pinky1..4"],
+    "skin_weights_verified": true,
+    "facial_rig_note": "No morph targets/blendshapes exist in Tahin GLTF; non-manual ISL signals are articulated via Head_08, Neck_05, Spine_02, LeftEye_09, RightEye_010 rotations paired with the Expression HUD."
+  },
+  "legacy_animation_glbs_audit": {
+    "directory": "assets/animations/",
+    "total_glb_files": 192,
+    "byte_size_distribution": {
+      "124": 127,
+      "128": 61,
+      "132": 4
+    },
+    "valid_embedded_animation_clips": 0,
+    "conclusion": "All 192 legacy GLB files in assets/animations/ are 124-132 byte header-only placeholders and are NOT treated as genuine animations."
+  },
+  "alternate_avatar_files_inspected": {
+    "assets/avatar.glb": {
+      "size_bytes": 3818884,
+      "nodes": 89,
+      "skins": 1,
+      "meshes": 8,
+      "embedded_animations": 0
+    },
+    "assets/test.glb": {
+      "size_bytes": 2930032,
+      "nodes": 70,
+      "skins": 1,
+      "meshes": 2,
+      "embedded_animations": 7
+    }
+  }
+}

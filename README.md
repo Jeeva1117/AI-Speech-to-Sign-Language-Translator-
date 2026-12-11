@@ -240,4 +240,4 @@ Trains `SignTemporalClassifier` (Conv1D + BiGRU + Attention Pooling) and logs me
 .\venv\Scripts\python.exe test_facial.py
 .\venv\Scripts\python.exe test_hybrid.py
 ```
-All 42 tests pass with 100% coverage across API routes, WLASL pipeline, regression, facial NMS, and grammar conversions.
+All 86 automated tests pass across API routes, WLASL/ISL pipelines, V2 BiLSTM inference, two-handed ISL fingerspelling, multi-format audio conversion, avatar kinematics, and grammar translation.

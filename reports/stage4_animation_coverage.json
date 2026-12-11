@@ -1,0 +1,65 @@
+{
+  "stage": 4,
+  "motion_schema": "isl_holistic_v2",
+  "kinematics_channels_per_frame": [
+    "right_arm (elevation, abduction, elbow_flex, shoulder_lift, forearm_twist, wrist_pitch, wrist_yaw, wrist_roll, wrist_rel_nose_y, wrist_rel_sh_x)",
+    "left_arm (elevation, abduction, elbow_flex, shoulder_lift, forearm_twist, wrist_pitch, wrist_yaw, wrist_roll, wrist_rel_nose_y, wrist_rel_sh_x)",
+    "right_fingers (thumb, index, middle, ring, pinky)",
+    "left_fingers (thumb, index, middle, ring, pinky)",
+    "right_hand_detail (mcp_curls, pip_curls, thumb_abduction, wrist_pitch, wrist_yaw, wrist_roll)",
+    "left_hand_detail (mcp_curls, pip_curls, thumb_abduction, wrist_pitch, wrist_yaw, wrist_roll)",
+    "body_posture (spine_pitch, spine_yaw, spine_roll)",
+    "head_and_face (head_pitch, head_yaw, head_roll, mouth_open, brow_raise)"
+  ],
+  "include_dataset_sign_motions": {
+    "source": "INCLUDE Holistic Parquet keypoints (backend/services/isl_motion_service.py)",
+    "verified_isl_glosses": 262,
+    "total_parquet_takes": 4284,
+    "transition_ms": 220,
+    "compound_aliases_added": [
+      "good morning -> GOODMORNING",
+      "good afternoon -> GOODAFTERNOON",
+      "good evening -> GOODEVENING",
+      "good night -> GOODNIGHT",
+      "thank you / thanks -> THANKYOU",
+      "how are you -> HOW ARE YOU",
+      "big / large -> BIGLARGE",
+      "small / little -> SMALLLITTLE",
+      "store / shop -> STOREORSHOP",
+      "street / road -> STREETORROAD",
+      "mobile -> CELLPHONE",
+      "phone -> TELEPHONE",
+      "tv -> TELEVISION"
+    ]
+  },
+  "isl_corpus_audit": {
+    "corpus_path": "data/isl_dataset.json",
+    "total_sentence_pairs": 121,
+    "unique_gloss_tokens": 175,
+    "glosses_covered_by_include_262": 54,
+    "glosses_unsupported_in_include_262": 121,
+    "corpus_gloss_coverage_pct": 30.86,
+    "oov_policy": "Unsupported words are explicitly flagged in unsupported_words and #unsupported-warning, never silently replaced with unrelated signs; expanded into two-handed ISL fingerspelling when fingerspell_oov=True."
+  },
+  "isl_fingerspelling": {
+    "standard": "Two-handed ISL manual alphabet (BANZSL-aligned)",
+    "letters_supported_count": 26,
+    "digits_supported_count": 10,
+    "total_characters": 36,
+    "two_handed_characters_count": 30,
+    "endpoints": ["/api/isl/alphabet", "/api/isl/fingerspell/{char}", "/api/isl/sign-motion/fs:{char}"],
+    "known_limitations": [
+      "Forward kinematics in front signing space rather than inverse-kinematics fingertip-to-palm collision solving.",
+      "Does not claim regional Indian state-level manual alphabet variants."
+    ]
+  },
+  "audio_format_support": {
+    "wav_native_python": true,
+    "ffmpeg_available": true,
+    "ffmpeg_provider": "imageio-ffmpeg (ffmpeg-win-x86_64-v9.0.2.exe)",
+    "supported_formats": [".aac", ".flac", ".m4a", ".mp3", ".mp4", ".ogg", ".wav", ".webm"],
+    "automated_tests_verified_formats": [".wav", ".mp3", ".m4a", ".webm", ".ogg"],
+    "invalid_format_http_status": 400,
+    "corrupt_stream_http_status": 422
+  }
+}
