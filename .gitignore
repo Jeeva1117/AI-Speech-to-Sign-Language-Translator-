@@ -9,6 +9,7 @@ __pycache__/
 
 # Temporary & scratch files
 scratch/
+backups/
 *.tmp
 *.log
 .DS_Store
@@ -40,6 +41,15 @@ node_modules/
 dataset/raw_videos/*.mp4
 dataset/WLASL/raw_videos/*.mp4
 dataset/sign_language/raw/*.mp4
+data/include_landmarks_kaggle/
+dataset/isl/include_holistic/**/*.parquet
+dataset/isl/processed/*.npz
+dataset/isl/processed/*.npy
+dataset/isl/processed_v2/*.npz
+dataset/isl/processed_v2/*.npy
+*.parquet
+*.npz
+*.npy
 !dataset/**/README.md
 !dataset/**/metadata/**
 !dataset/**/splits/**

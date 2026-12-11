@@ -13,3 +13,12 @@ accelerate>=0.27.0       # optional but speeds up model.generate() on CPU
 # ── Computer Vision & Hand Landmark Extraction ──────────────────────────────
 opencv-python>=5.0.0
 mediapipe>=1.1.1
+
+# ── Dataset Parquet I/O, Feature Engineering & Evaluation ────────────────────
+numpy>=2.0.0
+pandas>=3.0.0
+pyarrow>=26.0.0
+scikit-learn>=1.8.0
+
+# ── Multi-Format Audio Conversion ───────────────────────────────────────────
+imageio-ffmpeg>=0.6.0
