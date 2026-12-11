@@ -14,8 +14,29 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from services.asl_grammar import english_to_asl_gloss
+from services.isl_fingerspelling import get_isl_alphabet_metadata, get_isl_fingerspelling_sequence
+from services.isl_grammar import english_to_isl_gloss, plan_isl_sequence
 from services.facial_service import analyze_sentence
 from services.hybrid_service import get_animations_with_urls, get_asl_gloss, dataset_stats
+from services.speech_service import SUPPORTED_AUDIO_EXTENSIONS, get_audio_support_status
+from services.isl_motion_service import (
+    WebcamSequenceSession,
+    clear_webcam_session,
+    decode_base64_image_to_bgr,
+    extract_features_from_landmark_dicts,
+    get_active_isl_model_info,
+    get_isl_motion_sequence,
+    get_isl_word_index,
+    get_webcam_session,
+    load_isl_classifier,
+    predict_isl_from_features,
+    predict_isl_from_parquet,
+    predict_isl_from_video,
+    set_active_isl_model,
+)
+from services.speech_provider import get_speech_provider, AzureSpeechProvider, LocalWhisperProvider
+from services.truetext_service import TrueTextNormalizer, ContextAwareTranslationPlanner
+from services.pipeline_telemetry import PipelineTelemetryTracker
 
 app = FastAPI(title="SignAI Backend", version="3.0")
 
@@ -34,6 +55,8 @@ class TextRequest(BaseModel):
 class ProcessTextRequest(BaseModel):
     text: str
     target_language: str = "ASL"
+    translation_mode: str = "ASL_GRAMMATICAL"  # "ASL_GRAMMATICAL" or "WORD_BY_WORD_DEMO"
+    trace_id: str | None = None
 
 class GlossResponse(BaseModel):
     original: str
@@ -46,6 +69,23 @@ class AnimationRequest(BaseModel):
 class AnimationResponse(BaseModel):
     animations: list[str]
     urls: list[str]
+
+
+class ISLSelectModelRequest(BaseModel):
+    model_version: str
+
+
+class ISLLandmarkPredictRequest(BaseModel):
+    frames: list[dict]
+    confidence_threshold: float = 0.45
+    model_version: str | None = None
+
+
+class ISLWebcamFrameRequest(BaseModel):
+    session_id: str = "default"
+    image: str
+    confidence_threshold: float = 0.45
+    model_version: str | None = None
 
 # ── REST API Endpoints ────────────────────────────────────────────────────────
 
@@ -193,6 +233,173 @@ async def get_sign_motion(gloss: str):
         "message": f"Sign '{clean}' is not in verified WLASL motion dataset"
     }
 
+@app.get("/api/isl/sign-motion/{gloss}")
+async def get_isl_sign_motion(gloss: str):
+    seq = get_isl_motion_sequence(gloss)
+    if seq is not None:
+        return seq
+    clean = gloss.lower().replace(".glb", "").strip()
+    if clean.startswith("fs:") and len(clean) == 4:
+        fs_seq = get_isl_fingerspelling_sequence(clean)
+        if fs_seq is not None:
+            return fs_seq
+    return {
+        "status": "unsupported",
+        "language": "ISL",
+        "gloss": clean,
+        "message": f"ISL sign '{clean}' is not in verified INCLUDE dataset",
+    }
+
+
+@app.get("/api/isl/fingerspell/{char}")
+async def get_isl_fingerspell(char: str):
+    seq = get_isl_fingerspelling_sequence(char)
+    if seq is not None:
+        return seq
+    return {
+        "status": "unsupported",
+        "language": "ISL",
+        "gloss": char.lower().strip(),
+        "message": f"Character '{char}' is not supported by two-handed ISL fingerspelling (A-Z, 0-9).",
+    }
+
+
+@app.get("/api/isl/alphabet")
+async def get_isl_alphabet():
+    return get_isl_alphabet_metadata()
+
+
+@app.get("/api/isl/status")
+async def get_isl_status():
+    index = get_isl_word_index()
+    bundle = load_isl_classifier()
+    eval_summary = bundle.get("eval_summary", {}) if bundle else {}
+    model_info = get_active_isl_model_info()
+    bench_path = PROJECT_ROOT / "models" / "isl_experiments" / "benchmark_comparison.json"
+    benchmark = []
+    if bench_path.exists():
+        with open(bench_path, "r", encoding="utf-8") as f:
+            benchmark = json.load(f)
+    bench_v2_path = PROJECT_ROOT / "reports" / "audit_v2" / "stage2b_final_report.json"
+    benchmark_v2 = {}
+    if bench_v2_path.exists():
+        with open(bench_v2_path, "r", encoding="utf-8") as f:
+            benchmark_v2 = json.load(f)
+    return {
+        "status": "ready" if index else "dataset_not_loaded",
+        "language": "ISL",
+        "dataset": "INCLUDE (swaptr/indian-sign-language-mediapipe-holistic-landmarks)",
+        "vocab_count": len(index),
+        "total_takes": sum(len(v) for v in index.values()),
+        "sample_vocab": sorted(list(index.keys()))[:40],
+        "classifier_ready": bundle is not None,
+        "active_model_version": model_info["active_version"],
+        "active_model_dir": model_info["active_dir"],
+        "available_models": model_info["available_models"],
+        "best_model": eval_summary,
+        "benchmark_comparison": benchmark,
+        "benchmark_v2": benchmark_v2,
+    }
+
+
+@app.post("/api/isl/select-model")
+async def select_isl_model(req: ISLSelectModelRequest):
+    try:
+        info = set_active_isl_model(req.model_version)
+        return {"status": "ok", **info}
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to switch ISL model: {str(e)}")
+
+
+@app.post("/api/isl/predict")
+async def predict_isl_landmarks(req: ISLLandmarkPredictRequest):
+    """Run ISL prediction directly on a sequence of MediaPipe Hands + Pose landmark frames."""
+    try:
+        feats = extract_features_from_landmark_dicts(req.frames)
+        res, _ = predict_isl_from_features(
+            feats,
+            confidence_threshold=req.confidence_threshold,
+            model_version=req.model_version,
+            invalid_reason="Need >= 5 landmark frames with at least one detected hand.",
+        )
+        res["frames_received"] = len(req.frames)
+        return res
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"ISL landmark prediction error: {str(e)}")
+
+
+@app.post("/api/isl/webcam/frame")
+async def webcam_isl_frame(req: ISLWebcamFrameRequest):
+    try:
+        frame_bgr = decode_base64_image_to_bgr(req.image)
+        if frame_bgr is None:
+            raise HTTPException(status_code=400, detail="Invalid or unreadable image frame.")
+        session = get_webcam_session(req.session_id)
+        return session.add_bgr_frame_and_predict(
+            frame_bgr,
+            confidence_threshold=req.confidence_threshold,
+            model_version=req.model_version,
+        )
+    except HTTPException:
+        raise
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Webcam frame processing error: {str(e)}")
+
+
+@app.post("/api/isl/webcam/reset")
+async def webcam_isl_reset(session_id: str = "default"):
+    clear_webcam_session(session_id)
+    return {"status": "reset", "session_id": session_id}
+
+
+@app.post("/api/isl/recognize")
+async def recognize_isl_sign(
+    file: UploadFile = File(...),
+    confidence_threshold: float = 0.45,
+    model_version: str | None = None,
+):
+    import tempfile
+    import os
+    suffix = Path(file.filename or "sample.parquet").suffix.lower()
+    if suffix not in (".parquet", ".mp4", ".avi", ".mov", ".webm"):
+        raise HTTPException(status_code=400, detail=f"Unsupported file format '{suffix}'. Upload .parquet or .mp4/.webm/.avi.")
+
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+        tmp.write(content)
+        tmp_path = Path(tmp.name)
+
+    try:
+        if suffix == ".parquet":
+            result = predict_isl_from_parquet(
+                tmp_path, confidence_threshold=confidence_threshold, model_version=model_version
+            )
+        else:
+            result = predict_isl_from_video(
+                tmp_path, confidence_threshold=confidence_threshold, model_version=model_version
+            )
+        return result
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"ISL sign recognition error: {str(e)}")
+    finally:
+        if tmp_path.exists():
+            try:
+                os.remove(tmp_path)
+            except Exception:
+                pass
+
+
 @app.post("/get-animations", response_model=AnimationResponse)
 async def get_animations_endpoint(req: AnimationRequest):
     tokens = req.gloss.split()
@@ -204,77 +411,149 @@ async def get_animations_endpoint(req: AnimationRequest):
         urls.append(f"/assets/animations/{glb_filename}")
     return AnimationResponse(animations=animations, urls=urls)
 
+@app.get("/api/speech-providers")
+async def get_speech_providers():
+    azure_prov = AzureSpeechProvider()
+    return {
+        "providers": [
+            {
+                "id": "local_whisper",
+                "name": "Local Whisper (Offline)",
+                "description": "16kHz PCM WAV + FFmpeg multi-format transcoder + OpenAI Whisper Base.",
+                "available": True,
+                "configured": True,
+                "is_default": not azure_prov.is_configured()
+            },
+            {
+                "id": "azure_speech",
+                "name": "Microsoft Azure Cognitive Services Speech",
+                "description": "Azure Speech SDK. Configured via AZURE_SPEECH_KEY & AZURE_SPEECH_REGION.",
+                "available": True,
+                "configured": azure_prov.is_configured(),
+                "is_default": azure_prov.is_configured()
+            }
+        ],
+        "active_default": "azure_speech" if azure_prov.is_configured() else "local_whisper",
+        "audio_support": get_audio_support_status(),
+    }
+
 @app.post("/process-text")
 async def process_text(req: ProcessTextRequest):
+    telemetry = PipelineTelemetryTracker(trace_id=req.trace_id if req.trace_id else None)
     target_lang = req.target_language.upper()
 
-    # ISL Target Language Handling
-    if target_lang == "ISL":
-        isl_path = PROJECT_ROOT / "data" / "isl_dataset.json"
-        isl_pairs = []
-        if isl_path.exists():
-            with open(isl_path, "r", encoding="utf-8") as f:
-                isl_pairs = json.load(f)
-        
-        # Exact match or normalized lookup
-        norm_in = req.text.lower().strip()
-        matched_pair = next((p for p in isl_pairs if p.get("input", "").lower().strip() == norm_in), None)
-        if matched_pair:
-            isl_tokens = matched_pair.get("output", "").split()
-        else:
-            # Fallback word-level SOV
-            isl_tokens = [w.upper() for w in req.text.split()]
+    # Step 1: TrueText Normalization (Disfluencies, Repetitions, Case, Contractions)
+    tt_res = TrueTextNormalizer.normalize(req.text)
+    telemetry.record_truetext_normalization(
+        raw_text=req.text,
+        cleaned_text=tt_res["cleaned_text"],
+        disfluencies_removed=tt_res["disfluencies_removed"],
+        repetitions_removed=tt_res["repetitions_removed"],
+    )
 
-        animations = [f"{t.lower()}.glb" for t in isl_tokens]
-        urls = [f"/assets/animations/{a}" for a in animations]
-        sign_status = {}
-        for tok in isl_tokens:
-            tok_low = tok.lower()
-            cand = LANDMARKS_DIR / f"{tok_low}.json"
-            if cand.exists():
-                sign_status[tok] = "verified_wlasl"
-            elif len(tok_low) == 1 and tok_low.isalnum():
-                sign_status[tok] = "fingerspell"
-            else:
-                sign_status[tok] = "unsupported"
+    clean_text = tt_res["cleaned_text"]
+
+    # ISL Target Language Handling (Strictly separated from ASL labels)
+    if target_lang == "ISL":
+        isl_index = get_isl_word_index()
+        planned_isl = plan_isl_sequence(
+            clean_text,
+            isl_index=isl_index,
+            translation_mode=req.translation_mode,
+            fingerspell_oov=True,
+        )
+        gloss_tokens = planned_isl["gloss_tokens"]
+        play_tokens = planned_isl["play_tokens"]
+        animations = planned_isl["animations"]
+        urls = planned_isl["urls"]
+        sign_status = planned_isl["sign_status"]
+        rules_applied = planned_isl["rules_applied"]
+
+        facial = analyze_sentence(clean_text) if clean_text else {"expression": "neutral", "intensity": 0.0, "type": "statement"}
+
+        telemetry.record_context_translation(
+            "ISL_GRAMMATICAL" if req.translation_mode != "WORD_BY_WORD_DEMO" else "WORD_BY_WORD_DEMO",
+            " ".join(gloss_tokens).upper(),
+            play_tokens,
+            rules_applied,
+        )
+        telemetry.record_asset_verification(play_tokens, sign_status)
+        telemetry.record_avatar_dispatch(animations, urls)
 
         return {
             "text": req.text,
             "target_language": "ISL",
+            "translation_mode": req.translation_mode,
+            "truetext": tt_res,
             "animations": animations,
             "urls": urls,
             "count": len(animations),
-            "facial": {"expression": "neutral", "intensity": 0.5, "type": "statement"},
-            "tokens": isl_tokens,
+            "facial": facial,
+            "tokens": gloss_tokens,
+            "play_tokens": play_tokens,
+            "all_tokens": play_tokens,
+            "gloss_tokens": gloss_tokens,
+            "unsupported_words": planned_isl["unsupported_words"],
+            "fingerspelled_words": planned_isl["fingerspelled_words"],
+            "chunks": [{"gloss": " ".join(gloss_tokens).upper()}],
             "sign_status": sign_status,
+            "rules_applied": rules_applied,
+            "telemetry": telemetry.to_dict(),
         }
 
     # ASL Target Language Handling (Default)
-    animations, urls = get_animations_with_urls(req.text)
-    facial = analyze_sentence(req.text)
-    tokens = [a.replace(".glb", "") for a in animations]
+    if not clean_text:
+        animations = []
+        urls = []
+        tokens = []
+        sign_status = {}
+    elif req.translation_mode == "WORD_BY_WORD_DEMO":
+        # Literal token-by-token sequencing
+        planned = ContextAwareTranslationPlanner.plan_translation(clean_text, mode="WORD_BY_WORD_DEMO")
+        animations = planned["animations"]
+        urls = planned["urls"]
+        tokens = planned["tokens"]
+        sign_status = planned["sign_status"]
+    else:
+        # ASL_GRAMMATICAL
+        animations, urls = get_animations_with_urls(clean_text)
+        tokens = [a.replace(".glb", "") for a in animations]
+        sign_status = {}
+        verified_procedural_set = {
+            "thankyou", "thanks", "hello", "hi", "hey", "you", "your",
+            "good", "morning", "me", "i", "my", "bye", "goodbye",
+            "please", "sorry", "eat", "food", "drink", "water", "yes", "no",
+            "happy", "sad", "help", "home", "school", "love", "friend", "family"
+        }
+        for tok in tokens:
+            tok_low = tok.lower()
+            cand = LANDMARKS_DIR / f"{tok_low}.json"
+            has_specific = len([m for m in LANDMARKS_DIR.glob(f"{tok_low}_*.json") if not m.name.endswith("_interpolated.json")]) > 0
+            if cand.exists() or has_specific:
+                sign_status[tok] = "verified_wlasl"
+            elif len(tok_low) == 1 and tok_low.isalnum():
+                sign_status[tok] = "fingerspell"
+            elif tok_low in verified_procedural_set:
+                sign_status[tok] = "verified_procedural"
+            else:
+                sign_status[tok] = "unsupported"
 
-    sign_status = {}
-    verified_procedural_set = {
-        "thankyou", "thanks", "hello", "hi", "hey", "you", "your",
-        "good", "morning", "me", "i", "my", "bye", "goodbye",
-        "please", "sorry", "eat", "food", "drink", "water", "yes", "no"
-    }
-    for tok in tokens:
-        cand = LANDMARKS_DIR / f"{tok.lower()}.json"
-        has_specific = len([m for m in LANDMARKS_DIR.glob(f"{tok.lower()}_*.json") if not m.name.endswith("_interpolated.json")]) > 0
-        if cand.exists() or has_specific:
-            sign_status[tok] = "verified_wlasl"
-        elif tok.lower() in verified_procedural_set:
-            sign_status[tok] = "verified_procedural"
-        elif len(tok) == 1 and tok.isalnum():
-            sign_status[tok] = "fingerspell"
-        else:
-            sign_status[tok] = "unsupported"
+    facial = analyze_sentence(clean_text) if clean_text else {"expression": "neutral", "intensity": 0.0, "type": "statement"}
+
+    telemetry.record_context_translation(
+        mode=req.translation_mode,
+        gloss_sequence=" ".join(tokens).upper(),
+        tokens=tokens,
+        rules_applied=[f"Mode: {req.translation_mode}", f"Tokens resolved: {len(tokens)}"]
+    )
+    telemetry.record_asset_verification(tokens, sign_status)
+    telemetry.record_avatar_dispatch(animations, urls)
 
     return {
         "text": req.text,
         "target_language": "ASL",
+        "translation_mode": req.translation_mode,
+        "truetext": tt_res,
         "animations": animations,
         "urls": urls,
         "count": len(animations),
@@ -283,16 +562,59 @@ async def process_text(req: ProcessTextRequest):
         "all_tokens": tokens,
         "chunks": [{"gloss": " ".join(tokens).upper()}],
         "sign_status": sign_status,
+        "telemetry": telemetry.to_dict()
     }
 
 @app.post("/speech-to-text")
-async def speech_to_text(file: UploadFile = File(...)):
+async def speech_to_text(
+    file: UploadFile = File(...),
+    provider: str = "auto",
+    language: str = "en-US",
+):
     try:
-        from services.speech_service import transcribe_audio_bytes
         content = await file.read()
-        suffix = Path(file.filename or "audio.wav").suffix or ".wav"
-        result = transcribe_audio_bytes(content, file_ext=suffix)
-        return result
+        suffix = (Path(file.filename or "audio.wav").suffix or ".wav").lower()
+        if suffix not in SUPPORTED_AUDIO_EXTENSIONS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported audio format '{suffix}'. Supported: {', '.join(sorted(SUPPORTED_AUDIO_EXTENSIONS))}.",
+            )
+
+        telemetry = PipelineTelemetryTracker()
+        telemetry.record_audio_captured(len(content), suffix)
+
+        sp = get_speech_provider(provider)
+        rec_res = sp.transcribe(content, file_ext=suffix, language=language)
+        if rec_res.status == "error":
+            raise HTTPException(status_code=422, detail=rec_res.error_message or "Audio could not be decoded.")
+
+        telemetry.record_speech_recognition(
+            provider=rec_res.provider,
+            raw_transcript=rec_res.text,
+            latency_ms=rec_res.latency_ms,
+            language=rec_res.language,
+            confidence=rec_res.confidence,
+            status=rec_res.status,
+            error_msg=rec_res.error_message,
+        )
+
+        tt_res = TrueTextNormalizer.normalize(rec_res.text) if rec_res.text else {
+            "raw_input": "", "cleaned_text": "", "disfluencies_removed": [], "repetitions_removed": []
+        }
+
+        return {
+            "text": rec_res.text,
+            "language": rec_res.language,
+            "provider": rec_res.provider,
+            "source_format": suffix,
+            "latency_ms": rec_res.latency_ms,
+            "confidence": rec_res.confidence,
+            "status": rec_res.status,
+            "truetext": tt_res,
+            "telemetry": telemetry.to_dict()
+        }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Speech recognition error: {str(e)}")
 
@@ -317,35 +639,144 @@ async def websocket_realtime(websocket: WebSocket):
                 text = data.get("text", "").strip()
                 if not text:
                     continue
-                animations, urls = get_animations_with_urls(text)
-                gloss = get_asl_gloss(text)
-                facial = analyze_sentence(text)
-                tokens = [a.replace(".glb", "") for a in animations]
+                mode = data.get("translation_mode", "ASL_GRAMMATICAL")
+                target_lang = str(data.get("target_language", "ASL")).upper()
+                tt_res = TrueTextNormalizer.normalize(text)
+                clean_text = tt_res["cleaned_text"]
+                
+                telemetry = PipelineTelemetryTracker()
+                telemetry.record_truetext_normalization(
+                    raw_text=text,
+                    cleaned_text=clean_text,
+                    disfluencies_removed=tt_res["disfluencies_removed"],
+                    repetitions_removed=tt_res["repetitions_removed"],
+                )
 
-                sign_status = {}
-                for tok in tokens:
-                    cand = LANDMARKS_DIR / f"{tok.lower()}.json"
-                    has_specific = len([m for m in LANDMARKS_DIR.glob(f"{tok.lower()}_*.json") if not m.name.endswith("_interpolated.json")]) > 0
-                    if cand.exists() or has_specific:
-                        sign_status[tok] = "verified_wlasl"
-                    elif len(tok) == 1 and tok.isalnum():
-                        sign_status[tok] = "fingerspell"
-                    else:
-                        sign_status[tok] = "unsupported"
+                if target_lang == "ISL":
+                    isl_index = get_isl_word_index()
+                    planned_isl = plan_isl_sequence(
+                        clean_text,
+                        isl_index=isl_index,
+                        translation_mode=mode,
+                        fingerspell_oov=True,
+                    )
+                    tokens = planned_isl["play_tokens"]
+                    gloss_tokens = planned_isl["gloss_tokens"]
+                    animations = planned_isl["animations"]
+                    urls = planned_isl["urls"]
+                    gloss = " ".join(gloss_tokens).upper()
+                    sign_status = planned_isl["sign_status"]
+                    rules_applied = planned_isl["rules_applied"]
+                    unsupported_words = planned_isl["unsupported_words"]
+                    fingerspelled_words = planned_isl["fingerspelled_words"]
+                elif mode == "WORD_BY_WORD_DEMO":
+                    planned = ContextAwareTranslationPlanner.plan_translation(clean_text, mode="WORD_BY_WORD_DEMO")
+                    animations = planned["animations"]
+                    urls = planned["urls"]
+                    tokens = planned["tokens"]
+                    sign_status = planned["sign_status"]
+                    gloss = planned["gloss_sequence"]
+                    rules_applied = [f"Mode: {mode}", f"Tokens: {len(tokens)}"]
+                else:
+                    animations, urls = get_animations_with_urls(clean_text)
+                    gloss = get_asl_gloss(clean_text)
+                    tokens = [a.replace(".glb", "") for a in animations]
+                    sign_status = {}
+                    rules_applied = [f"Mode: {mode}", f"Tokens: {len(tokens)}"]
+                    verified_procedural_set = {
+                        "thankyou", "thanks", "hello", "hi", "hey", "you", "your",
+                        "good", "morning", "me", "i", "my", "bye", "goodbye",
+                        "please", "sorry", "eat", "food", "drink", "water", "yes", "no",
+                        "happy", "sad", "help", "home", "school", "love", "friend", "family"
+                    }
+                    for tok in tokens:
+                        tok_low = tok.lower()
+                        cand = LANDMARKS_DIR / f"{tok_low}.json"
+                        has_specific = len([m for m in LANDMARKS_DIR.glob(f"{tok_low}_*.json") if not m.name.endswith("_interpolated.json")]) > 0
+                        if cand.exists() or has_specific:
+                            sign_status[tok] = "verified_wlasl"
+                        elif len(tok_low) == 1 and tok_low.isalnum():
+                            sign_status[tok] = "fingerspell"
+                        elif tok_low in verified_procedural_set:
+                            sign_status[tok] = "verified_procedural"
+                        else:
+                            sign_status[tok] = "unsupported"
+
+                facial = analyze_sentence(clean_text) if clean_text else {"expression": "neutral", "intensity": 0.0, "type": "statement"}
+
+                telemetry.record_context_translation(
+                    mode=f"{target_lang}:{mode}",
+                    gloss_sequence=gloss,
+                    tokens=tokens,
+                    rules_applied=rules_applied
+                )
+                telemetry.record_asset_verification(tokens, sign_status)
+                telemetry.record_avatar_dispatch(animations, urls)
 
                 response = {
                     "type": "animations",
+                    "target_language": target_lang,
                     "sentence": text,
+                    "clean_sentence": clean_text,
+                    "translation_mode": mode,
                     "chunks": [gloss],
                     "all_tokens": tokens,
+                    "gloss_tokens": locals().get("gloss_tokens", tokens),
+                    "unsupported_words": locals().get("unsupported_words", []),
+                    "fingerspelled_words": locals().get("fingerspelled_words", []),
                     "animations": animations,
                     "urls": urls,
                     "facial": facial,
                     "sign_status": sign_status,
+                    "truetext": tt_res,
+                    "telemetry": telemetry.to_dict(),
                 }
                 await websocket.send_text(json.dumps(response))
             else:
                 await websocket.send_text(json.dumps({"type": "error", "detail": f"Unknown message type: {msg_type}"}))
+    except WebSocketDisconnect:
+        pass
+    except Exception as e:
+        try:
+            await websocket.send_text(json.dumps({"type": "error", "detail": str(e)}))
+        except Exception:
+            pass
+
+
+@app.websocket("/ws/isl-webcam")
+async def websocket_isl_webcam(websocket: WebSocket):
+    """Real-time webcam ISL Sign-to-Text endpoint with rolling 64-frame window & stabilization."""
+    await websocket.accept()
+    session = WebcamSequenceSession()
+    try:
+        while True:
+            raw_text = await websocket.receive_text()
+            try:
+                msg = json.loads(raw_text)
+            except json.JSONDecodeError:
+                await websocket.send_text(json.dumps({"type": "error", "detail": "Invalid JSON"}))
+                continue
+
+            mtype = msg.get("type", "frame")
+            if mtype == "ping":
+                await websocket.send_text(json.dumps({"type": "pong"}))
+            elif mtype == "reset":
+                session.reset()
+                await websocket.send_text(json.dumps({"type": "reset_ack"}))
+            elif mtype == "frame":
+                img_data = msg.get("image", "")
+                if not img_data:
+                    continue
+                frame_bgr = decode_base64_image_to_bgr(img_data)
+                if frame_bgr is None:
+                    await websocket.send_text(json.dumps({"type": "error", "detail": "Unreadable image frame"}))
+                    continue
+                conf_thr = float(msg.get("confidence_threshold", 0.45))
+                mv = msg.get("model_version")
+                res = session.add_bgr_frame_and_predict(frame_bgr, confidence_threshold=conf_thr, model_version=mv)
+                await websocket.send_text(json.dumps(res))
+            else:
+                await websocket.send_text(json.dumps({"type": "error", "detail": f"Unknown message type: {mtype}"}))
     except WebSocketDisconnect:
         pass
     except Exception as e:
