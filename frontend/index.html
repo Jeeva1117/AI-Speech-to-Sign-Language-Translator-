@@ -43,7 +43,10 @@
       <nav class="nav-pills">
         <span class="pill active" id="nav-live">Live</span>
         <span class="pill" id="nav-demo">Demo</span>
+        <span class="pill" id="nav-dataset">Dataset Hub</span>
+        <span class="pill" id="nav-debug" title="Toggle Skeleton Rig & ASL Signing Space">Debug Rig</span>
       </nav>
+
 
       <div class="status-dot" id="api-status" title="API / WebSocket Status">
         <span class="dot"></span>
@@ -221,10 +224,94 @@
 
   </main>
 
+  <!-- ══════════ DATASET DASHBOARD MODAL ══════════ -->
+  <div class="modal-backdrop" id="dataset-modal" hidden>
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge">DATASET v2.0</span>
+          <h2 class="modal-title">ASL Video Dataset & Training Hub</h2>
+        </div>
+        <button class="modal-close-btn" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal-body" id="modal-body">
+        <div class="dashboard-loading" id="dash-loading">
+          <div class="placeholder-spinner"></div>
+          <p>Querying dataset metadata & training status…</p>
+        </div>
+
+        <div class="dashboard-content" id="dash-content" hidden>
+          <div class="dash-metrics-grid">
+            <div class="dash-metric-card">
+              <span class="dash-metric-num" id="dash-total-vids">74</span>
+              <span class="dash-metric-label">Verified MP4 Videos</span>
+            </div>
+            <div class="dash-metric-card">
+              <span class="dash-metric-num" id="dash-unique-signs">61</span>
+              <span class="dash-metric-label">Unique ASL Signs</span>
+            </div>
+            <div class="dash-metric-card">
+              <span class="dash-metric-num" id="dash-categories-count">14</span>
+              <span class="dash-metric-label">Vocabulary Categories</span>
+            </div>
+            <div class="dash-metric-card">
+              <span class="dash-metric-num text-success" id="dash-duplicates">0</span>
+              <span class="dash-metric-label">Duplicate Videos (SHA-256)</span>
+            </div>
+            <div class="dash-metric-card">
+              <span class="dash-metric-num text-amber" id="dash-missing-count">105</span>
+              <span class="dash-metric-label">Missing Words Tracked</span>
+            </div>
+          </div>
+
+          <div class="dash-sections-grid">
+            <div class="dash-panel glass-inner">
+              <h3 class="dash-panel-title">Vocabulary Coverage by Category (A–N)</h3>
+              <div class="category-bars" id="category-bars"></div>
+            </div>
+
+            <div class="dash-panel glass-inner">
+              <h3 class="dash-panel-title">Signer-Disjoint Splits & Model Readiness</h3>
+              <div class="splits-card">
+                <div class="split-pill train">Train: <strong id="dash-train-samples">17</strong></div>
+                <div class="split-pill val">Validation: <strong id="dash-val-samples">7</strong></div>
+                <div class="split-pill test">Held-out Test: <strong id="dash-test-samples">50</strong></div>
+              </div>
+              <p class="dash-subtext"><strong>Signer Leakage:</strong> <span class="text-success">0.0% (Zero cross-split signer overlap)</span></p>
+              
+              <div class="model-readiness-box">
+                <h4 class="box-heading">Baseline Temporal Classifier</h4>
+                <div class="model-spec-row">
+                  <span>Architecture:</span>
+                  <code>Conv1D + BiGRU + MaxPool</code>
+                </div>
+                <div class="model-spec-row">
+                  <span>Classes Evaluated:</span>
+                  <span id="dash-model-classes">61</span>
+                </div>
+                <div class="model-spec-row">
+                  <span>Signer Generalization:</span>
+                  <span class="badge-success">Evaluated on Unseen Signers</span>
+                </div>
+                <div class="model-spec-row">
+                  <span>Artifacts Saved:</span>
+                  <code>checkpoint.pt, eval_metrics.json</code>
+                </div>
+              </div>
+
+              <h3 class="dash-panel-title" style="margin-top:16px;">Legal Attribution & Licenses</h3>
+              <div class="licenses-list" id="dash-licenses-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="alert" aria-live="polite"></div>
 
+  <script type="module" src="app.js?v=36"></script>
 
-
-  <script type="module" src="app.js?v=35"></script>
 </body>
 </html>

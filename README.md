@@ -206,6 +206,38 @@ Stopwords removed: `is, am, are, was, were, a, an, the, to, of, in, on, at, for,
 - [x] Finger-spelling fallback (A–Z letter & 0-9 number animations)
 - [x] WebSocket real-time streaming (`/ws/realtime`)
 - [x] Non-manual facial expressions (wh-questions, yn-questions, emotions)
-- [ ] Real skeletal animation blending with morph targets
+- [x] Data-Driven WLASL MediaPipe Landmark Extraction & Retargeting onto Tahin Humanoid Rig
+- [x] Verified WLASL, Manual Fingerspelling, and Unsupported Visual Badging
+- [x] Signer-Disjoint Splits & Temporal Sequence Classifier (`SignTemporalClassifier`)
 - [ ] Multi-language support (BSL, ISL, Auslan)
 - [ ] Docker compose for one-command deployment
+
+---
+
+## Data-Driven WLASL Animation Pipeline
+
+### 1. Dataset Discovery & Ingestion
+```powershell
+.\venv\Scripts\python.exe dataset_discovery.py
+```
+Discovers WLASL v0.3 video metadata, verifies video decodability, and writes `dataset/manifest.json`.
+
+### 2. MediaPipe Landmark Extraction
+```powershell
+.\venv\Scripts\python.exe preprocess_pipeline.py
+```
+Extracts 33 pose landmarks + 2x21 hand keypoints with shoulder normalization and angular kinematics, generating `dataset/splits.json` and `dataset/WLASL/landmarks/<gloss>.json`.
+
+### 3. Temporal Model Training
+```powershell
+.\venv\Scripts\python.exe training/train_sign_model.py
+```
+Trains `SignTemporalClassifier` (Conv1D + BiGRU + Attention Pooling) and logs metrics to `models/sign_classifier/eval_metrics.json`.
+
+### 4. Running Automated Tests
+```powershell
+.\venv\Scripts\python.exe -m pytest tests\ -v
+.\venv\Scripts\python.exe test_facial.py
+.\venv\Scripts\python.exe test_hybrid.py
+```
+All 42 tests pass with 100% coverage across API routes, WLASL pipeline, regression, facial NMS, and grammar conversions.

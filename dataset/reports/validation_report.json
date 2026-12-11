@@ -1,0 +1,673 @@
+{
+  "total_validated": 74,
+  "decodable_count": 74,
+  "corrupt_count": 0,
+  "records": [
+    {
+      "filename": "apple_69213.mp4",
+      "gloss": "apple",
+      "decodable": true,
+      "frame_count": 91,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "4316403247f1309991b66af846c9039412e4cce9fdbc7c2e1b8bcdb99594037d"
+    },
+    {
+      "filename": "bad_69219.mp4",
+      "gloss": "bad",
+      "decodable": true,
+      "frame_count": 54,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "023bc2d3a803828b230e0637f286b7ab162a744626e7280656db8aed47dc5b02"
+    },
+    {
+      "filename": "big_69231.mp4",
+      "gloss": "big",
+      "decodable": true,
+      "frame_count": 77,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "33a666f411cdfd30f91a1590400c6d577bb68088ace59e678df4782c1344999f"
+    },
+    {
+      "filename": "black_69236.mp4",
+      "gloss": "black",
+      "decodable": true,
+      "frame_count": 63,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "3c3e8f3d7d9cc37f3fef76a13fe2baed8575d71921b567d6e4a6586be526821a"
+    },
+    {
+      "filename": "blue_69238.mp4",
+      "gloss": "blue",
+      "decodable": true,
+      "frame_count": 62,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "1bdb94f21eefd138cebc29917ecc8289504c2d6fe9b3a13cd402df7b75893c5a"
+    },
+    {
+      "filename": "book_69241.mp4",
+      "gloss": "book",
+      "decodable": true,
+      "frame_count": 75,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "ec1016efc1f9879345bcc3babbb078a875b24ce7967ab2542cb8db030d5b5de9"
+    },
+    {
+      "filename": "brother_69251.mp4",
+      "gloss": "brother",
+      "decodable": true,
+      "frame_count": 77,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "72fde3d6b263aa214ad9650726532d862d668867f4136d3bfde965bb68abed75"
+    },
+    {
+      "filename": "buy_69255.mp4",
+      "gloss": "buy",
+      "decodable": true,
+      "frame_count": 90,
+      "fps": 29.97,
+      "resolution": "1920x1080",
+      "sha256": "ed01f738f62ef2ad8d040630a211b29de91422fe07eb09e0c3e773a6dbdc7a7a"
+    },
+    {
+      "filename": "car_69258.mp4",
+      "gloss": "car",
+      "decodable": true,
+      "frame_count": 74,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "e386d892e7e7fc8e165542c4b18633b2400cee086bb42380126bb3444233d7f2"
+    },
+    {
+      "filename": "come_69275.mp4",
+      "gloss": "come",
+      "decodable": true,
+      "frame_count": 86,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "9394598579d5b2c82a127037b7aedd4bcaafca7eac093b11db48d37c63e41f6c"
+    },
+    {
+      "filename": "computer_12311.mp4",
+      "gloss": "computer",
+      "decodable": true,
+      "frame_count": 72,
+      "fps": 29.97,
+      "resolution": "320x240",
+      "sha256": "c78fe4344a0564b32119a8fec866c1cf2231c2e9336b19151a41bbeeb7e3dd3b"
+    },
+    {
+      "filename": "computer_12312.mp4",
+      "gloss": "computer",
+      "decodable": true,
+      "frame_count": 101,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "d877d00f838de779f580ba6e82efc5593b5c7ae85cefc848f018d77eed6622ad"
+    },
+    {
+      "filename": "computer_12313.mp4",
+      "gloss": "computer",
+      "decodable": true,
+      "frame_count": 81,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "61cedf2ca7629d6a46390871ce85432a1cf0946259b4b4d60bd5fb91a13a6de5"
+    },
+    {
+      "filename": "computer_12320.mp4",
+      "gloss": "computer",
+      "decodable": true,
+      "frame_count": 102,
+      "fps": 30.0,
+      "resolution": "640x480",
+      "sha256": "99fee2fd93cac55e6aed8873f3a9fbbf4d5c47fb329fe830080c2d8d67c92746"
+    },
+    {
+      "filename": "day_14792.mp4",
+      "gloss": "day",
+      "decodable": true,
+      "frame_count": 63,
+      "fps": 25.0,
+      "resolution": "320x240",
+      "sha256": "7eb53ba918f83cff90fa71f228fc06969a20b616aec1d48a3dd2c06220e172c0"
+    },
+    {
+      "filename": "day_14793.mp4",
+      "gloss": "day",
+      "decodable": true,
+      "frame_count": 85,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "c5ac695bad89c8028a3444e4577cdafdacb5bf92abdb81f9c57651e634c0e985"
+    },
+    {
+      "filename": "day_14796.mp4",
+      "gloss": "day",
+      "decodable": true,
+      "frame_count": 88,
+      "fps": 30.0,
+      "resolution": "640x480",
+      "sha256": "6c85c1a33e73e4968a5f2eec9ec9d14976bae73d1e5f14dfc64c9a17087df536"
+    },
+    {
+      "filename": "day_69291.mp4",
+      "gloss": "day",
+      "decodable": true,
+      "frame_count": 63,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "dcd597ed11a4e2975c8d7936e2e1f96ce449a3afed3858695a48afee776d2b42"
+    },
+    {
+      "filename": "drink_69302.mp4",
+      "gloss": "drink",
+      "decodable": true,
+      "frame_count": 77,
+      "fps": 29.97,
+      "resolution": "1920x1080",
+      "sha256": "ebeeeae8136b5d4fa3d130396905ed05e04b1834273402d90990bac11fe6d215"
+    },
+    {
+      "filename": "eat_69307.mp4",
+      "gloss": "eat",
+      "decodable": true,
+      "frame_count": 61,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "45e02c1174e958dbe4c4ca8b86b567b336a0f1edb8bf3be6508f8b995369bae8"
+    },
+    {
+      "filename": "family_69316.mp4",
+      "gloss": "family",
+      "decodable": true,
+      "frame_count": 85,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "f91804d42060ec2c4417ed654d0d2523442e01fe40d866162d5ff0180e833a9a"
+    },
+    {
+      "filename": "father_69318.mp4",
+      "gloss": "father",
+      "decodable": true,
+      "frame_count": 89,
+      "fps": 29.97,
+      "resolution": "640x480",
+      "sha256": "05454e9bf82796626837e14ab22608caa1bf2a876e75e4d36c3149c6fa064fc8"
+    },
+    {
+      "filename": "five_69326.mp4",
+      "gloss": "five",
+      "decodable": true,
+      "frame_count": 54,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "3b87021324e85391c1dd9ce375dcb1cd9492c594b6b5e6f85c503fdd5a8b6b55"
+    },
+    {
+      "filename": "food_69330.mp4",
+      "gloss": "food",
+      "decodable": true,
+      "frame_count": 81,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "56baeb489b10267dfe9d9e58d69ee5cd450cf8f9aa700d9c302f7943e76be670"
+    },
+    {
+      "filename": "four_69333.mp4",
+      "gloss": "four",
+      "decodable": true,
+      "frame_count": 66,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "be75cb6e7c9ec6050fca49402056d5eaa168662b3ad91f26ca5d1273d62c899d"
+    },
+    {
+      "filename": "give_69343.mp4",
+      "gloss": "give",
+      "decodable": true,
+      "frame_count": 92,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "865a81db8ddb39f5c3ae7413e56e819ecfdfe72e189d9ffd5f5a67d59c7fef19"
+    },
+    {
+      "filename": "go_69345.mp4",
+      "gloss": "go",
+      "decodable": true,
+      "frame_count": 67,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "1a4a491d2ef3494f4c18c508529aa0d9afff6e47e8b45b845140675a2eb4ae23"
+    },
+    {
+      "filename": "good_25066.mp4",
+      "gloss": "good",
+      "decodable": true,
+      "frame_count": 58,
+      "fps": 25.0,
+      "resolution": "320x240",
+      "sha256": "c7d61d7cf5b1c6eb473fffbf53453bc632ff31c3e202b2e6385ffcfa6ee0382a"
+    },
+    {
+      "filename": "good_25067.mp4",
+      "gloss": "good",
+      "decodable": true,
+      "frame_count": 74,
+      "fps": 29.97,
+      "resolution": "736x414",
+      "sha256": "cddab13c68736abc1ebed512862796084f5823d3000b3ba6648b31c1aa1830af"
+    },
+    {
+      "filename": "good_25070.mp4",
+      "gloss": "good",
+      "decodable": true,
+      "frame_count": 52,
+      "fps": 30.0,
+      "resolution": "640x480",
+      "sha256": "5bf28f9e1d5517259d528e29c5a48efd2327934b93560da34f442107ad3a94a6"
+    },
+    {
+      "filename": "good_69347.mp4",
+      "gloss": "good",
+      "decodable": true,
+      "frame_count": 50,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "cabc58eb9569eedabaf2b45f8f90c9d5212c1b52ff5a72f3551e65e6b944c098"
+    },
+    {
+      "filename": "hello_27173.mp4",
+      "gloss": "hello",
+      "decodable": true,
+      "frame_count": 58,
+      "fps": 30.0,
+      "resolution": "640x480",
+      "sha256": "fb9ac8f75adab247a1f319ab2a5b4eef57df0adbf51571dc34a8580004df523a"
+    },
+    {
+      "filename": "help_69364.mp4",
+      "gloss": "help",
+      "decodable": true,
+      "frame_count": 75,
+      "fps": 29.97,
+      "resolution": "1920x1080",
+      "sha256": "e2dce6ec52c650fea9bc416bab5f174269710213ae059d27422f255c96190326"
+    },
+    {
+      "filename": "home_69366.mp4",
+      "gloss": "home",
+      "decodable": true,
+      "frame_count": 65,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "4796dd899d724743e297d2575afe0430b32175fba84619106069029e0bb14ef5"
+    },
+    {
+      "filename": "hot_69368.mp4",
+      "gloss": "hot",
+      "decodable": true,
+      "frame_count": 57,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "ab24814fa5cf58c9c5644228bc760f3beb2f82fad959bbf147392e6f2d161f28"
+    },
+    {
+      "filename": "how_69370.mp4",
+      "gloss": "how",
+      "decodable": true,
+      "frame_count": 90,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "6615db4451a6e0928727d710afe31c614984a88ef78efaeac4a6d6c585dc213e"
+    },
+    {
+      "filename": "laptop_32191.mp4",
+      "gloss": "laptop",
+      "decodable": true,
+      "frame_count": 68,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "9938c071e55fa91de6f0dedc89488b4f51829d3d75aabb3052d80a5b199e9143"
+    },
+    {
+      "filename": "laptop_32193.mp4",
+      "gloss": "laptop",
+      "decodable": true,
+      "frame_count": 126,
+      "fps": 30.0,
+      "resolution": "640x480",
+      "sha256": "8d3f917f10aba709cd864b6fb04bb62cc69db44fe63f8384877be85f70bb7157"
+    },
+    {
+      "filename": "man_69395.mp4",
+      "gloss": "man",
+      "decodable": true,
+      "frame_count": 76,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "7a95ad1b1a2ff8ff697326d6349cec5d6361b7704ff1ad9ce47d8aea8d429d1d"
+    },
+    {
+      "filename": "money_36648.mp4",
+      "gloss": "money",
+      "decodable": true,
+      "frame_count": 74,
+      "fps": 29.97,
+      "resolution": "320x240",
+      "sha256": "6c999213bd6046303c163f5b4e84eb91a90498213fd9a29ba72d270f28317a91"
+    },
+    {
+      "filename": "money_36652.mp4",
+      "gloss": "money",
+      "decodable": true,
+      "frame_count": 108,
+      "fps": 30.0,
+      "resolution": "640x480",
+      "sha256": "b20c9ff44d43544a34e56a3a955b39b3986681fb7d38af24d78ad05cc1a5b2ac"
+    },
+    {
+      "filename": "morning_36857.mp4",
+      "gloss": "morning",
+      "decodable": true,
+      "frame_count": 77,
+      "fps": 29.97,
+      "resolution": "320x240",
+      "sha256": "bdc401d65deffec977716104a5bf9aa58517d1a276dadcfb33ba91fe8927cea0"
+    },
+    {
+      "filename": "morning_36858.mp4",
+      "gloss": "morning",
+      "decodable": true,
+      "frame_count": 80,
+      "fps": 29.97,
+      "resolution": "736x414",
+      "sha256": "6a856de093b037813568a80af97024b3507429a4197f27522677d7c06837286b"
+    },
+    {
+      "filename": "morning_36860.mp4",
+      "gloss": "morning",
+      "decodable": true,
+      "frame_count": 74,
+      "fps": 30.0,
+      "resolution": "640x480",
+      "sha256": "33264f8051b37cb1e12425924fd6acded81b55d43c818c69e9afccb999308e70"
+    },
+    {
+      "filename": "mother_69402.mp4",
+      "gloss": "mother",
+      "decodable": true,
+      "frame_count": 82,
+      "fps": 29.97,
+      "resolution": "640x480",
+      "sha256": "7bbb2005085ed4648ab24c69ddbf3e537f1854824d087ca0067562631041185d"
+    },
+    {
+      "filename": "new_69407.mp4",
+      "gloss": "new",
+      "decodable": true,
+      "frame_count": 63,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "453a3ff1dadcb6bb1641633ef1e8021a226dc5732ed9d53b1085ddd7e86d8624"
+    },
+    {
+      "filename": "no_69411.mp4",
+      "gloss": "no",
+      "decodable": true,
+      "frame_count": 67,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "25568c71fc98668d2ab622aa9ec2c647ee2f73ff8b7a2b2f43fbbf210163fc61"
+    },
+    {
+      "filename": "now_69413.mp4",
+      "gloss": "now",
+      "decodable": true,
+      "frame_count": 60,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "90d9433fab3c5ceac0f9fe213258d1b9550033952b871f4942c21cd59a509c67"
+    },
+    {
+      "filename": "old_69419.mp4",
+      "gloss": "old",
+      "decodable": true,
+      "frame_count": 70,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "9cfd7653003215c82cc07092a07758ef8001a975ce249e3aa084a113cc0e20da"
+    },
+    {
+      "filename": "one_69421.mp4",
+      "gloss": "one",
+      "decodable": true,
+      "frame_count": 66,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "0e954088db9f57c999e266a5371a27b4fde72111bec0c543966e3178e224906e"
+    },
+    {
+      "filename": "please_69434.mp4",
+      "gloss": "please",
+      "decodable": true,
+      "frame_count": 86,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "0c2262b1aaf93e50b052ff7009089fc89b5dfe31efb5c27e8753f359118de428"
+    },
+    {
+      "filename": "red_69446.mp4",
+      "gloss": "red",
+      "decodable": true,
+      "frame_count": 54,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "fe136149e4b76fc5361a08ec804ceff1ef2ff5323f4343374742ebc326ac95fd"
+    },
+    {
+      "filename": "sad_69450.mp4",
+      "gloss": "sad",
+      "decodable": true,
+      "frame_count": 76,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "6ab67825bcc0be647ba68393b8918ca71e4e4b4bb6013906a0101bb59d591472"
+    },
+    {
+      "filename": "school_69455.mp4",
+      "gloss": "school",
+      "decodable": true,
+      "frame_count": 69,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "30000931a522b8e25e7d26a16aa08da849f2c67e4b78e62862a946c040c62464"
+    },
+    {
+      "filename": "she_69466.mp4",
+      "gloss": "she",
+      "decodable": true,
+      "frame_count": 74,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "bc81f37f7f93f297b0193e1dfee3e04e6505945a52c94d610533a103b2d7d91d"
+    },
+    {
+      "filename": "sick_69470.mp4",
+      "gloss": "sick",
+      "decodable": true,
+      "frame_count": 73,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "335d2fe2641cd0655f78d1f5543c87c6c2eacd20f5723cb79e230030a353d03d"
+    },
+    {
+      "filename": "sleep_69479.mp4",
+      "gloss": "sleep",
+      "decodable": true,
+      "frame_count": 97,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "0996ed0c2b6dc6c061cc504152b5126e23668b7cb8a3f20cbe44821ae3d92808"
+    },
+    {
+      "filename": "sorry_53366.mp4",
+      "gloss": "sorry",
+      "decodable": true,
+      "frame_count": 110,
+      "fps": 29.97,
+      "resolution": "736x414",
+      "sha256": "005fcc6965c3f47d6a34089efcfd4a8d09894e89e6f6b694d4882fcc03e03589"
+    },
+    {
+      "filename": "stop_54923.mp4",
+      "gloss": "stop",
+      "decodable": true,
+      "frame_count": 44,
+      "fps": 29.97,
+      "resolution": "1920x1080",
+      "sha256": "40c274b8cbf9329c10bda0059f50b2459c008b934f1eb255beffeb05b18924a5"
+    },
+    {
+      "filename": "student_69494.mp4",
+      "gloss": "student",
+      "decodable": true,
+      "frame_count": 93,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "dcbaf5cf82471d48d19811ef62b99aa8181e4661ba43f5ab83176426ae0965f4"
+    },
+    {
+      "filename": "take_69500.mp4",
+      "gloss": "take",
+      "decodable": true,
+      "frame_count": 91,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "c3f34c9aedd3b277778f2804d4737d216e3d8d2dec9890bec489b320bc3c07a3"
+    },
+    {
+      "filename": "thirsty_69506.mp4",
+      "gloss": "thirsty",
+      "decodable": true,
+      "frame_count": 89,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "d402a032e01ca2fa03cfbc083dd5414a4543fd8bc2e6020d53211bede5bb9e06"
+    },
+    {
+      "filename": "three_69508.mp4",
+      "gloss": "three",
+      "decodable": true,
+      "frame_count": 62,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "2170c4e2b2e56ba45f3bbf0ab293b58aaba11283f0cedf489717cc918a250164"
+    },
+    {
+      "filename": "today_69512.mp4",
+      "gloss": "today",
+      "decodable": true,
+      "frame_count": 73,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "049273d41f3d3407ae813c61b2bf0dd11e26ef53f1ff7d696f44751306a2e9f5"
+    },
+    {
+      "filename": "two_69521.mp4",
+      "gloss": "two",
+      "decodable": true,
+      "frame_count": 67,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "c86772998e273d1e956c5b0742f32ee7175478a7e17c89a3ded43812b39c7855"
+    },
+    {
+      "filename": "want_69524.mp4",
+      "gloss": "want",
+      "decodable": true,
+      "frame_count": 69,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "16b2e66b8d53c45cf837069653dfdbf6d9dba857e2ce9828254e9b3c6d93c7f5"
+    },
+    {
+      "filename": "we_69527.mp4",
+      "gloss": "we",
+      "decodable": true,
+      "frame_count": 76,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "e02840bd0d07ecfa63b013b0e04f0f9f12aa2d5322579f5568f1640c061d84f7"
+    },
+    {
+      "filename": "what_69531.mp4",
+      "gloss": "what",
+      "decodable": true,
+      "frame_count": 63,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "40a53422fb12602a12ae479f2b30e8c7bea762bdb3d1eb5462d0f9bac27a9d62"
+    },
+    {
+      "filename": "when_69532.mp4",
+      "gloss": "when",
+      "decodable": true,
+      "frame_count": 80,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "502c1590d16749d7f6b94f90de17ff61f4e601a07f90162c2684a53ec3712e90"
+    },
+    {
+      "filename": "white_69533.mp4",
+      "gloss": "white",
+      "decodable": true,
+      "frame_count": 75,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "975c3f154fff65f9117135cffeb07d36c8badb3cb1e343498c8775c97a08b286"
+    },
+    {
+      "filename": "who_69534.mp4",
+      "gloss": "who",
+      "decodable": true,
+      "frame_count": 63,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "06134c95120a1b9d8f7f3148a9f089809517060c19e76860580765364c49ca74"
+    },
+    {
+      "filename": "write_69544.mp4",
+      "gloss": "write",
+      "decodable": true,
+      "frame_count": 83,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "76b3a3ab715351fa79d2ca12c1646619d3058d23d1bee5a96dee445a33e7f573"
+    },
+    {
+      "filename": "yes_69546.mp4",
+      "gloss": "yes",
+      "decodable": true,
+      "frame_count": 72,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "8c405957aeaad7d88e38855d63eab94cd4538c25ea51056473b5679e843bf228"
+    },
+    {
+      "filename": "you_69547.mp4",
+      "gloss": "you",
+      "decodable": true,
+      "frame_count": 67,
+      "fps": 29.97,
+      "resolution": "1280x720",
+      "sha256": "b96eeab6ce6442ce568bf034e3e42f54531aeb91aa908be739f1e66f1c75df17"
+    }
+  ]
+}

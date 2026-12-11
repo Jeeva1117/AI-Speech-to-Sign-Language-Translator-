@@ -51,9 +51,11 @@ def transcribe_audio_bytes(audio_bytes: bytes, file_ext: str = ".wav") -> dict:
     try:
         audio_arr = _wav_bytes_to_np(audio_bytes)
         result = model.transcribe(audio_arr, fp16=False)
+        text = str(result.get("text", "")).strip() if isinstance(result, dict) else ""
+        lang = str(result.get("language", "en")) if isinstance(result, dict) else "en"
         return {
-            "text": result.get("text", "").strip(),
-            "language": result.get("language", "en")
+            "text": text,
+            "language": lang
         }
     except Exception:
         # Not a standard PCM WAV file or WAV header absent; fall back to temporary file
@@ -66,9 +68,11 @@ def transcribe_audio_bytes(audio_bytes: bytes, file_ext: str = ".wav") -> dict:
 
     try:
         result = model.transcribe(tmp_path, fp16=False)
+        text = str(result.get("text", "")).strip() if isinstance(result, dict) else ""
+        lang = str(result.get("language", "en")) if isinstance(result, dict) else "en"
         return {
-            "text": result.get("text", "").strip(),
-            "language": result.get("language", "en")
+            "text": text,
+            "language": lang
         }
     except Exception as e:
         if "ffmpeg" in str(e).lower() or not shutil.which("ffmpeg"):

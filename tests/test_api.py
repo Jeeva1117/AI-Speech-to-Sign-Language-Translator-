@@ -9,18 +9,18 @@ or
 """
 
 import sys
-import os
 import unittest
 from pathlib import Path
 from fastapi.testclient import TestClient
 
-# Ensure backend is on sys.path
+# Ensure project root and backend are on sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = PROJECT_ROOT / "backend"
-if str(BACKEND_DIR) not in sys.path:
-    sys.path.insert(0, str(BACKEND_DIR))
+for p in (PROJECT_ROOT, BACKEND_DIR):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
 
-from main import app
+from backend.main import app
 
 class TestSignAIAPI(unittest.TestCase):
     @classmethod
@@ -91,5 +91,67 @@ class TestSignAIAPI(unittest.TestCase):
         data = resp.json()
         self.assertIsInstance(data.get("animations"), list)
 
+    def test_08_dataset_static_mount(self):
+        """Verify GET /dataset serves landmark static files."""
+        resp = self.client.get("/dataset/WLASL/landmarks/hello_27173.json")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        frames = data.get("frames", data) if isinstance(data, dict) else data
+        self.assertIsInstance(frames, list)
+        self.assertGreater(len(frames), 0)
+
+    def test_09_avatar_assets_mount(self):
+        """Verify GET /assets serves Tahin avatar gltf and bin files."""
+        resp_gltf = self.client.get("/assets/tahin_avatar/scene.gltf")
+        self.assertEqual(resp_gltf.status_code, 200)
+        data = resp_gltf.json()
+        self.assertIn("asset", data)
+        self.assertIn("nodes", data)
+
+        resp_bin = self.client.get("/assets/tahin_avatar/ene.bin")
+        self.assertEqual(resp_bin.status_code, 200)
+        self.assertGreater(len(resp_bin.content), 7000000)
+
+    def test_10_sign_motion_verified_and_unsupported(self):
+        """Verify GET /api/sign-motion returns verified WLASL motion or unsupported status."""
+        resp_school = self.client.get("/api/sign-motion/school")
+        self.assertEqual(resp_school.status_code, 200)
+        d_school = resp_school.json()
+        self.assertEqual(d_school.get("status"), "verified_wlasl")
+        self.assertGreater(d_school.get("total_frames", 0), 0)
+        self.assertIsInstance(d_school.get("frames"), list)
+
+        resp_fake = self.client.get("/api/sign-motion/nonexistent_xyz_word")
+        self.assertEqual(resp_fake.status_code, 200)
+        d_fake = resp_fake.json()
+        self.assertEqual(d_fake.get("status"), "unsupported")
+
+    def test_11_dataset_dashboard_endpoint(self):
+        """Verify GET /api/dataset-dashboard returns live counts, categories, licenses, and training readiness."""
+        resp = self.client.get("/api/dataset-dashboard")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data.get("status"), "ready")
+        self.assertEqual(data.get("total_verified_videos"), 74)
+        self.assertEqual(data.get("unique_vocabulary_labels"), 61)
+        self.assertEqual(data.get("total_categories"), 14)
+        self.assertIn("A_Greetings", data.get("videos_per_category", {}))
+        self.assertIn("training_readiness", data)
+        self.assertEqual(data["training_readiness"]["num_classes"], 61)
+        self.assertEqual(data.get("duplicate_count"), 0)
+        self.assertGreater(len(data.get("licenses", [])), 0)
+
+    def test_12_dataset_registry_endpoint(self):
+        """Verify GET /api/dataset-registry returns verified repositories and conditions."""
+        resp = self.client.get("/api/dataset-registry")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertIn("datasets", data)
+        self.assertTrue(any("WLASL" in d.get("name", "") for d in data["datasets"]))
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+

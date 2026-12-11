@@ -1,0 +1,494 @@
+{
+  "task_name": "Kinematics Motion-Sequence Retrieval for 3D Character Animation",
+  "total_verified_motion_sequences": 61,
+  "sequences": [
+    {
+      "gloss": "apple",
+      "motion_file": "apple.json",
+      "total_frames": 91,
+      "duration_ms": 3003,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "bad",
+      "motion_file": "bad.json",
+      "total_frames": 54,
+      "duration_ms": 1768,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "big",
+      "motion_file": "big.json",
+      "total_frames": 77,
+      "duration_ms": 2536,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "black",
+      "motion_file": "black.json",
+      "total_frames": 63,
+      "duration_ms": 2069,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "blue",
+      "motion_file": "blue.json",
+      "total_frames": 62,
+      "duration_ms": 2035,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "book",
+      "motion_file": "book.json",
+      "total_frames": 75,
+      "duration_ms": 2469,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "brother",
+      "motion_file": "brother.json",
+      "total_frames": 77,
+      "duration_ms": 2536,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "buy",
+      "motion_file": "buy.json",
+      "total_frames": 90,
+      "duration_ms": 2970,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "car",
+      "motion_file": "car.json",
+      "total_frames": 74,
+      "duration_ms": 2436,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "come",
+      "motion_file": "come.json",
+      "total_frames": 86,
+      "duration_ms": 2836,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "computer",
+      "motion_file": "computer.json",
+      "total_frames": 102,
+      "duration_ms": 3367,
+      "fps": 30.0,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "day",
+      "motion_file": "day.json",
+      "total_frames": 88,
+      "duration_ms": 2900,
+      "fps": 30.0,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "drink",
+      "motion_file": "drink.json",
+      "total_frames": 77,
+      "duration_ms": 2536,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "eat",
+      "motion_file": "eat.json",
+      "total_frames": 61,
+      "duration_ms": 2002,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "family",
+      "motion_file": "family.json",
+      "total_frames": 85,
+      "duration_ms": 2803,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "father",
+      "motion_file": "father.json",
+      "total_frames": 89,
+      "duration_ms": 2936,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "five",
+      "motion_file": "five.json",
+      "total_frames": 54,
+      "duration_ms": 1768,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "food",
+      "motion_file": "food.json",
+      "total_frames": 81,
+      "duration_ms": 2669,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "four",
+      "motion_file": "four.json",
+      "total_frames": 66,
+      "duration_ms": 2169,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "give",
+      "motion_file": "give.json",
+      "total_frames": 92,
+      "duration_ms": 3036,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "go",
+      "motion_file": "go.json",
+      "total_frames": 67,
+      "duration_ms": 2202,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "good",
+      "motion_file": "good.json",
+      "total_frames": 74,
+      "duration_ms": 2436,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "hello",
+      "motion_file": "hello.json",
+      "total_frames": 58,
+      "duration_ms": 1900,
+      "fps": 30.0,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "help",
+      "motion_file": "help.json",
+      "total_frames": 75,
+      "duration_ms": 2469,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "home",
+      "motion_file": "home.json",
+      "total_frames": 65,
+      "duration_ms": 2135,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "hot",
+      "motion_file": "hot.json",
+      "total_frames": 57,
+      "duration_ms": 1869,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "how",
+      "motion_file": "how.json",
+      "total_frames": 90,
+      "duration_ms": 2970,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "laptop",
+      "motion_file": "laptop.json",
+      "total_frames": 126,
+      "duration_ms": 4167,
+      "fps": 30.0,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "man",
+      "motion_file": "man.json",
+      "total_frames": 76,
+      "duration_ms": 2502,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "money",
+      "motion_file": "money.json",
+      "total_frames": 108,
+      "duration_ms": 3567,
+      "fps": 30.0,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "morning",
+      "motion_file": "morning.json",
+      "total_frames": 80,
+      "duration_ms": 2636,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "mother",
+      "motion_file": "mother.json",
+      "total_frames": 82,
+      "duration_ms": 2703,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "new",
+      "motion_file": "new.json",
+      "total_frames": 63,
+      "duration_ms": 2069,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "no",
+      "motion_file": "no.json",
+      "total_frames": 67,
+      "duration_ms": 2202,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "now",
+      "motion_file": "now.json",
+      "total_frames": 60,
+      "duration_ms": 1969,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "old",
+      "motion_file": "old.json",
+      "total_frames": 70,
+      "duration_ms": 2302,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "one",
+      "motion_file": "one.json",
+      "total_frames": 66,
+      "duration_ms": 2169,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "please",
+      "motion_file": "please.json",
+      "total_frames": 86,
+      "duration_ms": 2836,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "red",
+      "motion_file": "red.json",
+      "total_frames": 54,
+      "duration_ms": 1768,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "sad",
+      "motion_file": "sad.json",
+      "total_frames": 76,
+      "duration_ms": 2502,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "school",
+      "motion_file": "school.json",
+      "total_frames": 69,
+      "duration_ms": 2269,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "she",
+      "motion_file": "she.json",
+      "total_frames": 74,
+      "duration_ms": 2436,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "sick",
+      "motion_file": "sick.json",
+      "total_frames": 73,
+      "duration_ms": 2402,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "sleep",
+      "motion_file": "sleep.json",
+      "total_frames": 97,
+      "duration_ms": 3203,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "sorry",
+      "motion_file": "sorry.json",
+      "total_frames": 110,
+      "duration_ms": 3637,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "stop",
+      "motion_file": "stop.json",
+      "total_frames": 44,
+      "duration_ms": 1435,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "student",
+      "motion_file": "student.json",
+      "total_frames": 93,
+      "duration_ms": 3070,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "take",
+      "motion_file": "take.json",
+      "total_frames": 91,
+      "duration_ms": 3003,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "thirsty",
+      "motion_file": "thirsty.json",
+      "total_frames": 89,
+      "duration_ms": 2936,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "three",
+      "motion_file": "three.json",
+      "total_frames": 62,
+      "duration_ms": 2035,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "today",
+      "motion_file": "today.json",
+      "total_frames": 73,
+      "duration_ms": 2402,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "two",
+      "motion_file": "two.json",
+      "total_frames": 67,
+      "duration_ms": 2202,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "want",
+      "motion_file": "want.json",
+      "total_frames": 69,
+      "duration_ms": 2269,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "we",
+      "motion_file": "we.json",
+      "total_frames": 76,
+      "duration_ms": 2502,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "what",
+      "motion_file": "what.json",
+      "total_frames": 63,
+      "duration_ms": 2069,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "when",
+      "motion_file": "when.json",
+      "total_frames": 80,
+      "duration_ms": 2636,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "white",
+      "motion_file": "white.json",
+      "total_frames": 75,
+      "duration_ms": 2469,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "who",
+      "motion_file": "who.json",
+      "total_frames": 63,
+      "duration_ms": 2069,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "write",
+      "motion_file": "write.json",
+      "total_frames": 83,
+      "duration_ms": 2736,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "yes",
+      "motion_file": "yes.json",
+      "total_frames": 72,
+      "duration_ms": 2369,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    },
+    {
+      "gloss": "you",
+      "motion_file": "you.json",
+      "total_frames": 67,
+      "duration_ms": 2202,
+      "fps": 29.97,
+      "rig_compatibility": "Ready Player Me 50-bone Humanoid Rig"
+    }
+  ]
+}

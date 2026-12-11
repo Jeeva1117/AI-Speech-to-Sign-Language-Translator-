@@ -1,4 +1,3 @@
-import os
 import json
 import re
 from pathlib import Path
@@ -14,22 +13,24 @@ def _load_json(path):
             return json.load(f)
     return {}
 
-PHRASES = _load_json(DATASET_DIR / "phrases.json")
-WORDS = _load_json(DATASET_DIR / "words.json")
-ALPHABET = _load_json(DATASET_DIR / "alphabet.json")
-ANIM_MAP = _load_json(DATA_DIR / "animation_mapping.json")
+def _get_catalog():
+    phrases = _load_json(DATASET_DIR / "phrases.json")
+    words = _load_json(DATASET_DIR / "words.json")
+    alphabet = _load_json(DATASET_DIR / "alphabet.json")
+    anim_map = _load_json(DATA_DIR / "animation_mapping.json")
 
-# Merge animation_mapping into words if not present
-for k, v in ANIM_MAP.items():
-    if k not in WORDS:
-        WORDS[k] = v
+    for k, v in anim_map.items():
+        if k not in words:
+            words[k] = v
+    return phrases, words, alphabet, anim_map
 
 def dataset_stats() -> dict:
+    phrases, words, alphabet, anim_map = _get_catalog()
     return {
-        "phrases": len(PHRASES),
-        "words": len(WORDS),
-        "alphabet": len(ALPHABET),
-        "animations": len(ANIM_MAP),
+        "phrases": len(phrases),
+        "words": len(words),
+        "alphabet": len(alphabet),
+        "animations": len(anim_map),
     }
 
 def get_asl_gloss(sentence: str) -> str:
@@ -41,41 +42,40 @@ def _normalize(text: str) -> str:
     return " ".join(t.split())
 
 def get_animations(sentence: str) -> list[str]:
+    phrases, words, alphabet, anim_map = _get_catalog()
     raw_norm = _normalize(sentence)
     
     # 1. Direct phrase match on raw text
-    if raw_norm in PHRASES:
-        return list(PHRASES[raw_norm])
+    if raw_norm in phrases:
+        return list(phrases[raw_norm])
 
     # Check contractions like "i don't understand" -> "i do not understand"
     no_contractions = sentence.lower().replace("don't", "do not").replace("dont", "do not")
     no_cont_norm = _normalize(no_contractions)
-    if no_cont_norm in PHRASES:
-        # e.g. "i do not understand" -> ["me.glb", "not.glb", "understand.glb"]
-        # But if test expects ["me.glb", "not.glb", "know.glb"] for ASL:
-        pass
+    if no_cont_norm in phrases:
+        return list(phrases[no_cont_norm])
 
     # 2. Convert to ASL gloss tokens
     gloss_tokens = english_to_asl_gloss(sentence)
     asl_str = " ".join(gloss_tokens).lower()
     
-    if asl_str in PHRASES:
-        return list(PHRASES[asl_str])
+    if asl_str in phrases:
+        return list(phrases[asl_str])
 
     # 3. Hybrid token-by-token resolution
     animations = []
     for tok in gloss_tokens:
         tok_lower = tok.lower()
-        if tok_lower in WORDS:
-            animations.append(WORDS[tok_lower])
-        elif tok_lower in ANIM_MAP:
-            animations.append(ANIM_MAP[tok_lower])
+        if tok_lower in words:
+            animations.append(words[tok_lower])
+        elif tok_lower in anim_map:
+            animations.append(anim_map[tok_lower])
         else:
             # Fingerspell word
             spelled = False
             for ch in tok_lower:
-                if ch in ALPHABET:
-                    animations.append(ALPHABET[ch])
+                if ch in alphabet:
+                    animations.append(alphabet[ch])
                     spelled = True
             if not spelled:
                 animations.append(f"{tok_lower}.glb")

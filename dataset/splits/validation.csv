@@ -1,0 +1,8 @@
+video_id,gloss,category,filename,relative_path,signer_id,duration_sec,frame_count,fps,sha256
+apple_69213,APPLE,F_Food_Drinks,apple_69213.mp4,raw_videos/apple_69213.mp4,117,3.04,91,29.97,4316403247f1309991b66af846c9039412e4cce9fdbc7c2e1b8bcdb99594037d
+food_69330,FOOD,F_Food_Drinks,food_69330.mp4,raw_videos/food_69330.mp4,117,2.7,81,29.97,56baeb489b10267dfe9d9e58d69ee5cd450cf8f9aa700d9c302f7943e76be670
+computer_12312,COMPUTER,J_Technology,computer_12312.mp4,raw_videos/computer_12312.mp4,38,3.37,101,29.97,d877d00f838de779f580ba6e82efc5593b5c7ae85cefc848f018d77eed6622ad
+computer_12313,COMPUTER,J_Technology,computer_12313.mp4,raw_videos/computer_12313.mp4,38,2.7,81,29.97,61cedf2ca7629d6a46390871ce85432a1cf0946259b4b4d60bd5fb91a13a6de5
+day_14793,DAY,G_Numbers_Time,day_14793.mp4,raw_videos/day_14793.mp4,38,2.84,85,29.97,c5ac695bad89c8028a3444e4577cdafdacb5bf92abdb81f9c57651e634c0e985
+laptop_32191,LAPTOP,J_Technology,laptop_32191.mp4,raw_videos/laptop_32191.mp4,38,2.27,68,29.97,9938c071e55fa91de6f0dedc89488b4f51829d3d75aabb3052d80a5b199e9143
+sorry_53366,SORRY,A_Greetings,sorry_53366.mp4,raw_videos/sorry_53366.mp4,38,3.67,110,29.97,005fcc6965c3f47d6a34089efcfd4a8d09894e89e6f6b694d4882fcc03e03589

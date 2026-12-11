@@ -1,0 +1,32 @@
+{
+  "dataset_name": "SignAI Comprehensive ASL Video Dataset",
+  "last_updated": "2026-10-27T09:38:49Z",
+  "total_verified_videos": 74,
+  "unique_vocabulary_labels": 61,
+  "total_categories": 14,
+  "videos_per_category": {
+    "A_Greetings": 3,
+    "B_Pronouns": 3,
+    "C_Everyday_Verbs": 11,
+    "D_People_Family": 6,
+    "E_Places": 2,
+    "F_Food_Drinks": 2,
+    "G_Numbers_Time": 14,
+    "H_Questions": 4,
+    "I_Emotions": 3,
+    "J_Technology": 6,
+    "K_Descriptive": 9,
+    "L_Communication": 3,
+    "M_Emergencies": 0,
+    "N_Additional": 6
+  },
+  "signer_disjoint_splits": {
+    "train_samples": 17,
+    "validation_samples": 7,
+    "test_samples": 50,
+    "unique_signers": 12,
+    "signer_leakage": "0.0%"
+  },
+  "duplicate_count": 0,
+  "missing_vocabulary_count": 105
+}

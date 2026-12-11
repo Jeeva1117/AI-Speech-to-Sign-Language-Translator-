@@ -35,3 +35,13 @@ models/*/checkpoints/
 *.sublime-project
 *.sublime-workspace
 node_modules/
+
+# Large Video Datasets & External Media (keep metadata/, splits/, and reports/ in git)
+dataset/raw_videos/*.mp4
+dataset/WLASL/raw_videos/*.mp4
+dataset/sign_language/raw/*.mp4
+!dataset/**/README.md
+!dataset/**/metadata/**
+!dataset/**/splits/**
+!dataset/**/reports/**
+

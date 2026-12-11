@@ -5,7 +5,7 @@ STOP_WORDS = {
     "a", "an", "the", "to", "of", "in", "on", "at", "for",
     "with", "about", "into", "through", "during", "before", "after",
     "above", "below", "from", "up", "down", "in", "out",
-    "do", "does", "did", "have", "has", "had"
+    "do", "does", "did", "have", "has", "had", "and"
 }
 
 PRONOUN_MAP = {

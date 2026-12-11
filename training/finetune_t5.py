@@ -10,7 +10,6 @@ Usage:
 """
 
 import json
-import os
 import time
 from pathlib import Path
 
@@ -51,16 +50,16 @@ class ISLDataset(Dataset):
     def __len__(self):
         return len(self.inputs)
 
-    def __getitem__(self, idx):
+    def __getitem__(self, index):
         src = self.tokenizer(
-            self.inputs[idx],
+            self.inputs[index],
             max_length=MAX_IN_LEN,
             padding="max_length",
             truncation=True,
             return_tensors="pt",
         )
         tgt = self.tokenizer(
-            self.targets[idx],
+            self.targets[index],
             max_length=MAX_OUT_LEN,
             padding="max_length",
             truncation=True,
@@ -94,7 +93,7 @@ def train():
     model.train()
 
     device = torch.device("cpu")   # works on any machine
-    model.to(device)
+    model.to(device)  # type: ignore[arg-type, reportArgumentType]
 
     # 3. Build dataloader
     dataset    = ISLDataset(data, tokenizer)
@@ -192,7 +191,7 @@ def test_inference():
         prompt = PROMPT_PREFIX + s
         inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=128)
         with torch.no_grad():
-            out = model.generate(
+            out = model.generate(  # type: ignore[attr-defined, reportAttributeAccessIssue]
                 **inputs, max_new_tokens=48, num_beams=1, do_sample=False
             )
         gloss = tokenizer.decode(out[0], skip_special_tokens=True)

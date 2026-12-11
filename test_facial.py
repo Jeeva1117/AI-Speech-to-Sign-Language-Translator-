@@ -2,8 +2,10 @@ r"""
 Smoke test: facial_service + hybrid_service
 Run from project root:  venv\Scripts\python test_facial.py
 """
-import sys, os
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+import sys
+import os
+if hasattr(sys.stdout, "reconfigure"):
+    getattr(sys.stdout, "reconfigure")(encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "backend"))
 
 from services.facial_service import analyze_sentence

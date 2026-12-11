@@ -8,7 +8,6 @@
   "she": "she.glb",
   "we": "we.glb",
   "they": "they.glb",
-
   "go": "go.glb",
   "come": "come.glb",
   "eat": "eat.glb",
@@ -52,14 +51,12 @@
   "ask": "ask.glb",
   "show": "show.glb",
   "understand": "know.glb",
-
   "coffee": "coffee.glb",
   "water": "water.glb",
   "food": "food.glb",
   "tea": "tea.glb",
   "milk": "milk.glb",
   "juice": "juice.glb",
-
   "school": "school.glb",
   "home": "home.glb",
   "house": "home.glb",
@@ -69,7 +66,6 @@
   "library": "library.glb",
   "park": "park.glb",
   "office": "office.glb",
-
   "mother": "mother.glb",
   "mom": "mother.glb",
   "father": "father.glb",
@@ -80,7 +76,6 @@
   "teacher": "teacher.glb",
   "doctor": "doctor.glb",
   "student": "student.glb",
-
   "hungry": "hungry.glb",
   "thirsty": "thirsty.glb",
   "happy": "happy.glb",
@@ -97,7 +92,6 @@
   "slow": "slow.glb",
   "new": "new.glb",
   "old": "old.glb",
-
   "name": "name.glb",
   "time": "time.glb",
   "day": "day.glb",
@@ -114,7 +108,6 @@
   "phone": "phone.glb",
   "car": "car.glb",
   "age": "age.glb",
-
   "what": "what.glb",
   "where": "where.glb",
   "when": "when.glb",
@@ -122,7 +115,6 @@
   "how": "how.glb",
   "who": "who.glb",
   "later": "later.glb",
-
   "yes": "yes.glb",
   "no": "no.glb",
   "not": "not.glb",
@@ -132,12 +124,13 @@
   "goodbye": "bye.glb",
   "thankyou": "thankyou.glb",
   "thank": "thankyou.glb",
-  "thanks": "thankyou.glb",
+  "thanks": "thanks.glb",
   "sorry": "sorry.glb",
-
   "one": "1.glb",
   "two": "2.glb",
   "three": "3.glb",
   "four": "4.glb",
-  "five": "5.glb"
+  "five": "5.glb",
+  "hi": "hello.glb",
+  "hey": "hello.glb"
 }

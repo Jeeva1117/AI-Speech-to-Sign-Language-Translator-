@@ -1,0 +1,4379 @@
+{
+  "gloss": "food",
+  "frames": [
+    {
+      "frame": 0,
+      "timestamp_ms": 0,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50178,
+          "y": 0.30758,
+          "z": -1.28153
+        },
+        "left_shoulder": {
+          "x": 0.63542,
+          "y": 0.5661,
+          "z": -0.67068
+        },
+        "right_shoulder": {
+          "x": 0.37286,
+          "y": 0.56459,
+          "z": -0.64436
+        },
+        "left_elbow": {
+          "x": 0.65119,
+          "y": 0.91378,
+          "z": -0.63461
+        },
+        "right_elbow": {
+          "x": 0.33438,
+          "y": 0.91744,
+          "z": -0.61611
+        },
+        "left_wrist": {
+          "x": 0.63045,
+          "y": 1.16651,
+          "z": -0.86333
+        },
+        "right_wrist": {
+          "x": 0.35254,
+          "y": 1.17351,
+          "z": -0.83248
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3241,
+          "abduction": -0.0601,
+          "elbow_flex": 2.2964
+        },
+        "right": {
+          "elevation": -1.3438,
+          "abduction": -0.1466,
+          "elbow_flex": 2.3446
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "timestamp_ms": 33,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50179,
+          "y": 0.30171,
+          "z": -1.23035
+        },
+        "left_shoulder": {
+          "x": 0.63582,
+          "y": 0.56657,
+          "z": -0.6138
+        },
+        "right_shoulder": {
+          "x": 0.37235,
+          "y": 0.56826,
+          "z": -0.6428
+        },
+        "left_elbow": {
+          "x": 0.65105,
+          "y": 0.93084,
+          "z": -0.60507
+        },
+        "right_elbow": {
+          "x": 0.33426,
+          "y": 0.93746,
+          "z": -0.638
+        },
+        "left_wrist": {
+          "x": 0.63925,
+          "y": 1.20629,
+          "z": -0.85544
+        },
+        "right_wrist": {
+          "x": 0.34514,
+          "y": 1.23831,
+          "z": -0.87009
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3826,
+          "abduction": -0.0578,
+          "elbow_flex": 2.3765
+        },
+        "right": {
+          "elevation": -1.4013,
+          "abduction": -0.1446,
+          "elbow_flex": 2.4597
+        }
+      }
+    },
+    {
+      "frame": 2,
+      "timestamp_ms": 67,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50179,
+          "y": 0.30019,
+          "z": -1.13416
+        },
+        "left_shoulder": {
+          "x": 0.63594,
+          "y": 0.56733,
+          "z": -0.52408
+        },
+        "right_shoulder": {
+          "x": 0.3723,
+          "y": 0.57324,
+          "z": -0.56601
+        },
+        "left_elbow": {
+          "x": 0.65117,
+          "y": 0.9358,
+          "z": -0.49852
+        },
+        "right_elbow": {
+          "x": 0.33429,
+          "y": 0.94395,
+          "z": -0.5374
+        },
+        "left_wrist": {
+          "x": 0.63888,
+          "y": 1.20425,
+          "z": -0.76876
+        },
+        "right_wrist": {
+          "x": 0.34144,
+          "y": 1.24044,
+          "z": -0.7542
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3973,
+          "abduction": -0.0578,
+          "elbow_flex": 2.2807
+        },
+        "right": {
+          "elevation": -1.4058,
+          "abduction": -0.1441,
+          "elbow_flex": 2.4239
+        }
+      }
+    },
+    {
+      "frame": 3,
+      "timestamp_ms": 100,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5018,
+          "y": 0.30013,
+          "z": -1.10991
+        },
+        "left_shoulder": {
+          "x": 0.63628,
+          "y": 0.56873,
+          "z": -0.50292
+        },
+        "right_shoulder": {
+          "x": 0.37223,
+          "y": 0.57452,
+          "z": -0.52373
+        },
+        "left_elbow": {
+          "x": 0.64888,
+          "y": 0.93987,
+          "z": -0.49693
+        },
+        "right_elbow": {
+          "x": 0.33433,
+          "y": 0.94459,
+          "z": -0.53998
+        },
+        "left_wrist": {
+          "x": 0.63874,
+          "y": 1.21521,
+          "z": -0.79596
+        },
+        "right_wrist": {
+          "x": 0.34142,
+          "y": 1.23484,
+          "z": -0.80623
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4053,
+          "abduction": -0.0477,
+          "elbow_flex": 2.2969
+        },
+        "right": {
+          "elevation": -1.4012,
+          "abduction": -0.1435,
+          "elbow_flex": 2.434
+        }
+      }
+    },
+    {
+      "frame": 4,
+      "timestamp_ms": 133,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50218,
+          "y": 0.30139,
+          "z": -1.10677
+        },
+        "left_shoulder": {
+          "x": 0.63628,
+          "y": 0.57106,
+          "z": -0.50408
+        },
+        "right_shoulder": {
+          "x": 0.37223,
+          "y": 0.57554,
+          "z": -0.51697
+        },
+        "left_elbow": {
+          "x": 0.64788,
+          "y": 0.94287,
+          "z": -0.48462
+        },
+        "right_elbow": {
+          "x": 0.33561,
+          "y": 0.94325,
+          "z": -0.48755
+        },
+        "left_wrist": {
+          "x": 0.63862,
+          "y": 1.22258,
+          "z": -0.78135
+        },
+        "right_wrist": {
+          "x": 0.34074,
+          "y": 1.2272,
+          "z": -0.72518
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4079,
+          "abduction": -0.0439,
+          "elbow_flex": 2.2728
+        },
+        "right": {
+          "elevation": -1.3924,
+          "abduction": -0.1387,
+          "elbow_flex": 2.3579
+        }
+      }
+    },
+    {
+      "frame": 5,
+      "timestamp_ms": 167,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50265,
+          "y": 0.30431,
+          "z": -1.04109
+        },
+        "left_shoulder": {
+          "x": 0.63656,
+          "y": 0.57491,
+          "z": -0.43813
+        },
+        "right_shoulder": {
+          "x": 0.37218,
+          "y": 0.57715,
+          "z": -0.46079
+        },
+        "left_elbow": {
+          "x": 0.64651,
+          "y": 0.94647,
+          "z": -0.44963
+        },
+        "right_elbow": {
+          "x": 0.33564,
+          "y": 0.94271,
+          "z": -0.50161
+        },
+        "left_wrist": {
+          "x": 0.63852,
+          "y": 1.21808,
+          "z": -0.79306
+        },
+        "right_wrist": {
+          "x": 0.3435,
+          "y": 1.20029,
+          "z": -0.82661
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4053,
+          "abduction": -0.0376,
+          "elbow_flex": 2.2698
+        },
+        "right": {
+          "elevation": -1.3827,
+          "abduction": -0.1382,
+          "elbow_flex": 2.3445
+        }
+      }
+    },
+    {
+      "frame": 6,
+      "timestamp_ms": 200,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5027,
+          "y": 0.30668,
+          "z": -1.06933
+        },
+        "left_shoulder": {
+          "x": 0.63658,
+          "y": 0.5758,
+          "z": -0.44772
+        },
+        "right_shoulder": {
+          "x": 0.37218,
+          "y": 0.57718,
+          "z": -0.47903
+        },
+        "left_elbow": {
+          "x": 0.64623,
+          "y": 0.94829,
+          "z": -0.42844
+        },
+        "right_elbow": {
+          "x": 0.33667,
+          "y": 0.94255,
+          "z": -0.4702
+        },
+        "left_wrist": {
+          "x": 0.63816,
+          "y": 1.21735,
+          "z": -0.75317
+        },
+        "right_wrist": {
+          "x": 0.34331,
+          "y": 1.19893,
+          "z": -0.75492
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4088,
+          "abduction": -0.0365,
+          "elbow_flex": 2.21
+        },
+        "right": {
+          "elevation": -1.3819,
+          "abduction": -0.1343,
+          "elbow_flex": 2.2734
+        }
+      }
+    },
+    {
+      "frame": 7,
+      "timestamp_ms": 234,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50271,
+          "y": 0.30693,
+          "z": -1.05195
+        },
+        "left_shoulder": {
+          "x": 0.63695,
+          "y": 0.57929,
+          "z": -0.43589
+        },
+        "right_shoulder": {
+          "x": 0.37211,
+          "y": 0.57817,
+          "z": -0.44795
+        },
+        "left_elbow": {
+          "x": 0.64603,
+          "y": 0.95188,
+          "z": -0.42126
+        },
+        "right_elbow": {
+          "x": 0.33735,
+          "y": 0.94227,
+          "z": -0.45814
+        },
+        "left_wrist": {
+          "x": 0.63801,
+          "y": 1.21922,
+          "z": -0.75465
+        },
+        "right_wrist": {
+          "x": 0.3424,
+          "y": 1.19769,
+          "z": -0.77097
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4068,
+          "abduction": -0.0343,
+          "elbow_flex": 2.2065
+        },
+        "right": {
+          "elevation": -1.3747,
+          "abduction": -0.1312,
+          "elbow_flex": 2.278
+        }
+      }
+    },
+    {
+      "frame": 8,
+      "timestamp_ms": 267,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50274,
+          "y": 0.3078,
+          "z": -1.06516
+        },
+        "left_shoulder": {
+          "x": 0.63702,
+          "y": 0.57919,
+          "z": -0.44068
+        },
+        "right_shoulder": {
+          "x": 0.37187,
+          "y": 0.57819,
+          "z": -0.45496
+        },
+        "left_elbow": {
+          "x": 0.64599,
+          "y": 0.95178,
+          "z": -0.42989
+        },
+        "right_elbow": {
+          "x": 0.33713,
+          "y": 0.94169,
+          "z": -0.46504
+        },
+        "left_wrist": {
+          "x": 0.63793,
+          "y": 1.21553,
+          "z": -0.76685
+        },
+        "right_wrist": {
+          "x": 0.34409,
+          "y": 1.17445,
+          "z": -0.77841
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4052,
+          "abduction": -0.0338,
+          "elbow_flex": 2.2051
+        },
+        "right": {
+          "elevation": -1.3709,
+          "abduction": -0.131,
+          "elbow_flex": 2.2315
+        }
+      }
+    },
+    {
+      "frame": 9,
+      "timestamp_ms": 300,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5032,
+          "y": 0.3085,
+          "z": -1.0468
+        },
+        "left_shoulder": {
+          "x": 0.63723,
+          "y": 0.58081,
+          "z": -0.41123
+        },
+        "right_shoulder": {
+          "x": 0.37175,
+          "y": 0.57855,
+          "z": -0.43282
+        },
+        "left_elbow": {
+          "x": 0.64582,
+          "y": 0.95345,
+          "z": -0.39039
+        },
+        "right_elbow": {
+          "x": 0.33722,
+          "y": 0.94138,
+          "z": -0.44719
+        },
+        "left_wrist": {
+          "x": 0.63776,
+          "y": 1.22052,
+          "z": -0.74469
+        },
+        "right_wrist": {
+          "x": 0.34548,
+          "y": 1.16327,
+          "z": -0.7799
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4036,
+          "abduction": -0.0324,
+          "elbow_flex": 2.1601
+        },
+        "right": {
+          "elevation": -1.3666,
+          "abduction": -0.1301,
+          "elbow_flex": 2.1927
+        }
+      }
+    },
+    {
+      "frame": 10,
+      "timestamp_ms": 334,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5033,
+          "y": 0.30956,
+          "z": -1.06098
+        },
+        "left_shoulder": {
+          "x": 0.63714,
+          "y": 0.57995,
+          "z": -0.42992
+        },
+        "right_shoulder": {
+          "x": 0.37163,
+          "y": 0.57847,
+          "z": -0.44222
+        },
+        "left_elbow": {
+          "x": 0.64579,
+          "y": 0.95178,
+          "z": -0.44425
+        },
+        "right_elbow": {
+          "x": 0.33658,
+          "y": 0.94107,
+          "z": -0.52114
+        },
+        "left_wrist": {
+          "x": 0.63752,
+          "y": 1.21496,
+          "z": -0.81472
+        },
+        "right_wrist": {
+          "x": 0.35517,
+          "y": 1.15295,
+          "z": -0.87715
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4004,
+          "abduction": -0.0326,
+          "elbow_flex": 2.2261
+        },
+        "right": {
+          "elevation": -1.3656,
+          "abduction": -0.132,
+          "elbow_flex": 2.3112
+        }
+      }
+    },
+    {
+      "frame": 11,
+      "timestamp_ms": 367,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50324,
+          "y": 0.30962,
+          "z": -1.05544
+        },
+        "left_shoulder": {
+          "x": 0.63735,
+          "y": 0.5813,
+          "z": -0.40872
+        },
+        "right_shoulder": {
+          "x": 0.37163,
+          "y": 0.57836,
+          "z": -0.43567
+        },
+        "left_elbow": {
+          "x": 0.64557,
+          "y": 0.95466,
+          "z": -0.40988
+        },
+        "right_elbow": {
+          "x": 0.33577,
+          "y": 0.94078,
+          "z": -0.52055
+        },
+        "left_wrist": {
+          "x": 0.63407,
+          "y": 1.20705,
+          "z": -0.79911
+        },
+        "right_wrist": {
+          "x": 0.38279,
+          "y": 1.08887,
+          "z": -0.95618
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.405,
+          "abduction": -0.0309,
+          "elbow_flex": 2.1482
+        },
+        "right": {
+          "elevation": -1.3638,
+          "abduction": -0.1349,
+          "elbow_flex": 2.1111
+        }
+      }
+    },
+    {
+      "frame": 12,
+      "timestamp_ms": 400,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5033,
+          "y": 0.31109,
+          "z": -1.04822
+        },
+        "left_shoulder": {
+          "x": 0.63732,
+          "y": 0.58049,
+          "z": -0.39719
+        },
+        "right_shoulder": {
+          "x": 0.37161,
+          "y": 0.57775,
+          "z": -0.43417
+        },
+        "left_elbow": {
+          "x": 0.64538,
+          "y": 0.95444,
+          "z": -0.3898
+        },
+        "right_elbow": {
+          "x": 0.33553,
+          "y": 0.94057,
+          "z": -0.52075
+        },
+        "left_wrist": {
+          "x": 0.63559,
+          "y": 1.20753,
+          "z": -0.7747
+        },
+        "right_wrist": {
+          "x": 0.38832,
+          "y": 1.08286,
+          "z": -0.95724
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4073,
+          "abduction": -0.0303,
+          "elbow_flex": 2.1319
+        },
+        "right": {
+          "elevation": -1.3654,
+          "abduction": -0.1358,
+          "elbow_flex": 2.1006
+        }
+      }
+    },
+    {
+      "frame": 13,
+      "timestamp_ms": 434,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50333,
+          "y": 0.31093,
+          "z": -1.02595
+        },
+        "left_shoulder": {
+          "x": 0.63734,
+          "y": 0.58046,
+          "z": -0.36091
+        },
+        "right_shoulder": {
+          "x": 0.37202,
+          "y": 0.57674,
+          "z": -0.39689
+        },
+        "left_elbow": {
+          "x": 0.64539,
+          "y": 0.95485,
+          "z": -0.35174
+        },
+        "right_elbow": {
+          "x": 0.33501,
+          "y": 0.93913,
+          "z": -0.5244
+        },
+        "left_wrist": {
+          "x": 0.63408,
+          "y": 1.18685,
+          "z": -0.75127
+        },
+        "right_wrist": {
+          "x": 0.4315,
+          "y": 1.01691,
+          "z": -1.05334
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4109,
+          "abduction": -0.0303,
+          "elbow_flex": 2.0715
+        },
+        "right": {
+          "elevation": -1.3657,
+          "abduction": -0.1395,
+          "elbow_flex": 2.0254
+        }
+      }
+    },
+    {
+      "frame": 14,
+      "timestamp_ms": 467,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50332,
+          "y": 0.31179,
+          "z": -1.06346
+        },
+        "left_shoulder": {
+          "x": 0.63723,
+          "y": 0.58034,
+          "z": -0.39439
+        },
+        "right_shoulder": {
+          "x": 0.37216,
+          "y": 0.57163,
+          "z": -0.44628
+        },
+        "left_elbow": {
+          "x": 0.64534,
+          "y": 0.95631,
+          "z": -0.38193
+        },
+        "right_elbow": {
+          "x": 0.33501,
+          "y": 0.93904,
+          "z": -0.58706
+        },
+        "left_wrist": {
+          "x": 0.6204,
+          "y": 1.18585,
+          "z": -0.75226
+        },
+        "right_wrist": {
+          "x": 0.50549,
+          "y": 0.99251,
+          "z": -1.0616
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4176,
+          "abduction": -0.0306,
+          "elbow_flex": 2.09
+        },
+        "right": {
+          "elevation": -1.3853,
+          "abduction": -0.1401,
+          "elbow_flex": 1.9821
+        }
+      }
+    },
+    {
+      "frame": 15,
+      "timestamp_ms": 500,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50352,
+          "y": 0.31436,
+          "z": -1.03449
+        },
+        "left_shoulder": {
+          "x": 0.63674,
+          "y": 0.58026,
+          "z": -0.35475
+        },
+        "right_shoulder": {
+          "x": 0.3723,
+          "y": 0.56831,
+          "z": -0.43246
+        },
+        "left_elbow": {
+          "x": 0.64507,
+          "y": 0.95627,
+          "z": -0.38325
+        },
+        "right_elbow": {
+          "x": 0.33028,
+          "y": 0.94057,
+          "z": -0.58363
+        },
+        "left_wrist": {
+          "x": 0.6205,
+          "y": 1.14079,
+          "z": -0.91494
+        },
+        "right_wrist": {
+          "x": 0.47191,
+          "y": 0.95565,
+          "z": -1.13197
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4204,
+          "abduction": -0.0315,
+          "elbow_flex": 1.9789
+        },
+        "right": {
+          "elevation": -1.4063,
+          "abduction": -0.1587,
+          "elbow_flex": 1.9398
+        }
+      }
+    },
+    {
+      "frame": 16,
+      "timestamp_ms": 534,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5037,
+          "y": 0.31439,
+          "z": -1.11419
+        },
+        "left_shoulder": {
+          "x": 0.63598,
+          "y": 0.57823,
+          "z": -0.36338
+        },
+        "right_shoulder": {
+          "x": 0.37244,
+          "y": 0.56606,
+          "z": -0.47979
+        },
+        "left_elbow": {
+          "x": 0.64549,
+          "y": 0.95833,
+          "z": -0.33737
+        },
+        "right_elbow": {
+          "x": 0.32819,
+          "y": 0.94844,
+          "z": -0.70224
+        },
+        "left_wrist": {
+          "x": 0.63705,
+          "y": 1.15143,
+          "z": -0.77817
+        },
+        "right_wrist": {
+          "x": 0.46724,
+          "y": 0.89585,
+          "z": -1.25612
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4407,
+          "abduction": -0.036,
+          "elbow_flex": 1.9147
+        },
+        "right": {
+          "elevation": -1.4493,
+          "abduction": -0.1677,
+          "elbow_flex": 1.9609
+        }
+      }
+    },
+    {
+      "frame": 17,
+      "timestamp_ms": 567,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50388,
+          "y": 0.31619,
+          "z": -1.19497
+        },
+        "left_shoulder": {
+          "x": 0.63537,
+          "y": 0.57649,
+          "z": -0.37865
+        },
+        "right_shoulder": {
+          "x": 0.37221,
+          "y": 0.56441,
+          "z": -0.56263
+        },
+        "left_elbow": {
+          "x": 0.64568,
+          "y": 0.96172,
+          "z": -0.34737
+        },
+        "right_elbow": {
+          "x": 0.33165,
+          "y": 0.96257,
+          "z": -0.82547
+        },
+        "left_wrist": {
+          "x": 0.6482,
+          "y": 1.15673,
+          "z": -0.7522
+        },
+        "right_wrist": {
+          "x": 0.47203,
+          "y": 0.81612,
+          "z": -1.35363
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4623,
+          "abduction": -0.0391,
+          "elbow_flex": 1.9387
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.154,
+          "elbow_flex": 1.8506
+        }
+      }
+    },
+    {
+      "frame": 18,
+      "timestamp_ms": 601,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50386,
+          "y": 0.31718,
+          "z": -1.23074
+        },
+        "left_shoulder": {
+          "x": 0.63427,
+          "y": 0.57624,
+          "z": -0.38758
+        },
+        "right_shoulder": {
+          "x": 0.37138,
+          "y": 0.56443,
+          "z": -0.59431
+        },
+        "left_elbow": {
+          "x": 0.64566,
+          "y": 0.97322,
+          "z": -0.36148
+        },
+        "right_elbow": {
+          "x": 0.33763,
+          "y": 0.98467,
+          "z": -0.86071
+        },
+        "left_wrist": {
+          "x": 0.64801,
+          "y": 1.16163,
+          "z": -0.75679
+        },
+        "right_wrist": {
+          "x": 0.47209,
+          "y": 0.75257,
+          "z": -1.39211
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0433,
+          "elbow_flex": 1.9499
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.1283,
+          "elbow_flex": 1.7042
+        }
+      }
+    },
+    {
+      "frame": 19,
+      "timestamp_ms": 634,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5036,
+          "y": 0.318,
+          "z": -1.24075
+        },
+        "left_shoulder": {
+          "x": 0.63395,
+          "y": 0.57614,
+          "z": -0.43141
+        },
+        "right_shoulder": {
+          "x": 0.37101,
+          "y": 0.56446,
+          "z": -0.60031
+        },
+        "left_elbow": {
+          "x": 0.64518,
+          "y": 0.97636,
+          "z": -0.39858
+        },
+        "right_elbow": {
+          "x": 0.34845,
+          "y": 0.98981,
+          "z": -0.89001
+        },
+        "left_wrist": {
+          "x": 0.64093,
+          "y": 1.16899,
+          "z": -0.77114
+        },
+        "right_wrist": {
+          "x": 0.47185,
+          "y": 0.70614,
+          "z": -1.40697
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0427,
+          "elbow_flex": 1.9656
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0857,
+          "elbow_flex": 1.6557
+        }
+      }
+    },
+    {
+      "frame": 20,
+      "timestamp_ms": 667,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50359,
+          "y": 0.31773,
+          "z": -1.26319
+        },
+        "left_shoulder": {
+          "x": 0.6339,
+          "y": 0.57528,
+          "z": -0.47332
+        },
+        "right_shoulder": {
+          "x": 0.37012,
+          "y": 0.56248,
+          "z": -0.63776
+        },
+        "left_elbow": {
+          "x": 0.64443,
+          "y": 0.97807,
+          "z": -0.44755
+        },
+        "right_elbow": {
+          "x": 0.3523,
+          "y": 0.99127,
+          "z": -0.93212
+        },
+        "left_wrist": {
+          "x": 0.6408,
+          "y": 1.16817,
+          "z": -0.80904
+        },
+        "right_wrist": {
+          "x": 0.47166,
+          "y": 0.6807,
+          "z": -1.43792
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0399,
+          "elbow_flex": 1.9906
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0675,
+          "elbow_flex": 1.6139
+        }
+      }
+    },
+    {
+      "frame": 21,
+      "timestamp_ms": 701,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50337,
+          "y": 0.31559,
+          "z": -1.1834
+        },
+        "left_shoulder": {
+          "x": 0.63393,
+          "y": 0.57619,
+          "z": -0.43388
+        },
+        "right_shoulder": {
+          "x": 0.37082,
+          "y": 0.55812,
+          "z": -0.5645
+        },
+        "left_elbow": {
+          "x": 0.64342,
+          "y": 0.98,
+          "z": -0.40256
+        },
+        "right_elbow": {
+          "x": 0.36146,
+          "y": 0.98811,
+          "z": -0.83049
+        },
+        "left_wrist": {
+          "x": 0.63624,
+          "y": 1.18786,
+          "z": -0.74958
+        },
+        "right_wrist": {
+          "x": 0.46959,
+          "y": 0.65271,
+          "z": -1.33489
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.036,
+          "elbow_flex": 2.0324
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0355,
+          "elbow_flex": 1.5352
+        }
+      }
+    },
+    {
+      "frame": 22,
+      "timestamp_ms": 734,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50401,
+          "y": 0.31482,
+          "z": -1.14872
+        },
+        "left_shoulder": {
+          "x": 0.63425,
+          "y": 0.57513,
+          "z": -0.41467
+        },
+        "right_shoulder": {
+          "x": 0.371,
+          "y": 0.5575,
+          "z": -0.56398
+        },
+        "left_elbow": {
+          "x": 0.64277,
+          "y": 0.98036,
+          "z": -0.39215
+        },
+        "right_elbow": {
+          "x": 0.3667,
+          "y": 0.98611,
+          "z": -0.83812
+        },
+        "left_wrist": {
+          "x": 0.63507,
+          "y": 1.18778,
+          "z": -0.7405
+        },
+        "right_wrist": {
+          "x": 0.46748,
+          "y": 0.63227,
+          "z": -1.33307
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0323,
+          "elbow_flex": 2.0517
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0163,
+          "elbow_flex": 1.5185
+        }
+      }
+    },
+    {
+      "frame": 23,
+      "timestamp_ms": 767,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50403,
+          "y": 0.31369,
+          "z": -1.07065
+        },
+        "left_shoulder": {
+          "x": 0.63453,
+          "y": 0.57678,
+          "z": -0.36811
+        },
+        "right_shoulder": {
+          "x": 0.37157,
+          "y": 0.55754,
+          "z": -0.48051
+        },
+        "left_elbow": {
+          "x": 0.64254,
+          "y": 0.9803,
+          "z": -0.3589
+        },
+        "right_elbow": {
+          "x": 0.37087,
+          "y": 0.98597,
+          "z": -0.8068
+        },
+        "left_wrist": {
+          "x": 0.6435,
+          "y": 1.19743,
+          "z": -0.72016
+        },
+        "right_wrist": {
+          "x": 0.46565,
+          "y": 0.633,
+          "z": -1.30444
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0304,
+          "elbow_flex": 2.0891
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0027,
+          "elbow_flex": 1.6041
+        }
+      }
+    },
+    {
+      "frame": 24,
+      "timestamp_ms": 801,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5048,
+          "y": 0.31392,
+          "z": -1.07754
+        },
+        "left_shoulder": {
+          "x": 0.6349,
+          "y": 0.57592,
+          "z": -0.35997
+        },
+        "right_shoulder": {
+          "x": 0.3721,
+          "y": 0.55761,
+          "z": -0.48777
+        },
+        "left_elbow": {
+          "x": 0.64225,
+          "y": 0.98009,
+          "z": -0.34821
+        },
+        "right_elbow": {
+          "x": 0.37352,
+          "y": 0.98496,
+          "z": -0.79879
+        },
+        "left_wrist": {
+          "x": 0.64295,
+          "y": 1.18961,
+          "z": -0.70856
+        },
+        "right_wrist": {
+          "x": 0.4653,
+          "y": 0.62141,
+          "z": -1.30137
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0279,
+          "elbow_flex": 2.0683
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0054,
+          "elbow_flex": 1.5741
+        }
+      }
+    },
+    {
+      "frame": 25,
+      "timestamp_ms": 834,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50504,
+          "y": 0.31387,
+          "z": -1.05717
+        },
+        "left_shoulder": {
+          "x": 0.63529,
+          "y": 0.5764,
+          "z": -0.35289
+        },
+        "right_shoulder": {
+          "x": 0.37353,
+          "y": 0.55724,
+          "z": -0.47378
+        },
+        "left_elbow": {
+          "x": 0.64221,
+          "y": 0.97981,
+          "z": -0.3485
+        },
+        "right_elbow": {
+          "x": 0.37621,
+          "y": 0.98463,
+          "z": -0.78539
+        },
+        "left_wrist": {
+          "x": 0.64261,
+          "y": 1.18798,
+          "z": -0.70763
+        },
+        "right_wrist": {
+          "x": 0.46448,
+          "y": 0.63019,
+          "z": -1.29518
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0264,
+          "elbow_flex": 2.0852
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0102,
+          "elbow_flex": 1.5937
+        }
+      }
+    },
+    {
+      "frame": 26,
+      "timestamp_ms": 868,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50631,
+          "y": 0.31369,
+          "z": -1.07284
+        },
+        "left_shoulder": {
+          "x": 0.63546,
+          "y": 0.57573,
+          "z": -0.35523
+        },
+        "right_shoulder": {
+          "x": 0.37409,
+          "y": 0.55638,
+          "z": -0.48424
+        },
+        "left_elbow": {
+          "x": 0.6421,
+          "y": 0.9791,
+          "z": -0.34492
+        },
+        "right_elbow": {
+          "x": 0.37852,
+          "y": 0.98424,
+          "z": -0.78426
+        },
+        "left_wrist": {
+          "x": 0.64307,
+          "y": 1.18598,
+          "z": -0.70664
+        },
+        "right_wrist": {
+          "x": 0.46523,
+          "y": 0.62629,
+          "z": -1.28895
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0253,
+          "elbow_flex": 2.0647
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0169,
+          "elbow_flex": 1.5667
+        }
+      }
+    },
+    {
+      "frame": 27,
+      "timestamp_ms": 901,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5069,
+          "y": 0.31324,
+          "z": -1.03996
+        },
+        "left_shoulder": {
+          "x": 0.63556,
+          "y": 0.57591,
+          "z": -0.34254
+        },
+        "right_shoulder": {
+          "x": 0.37423,
+          "y": 0.55556,
+          "z": -0.46608
+        },
+        "left_elbow": {
+          "x": 0.64226,
+          "y": 0.979,
+          "z": -0.33637
+        },
+        "right_elbow": {
+          "x": 0.3803,
+          "y": 0.98363,
+          "z": -0.7656
+        },
+        "left_wrist": {
+          "x": 0.643,
+          "y": 1.17968,
+          "z": -0.69181
+        },
+        "right_wrist": {
+          "x": 0.46679,
+          "y": 0.62666,
+          "z": -1.26756
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0256,
+          "elbow_flex": 2.0694
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0232,
+          "elbow_flex": 1.5648
+        }
+      }
+    },
+    {
+      "frame": 28,
+      "timestamp_ms": 934,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50862,
+          "y": 0.31351,
+          "z": -1.04779
+        },
+        "left_shoulder": {
+          "x": 0.63556,
+          "y": 0.5744,
+          "z": -0.35133
+        },
+        "right_shoulder": {
+          "x": 0.37465,
+          "y": 0.55513,
+          "z": -0.52371
+        },
+        "left_elbow": {
+          "x": 0.64252,
+          "y": 0.97888,
+          "z": -0.33823
+        },
+        "right_elbow": {
+          "x": 0.38294,
+          "y": 0.98343,
+          "z": -0.81905
+        },
+        "left_wrist": {
+          "x": 0.64309,
+          "y": 1.17749,
+          "z": -0.69836
+        },
+        "right_wrist": {
+          "x": 0.47481,
+          "y": 0.62421,
+          "z": -1.28191
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0266,
+          "elbow_flex": 2.0424
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0317,
+          "elbow_flex": 1.5177
+        }
+      }
+    },
+    {
+      "frame": 29,
+      "timestamp_ms": 968,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51135,
+          "y": 0.31392,
+          "z": -1.05583
+        },
+        "left_shoulder": {
+          "x": 0.63565,
+          "y": 0.57436,
+          "z": -0.36599
+        },
+        "right_shoulder": {
+          "x": 0.37493,
+          "y": 0.55469,
+          "z": -0.52738
+        },
+        "left_elbow": {
+          "x": 0.64252,
+          "y": 0.97882,
+          "z": -0.35525
+        },
+        "right_elbow": {
+          "x": 0.38301,
+          "y": 0.98298,
+          "z": -0.81777
+        },
+        "left_wrist": {
+          "x": 0.64334,
+          "y": 1.17584,
+          "z": -0.70043
+        },
+        "right_wrist": {
+          "x": 0.47635,
+          "y": 0.62815,
+          "z": -1.28893
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0263,
+          "elbow_flex": 2.0629
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0309,
+          "elbow_flex": 1.5242
+        }
+      }
+    },
+    {
+      "frame": 30,
+      "timestamp_ms": 1001,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51273,
+          "y": 0.31415,
+          "z": -1.06549
+        },
+        "left_shoulder": {
+          "x": 0.6358,
+          "y": 0.57476,
+          "z": -0.38533
+        },
+        "right_shoulder": {
+          "x": 0.37494,
+          "y": 0.55467,
+          "z": -0.52808
+        },
+        "left_elbow": {
+          "x": 0.64269,
+          "y": 0.9787,
+          "z": -0.3791
+        },
+        "right_elbow": {
+          "x": 0.38244,
+          "y": 0.98279,
+          "z": -0.81701
+        },
+        "left_wrist": {
+          "x": 0.64334,
+          "y": 1.17603,
+          "z": -0.71643
+        },
+        "right_wrist": {
+          "x": 0.47675,
+          "y": 0.63062,
+          "z": -1.2919
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0263,
+          "elbow_flex": 2.0846
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0287,
+          "elbow_flex": 1.5292
+        }
+      }
+    },
+    {
+      "frame": 31,
+      "timestamp_ms": 1034,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51352,
+          "y": 0.3142,
+          "z": -1.05925
+        },
+        "left_shoulder": {
+          "x": 0.63624,
+          "y": 0.57529,
+          "z": -0.37742
+        },
+        "right_shoulder": {
+          "x": 0.37499,
+          "y": 0.55455,
+          "z": -0.5105
+        },
+        "left_elbow": {
+          "x": 0.64275,
+          "y": 0.97874,
+          "z": -0.37528
+        },
+        "right_elbow": {
+          "x": 0.38226,
+          "y": 0.98276,
+          "z": -0.80845
+        },
+        "left_wrist": {
+          "x": 0.64332,
+          "y": 1.17654,
+          "z": -0.71076
+        },
+        "right_wrist": {
+          "x": 0.47828,
+          "y": 0.6291,
+          "z": -1.27838
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0248,
+          "elbow_flex": 2.0982
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0277,
+          "elbow_flex": 1.5363
+        }
+      }
+    },
+    {
+      "frame": 32,
+      "timestamp_ms": 1068,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51471,
+          "y": 0.31489,
+          "z": -1.06725
+        },
+        "left_shoulder": {
+          "x": 0.63653,
+          "y": 0.57596,
+          "z": -0.38364
+        },
+        "right_shoulder": {
+          "x": 0.37523,
+          "y": 0.55454,
+          "z": -0.51752
+        },
+        "left_elbow": {
+          "x": 0.64302,
+          "y": 0.97866,
+          "z": -0.38733
+        },
+        "right_elbow": {
+          "x": 0.38259,
+          "y": 0.9826,
+          "z": -0.82017
+        },
+        "left_wrist": {
+          "x": 0.6435,
+          "y": 1.17677,
+          "z": -0.72311
+        },
+        "right_wrist": {
+          "x": 0.47774,
+          "y": 0.62743,
+          "z": -1.28842
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0248,
+          "elbow_flex": 2.1129
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0281,
+          "elbow_flex": 1.54
+        }
+      }
+    },
+    {
+      "frame": 33,
+      "timestamp_ms": 1101,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51595,
+          "y": 0.31616,
+          "z": -1.10292
+        },
+        "left_shoulder": {
+          "x": 0.63668,
+          "y": 0.57655,
+          "z": -0.39808
+        },
+        "right_shoulder": {
+          "x": 0.37538,
+          "y": 0.55467,
+          "z": -0.53512
+        },
+        "left_elbow": {
+          "x": 0.64313,
+          "y": 0.97863,
+          "z": -0.39245
+        },
+        "right_elbow": {
+          "x": 0.38241,
+          "y": 0.98248,
+          "z": -0.83444
+        },
+        "left_wrist": {
+          "x": 0.64347,
+          "y": 1.17714,
+          "z": -0.73004
+        },
+        "right_wrist": {
+          "x": 0.47756,
+          "y": 0.62462,
+          "z": -1.30941
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0246,
+          "elbow_flex": 2.0883
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0268,
+          "elbow_flex": 1.5382
+        }
+      }
+    },
+    {
+      "frame": 34,
+      "timestamp_ms": 1134,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51647,
+          "y": 0.31682,
+          "z": -1.10618
+        },
+        "left_shoulder": {
+          "x": 0.63717,
+          "y": 0.57782,
+          "z": -0.4048
+        },
+        "right_shoulder": {
+          "x": 0.37551,
+          "y": 0.55475,
+          "z": -0.53845
+        },
+        "left_elbow": {
+          "x": 0.64319,
+          "y": 0.97953,
+          "z": -0.39466
+        },
+        "right_elbow": {
+          "x": 0.3826,
+          "y": 0.9824,
+          "z": -0.8358
+        },
+        "left_wrist": {
+          "x": 0.64099,
+          "y": 1.17752,
+          "z": -0.72991
+        },
+        "right_wrist": {
+          "x": 0.47731,
+          "y": 0.62432,
+          "z": -1.30998
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0229,
+          "elbow_flex": 2.0789
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.027,
+          "elbow_flex": 1.5342
+        }
+      }
+    },
+    {
+      "frame": 35,
+      "timestamp_ms": 1168,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51695,
+          "y": 0.31725,
+          "z": -1.14734
+        },
+        "left_shoulder": {
+          "x": 0.63755,
+          "y": 0.57765,
+          "z": -0.41439
+        },
+        "right_shoulder": {
+          "x": 0.3757,
+          "y": 0.55478,
+          "z": -0.56829
+        },
+        "left_elbow": {
+          "x": 0.64336,
+          "y": 0.98003,
+          "z": -0.40449
+        },
+        "right_elbow": {
+          "x": 0.38289,
+          "y": 0.98169,
+          "z": -0.86818
+        },
+        "left_wrist": {
+          "x": 0.64231,
+          "y": 1.17677,
+          "z": -0.75367
+        },
+        "right_wrist": {
+          "x": 0.47947,
+          "y": 0.62541,
+          "z": -1.33934
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0221,
+          "elbow_flex": 2.0592
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0274,
+          "elbow_flex": 1.5384
+        }
+      }
+    },
+    {
+      "frame": 36,
+      "timestamp_ms": 1201,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51768,
+          "y": 0.31726,
+          "z": -1.14768
+        },
+        "left_shoulder": {
+          "x": 0.63787,
+          "y": 0.57875,
+          "z": -0.41701
+        },
+        "right_shoulder": {
+          "x": 0.37616,
+          "y": 0.55477,
+          "z": -0.56715
+        },
+        "left_elbow": {
+          "x": 0.64341,
+          "y": 0.98038,
+          "z": -0.40431
+        },
+        "right_elbow": {
+          "x": 0.38296,
+          "y": 0.98161,
+          "z": -0.86485
+        },
+        "left_wrist": {
+          "x": 0.64142,
+          "y": 1.17895,
+          "z": -0.75546
+        },
+        "right_wrist": {
+          "x": 0.47991,
+          "y": 0.62642,
+          "z": -1.3422
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0211,
+          "elbow_flex": 2.0537
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0259,
+          "elbow_flex": 1.5426
+        }
+      }
+    },
+    {
+      "frame": 37,
+      "timestamp_ms": 1235,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51862,
+          "y": 0.31727,
+          "z": -1.18905
+        },
+        "left_shoulder": {
+          "x": 0.63822,
+          "y": 0.57907,
+          "z": -0.45067
+        },
+        "right_shoulder": {
+          "x": 0.37654,
+          "y": 0.55477,
+          "z": -0.61896
+        },
+        "left_elbow": {
+          "x": 0.64334,
+          "y": 0.98071,
+          "z": -0.43972
+        },
+        "right_elbow": {
+          "x": 0.38314,
+          "y": 0.98112,
+          "z": -0.92615
+        },
+        "left_wrist": {
+          "x": 0.6427,
+          "y": 1.18251,
+          "z": -0.78066
+        },
+        "right_wrist": {
+          "x": 0.48169,
+          "y": 0.62734,
+          "z": -1.38437
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0195,
+          "elbow_flex": 2.0779
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0251,
+          "elbow_flex": 1.5403
+        }
+      }
+    },
+    {
+      "frame": 38,
+      "timestamp_ms": 1268,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52018,
+          "y": 0.31724,
+          "z": -1.17438
+        },
+        "left_shoulder": {
+          "x": 0.63886,
+          "y": 0.57941,
+          "z": -0.44129
+        },
+        "right_shoulder": {
+          "x": 0.37707,
+          "y": 0.55479,
+          "z": -0.59609
+        },
+        "left_elbow": {
+          "x": 0.64336,
+          "y": 0.98125,
+          "z": -0.43336
+        },
+        "right_elbow": {
+          "x": 0.3831,
+          "y": 0.98107,
+          "z": -0.8964
+        },
+        "left_wrist": {
+          "x": 0.64464,
+          "y": 1.18654,
+          "z": -0.77485
+        },
+        "right_wrist": {
+          "x": 0.48181,
+          "y": 0.62778,
+          "z": -1.37386
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0171,
+          "elbow_flex": 2.0923
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0229,
+          "elbow_flex": 1.5497
+        }
+      }
+    },
+    {
+      "frame": 39,
+      "timestamp_ms": 1301,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52059,
+          "y": 0.31759,
+          "z": -1.18825
+        },
+        "left_shoulder": {
+          "x": 0.63914,
+          "y": 0.58019,
+          "z": -0.44418
+        },
+        "right_shoulder": {
+          "x": 0.37724,
+          "y": 0.55489,
+          "z": -0.60156
+        },
+        "left_elbow": {
+          "x": 0.6434,
+          "y": 0.98129,
+          "z": -0.4338
+        },
+        "right_elbow": {
+          "x": 0.38307,
+          "y": 0.98103,
+          "z": -0.90447
+        },
+        "left_wrist": {
+          "x": 0.64515,
+          "y": 1.18728,
+          "z": -0.78403
+        },
+        "right_wrist": {
+          "x": 0.4818,
+          "y": 0.62811,
+          "z": -1.38318
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0162,
+          "elbow_flex": 2.0766
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0222,
+          "elbow_flex": 1.5555
+        }
+      }
+    },
+    {
+      "frame": 40,
+      "timestamp_ms": 1335,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52088,
+          "y": 0.31761,
+          "z": -1.17543
+        },
+        "left_shoulder": {
+          "x": 0.63932,
+          "y": 0.58031,
+          "z": -0.44248
+        },
+        "right_shoulder": {
+          "x": 0.37732,
+          "y": 0.55491,
+          "z": -0.59233
+        },
+        "left_elbow": {
+          "x": 0.6434,
+          "y": 0.98129,
+          "z": -0.43184
+        },
+        "right_elbow": {
+          "x": 0.38306,
+          "y": 0.98073,
+          "z": -0.89347
+        },
+        "left_wrist": {
+          "x": 0.64521,
+          "y": 1.18726,
+          "z": -0.77938
+        },
+        "right_wrist": {
+          "x": 0.48187,
+          "y": 0.62719,
+          "z": -1.37088
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0155,
+          "elbow_flex": 2.0793
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0218,
+          "elbow_flex": 1.551
+        }
+      }
+    },
+    {
+      "frame": 41,
+      "timestamp_ms": 1368,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52231,
+          "y": 0.31782,
+          "z": -1.17247
+        },
+        "left_shoulder": {
+          "x": 0.63944,
+          "y": 0.58083,
+          "z": -0.43752
+        },
+        "right_shoulder": {
+          "x": 0.3776,
+          "y": 0.55495,
+          "z": -0.58823
+        },
+        "left_elbow": {
+          "x": 0.64337,
+          "y": 0.9814,
+          "z": -0.42826
+        },
+        "right_elbow": {
+          "x": 0.38309,
+          "y": 0.98036,
+          "z": -0.88933
+        },
+        "left_wrist": {
+          "x": 0.64499,
+          "y": 1.18677,
+          "z": -0.77521
+        },
+        "right_wrist": {
+          "x": 0.47939,
+          "y": 0.62735,
+          "z": -1.37111
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0149,
+          "elbow_flex": 2.0822
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0209,
+          "elbow_flex": 1.5563
+        }
+      }
+    },
+    {
+      "frame": 42,
+      "timestamp_ms": 1401,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52227,
+          "y": 0.31892,
+          "z": -1.17021
+        },
+        "left_shoulder": {
+          "x": 0.63974,
+          "y": 0.58097,
+          "z": -0.43475
+        },
+        "right_shoulder": {
+          "x": 0.37779,
+          "y": 0.55503,
+          "z": -0.58554
+        },
+        "left_elbow": {
+          "x": 0.6434,
+          "y": 0.98146,
+          "z": -0.42421
+        },
+        "right_elbow": {
+          "x": 0.38314,
+          "y": 0.98023,
+          "z": -0.8871
+        },
+        "left_wrist": {
+          "x": 0.64458,
+          "y": 1.18899,
+          "z": -0.77284
+        },
+        "right_wrist": {
+          "x": 0.47851,
+          "y": 0.62611,
+          "z": -1.37048
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0139,
+          "elbow_flex": 2.0814
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0203,
+          "elbow_flex": 1.5572
+        }
+      }
+    },
+    {
+      "frame": 43,
+      "timestamp_ms": 1435,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52227,
+          "y": 0.31923,
+          "z": -1.12331
+        },
+        "left_shoulder": {
+          "x": 0.63984,
+          "y": 0.5813,
+          "z": -0.40934
+        },
+        "right_shoulder": {
+          "x": 0.37806,
+          "y": 0.55498,
+          "z": -0.55119
+        },
+        "left_elbow": {
+          "x": 0.64386,
+          "y": 0.98123,
+          "z": -0.3992
+        },
+        "right_elbow": {
+          "x": 0.38313,
+          "y": 0.98015,
+          "z": -0.8477
+        },
+        "left_wrist": {
+          "x": 0.64452,
+          "y": 1.18684,
+          "z": -0.74742
+        },
+        "right_wrist": {
+          "x": 0.47795,
+          "y": 0.62565,
+          "z": -1.32654
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0153,
+          "elbow_flex": 2.0788
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0193,
+          "elbow_flex": 1.5444
+        }
+      }
+    },
+    {
+      "frame": 44,
+      "timestamp_ms": 1468,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52228,
+          "y": 0.31972,
+          "z": -1.12534
+        },
+        "left_shoulder": {
+          "x": 0.63985,
+          "y": 0.58192,
+          "z": -0.40981
+        },
+        "right_shoulder": {
+          "x": 0.3783,
+          "y": 0.55495,
+          "z": -0.54318
+        },
+        "left_elbow": {
+          "x": 0.64413,
+          "y": 0.98108,
+          "z": -0.39923
+        },
+        "right_elbow": {
+          "x": 0.38307,
+          "y": 0.98,
+          "z": -0.83963
+        },
+        "left_wrist": {
+          "x": 0.64319,
+          "y": 1.18666,
+          "z": -0.74705
+        },
+        "right_wrist": {
+          "x": 0.47718,
+          "y": 0.6253,
+          "z": -1.32655
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0163,
+          "elbow_flex": 2.078
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0181,
+          "elbow_flex": 1.5519
+        }
+      }
+    },
+    {
+      "frame": 45,
+      "timestamp_ms": 1502,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52211,
+          "y": 0.32046,
+          "z": -1.12712
+        },
+        "left_shoulder": {
+          "x": 0.63996,
+          "y": 0.58237,
+          "z": -0.40983
+        },
+        "right_shoulder": {
+          "x": 0.37832,
+          "y": 0.55494,
+          "z": -0.54395
+        },
+        "left_elbow": {
+          "x": 0.64436,
+          "y": 0.9811,
+          "z": -0.39848
+        },
+        "right_elbow": {
+          "x": 0.38289,
+          "y": 0.97994,
+          "z": -0.84204
+        },
+        "left_wrist": {
+          "x": 0.64257,
+          "y": 1.18574,
+          "z": -0.744
+        },
+        "right_wrist": {
+          "x": 0.47666,
+          "y": 0.6254,
+          "z": -1.32885
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0167,
+          "elbow_flex": 2.077
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0174,
+          "elbow_flex": 1.5546
+        }
+      }
+    },
+    {
+      "frame": 46,
+      "timestamp_ms": 1535,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52194,
+          "y": 0.32098,
+          "z": -1.12882
+        },
+        "left_shoulder": {
+          "x": 0.63997,
+          "y": 0.5827,
+          "z": -0.4098
+        },
+        "right_shoulder": {
+          "x": 0.37833,
+          "y": 0.55495,
+          "z": -0.54603
+        },
+        "left_elbow": {
+          "x": 0.64448,
+          "y": 0.9813,
+          "z": -0.39743
+        },
+        "right_elbow": {
+          "x": 0.38269,
+          "y": 0.97989,
+          "z": -0.84363
+        },
+        "left_wrist": {
+          "x": 0.64236,
+          "y": 1.18797,
+          "z": -0.74353
+        },
+        "right_wrist": {
+          "x": 0.47522,
+          "y": 0.62542,
+          "z": -1.33029
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0171,
+          "elbow_flex": 2.078
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0166,
+          "elbow_flex": 1.5537
+        }
+      }
+    },
+    {
+      "frame": 47,
+      "timestamp_ms": 1568,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5215,
+          "y": 0.32138,
+          "z": -1.12898
+        },
+        "left_shoulder": {
+          "x": 0.63998,
+          "y": 0.58329,
+          "z": -0.40832
+        },
+        "right_shoulder": {
+          "x": 0.37837,
+          "y": 0.55502,
+          "z": -0.53883
+        },
+        "left_elbow": {
+          "x": 0.64455,
+          "y": 0.98139,
+          "z": -0.3885
+        },
+        "right_elbow": {
+          "x": 0.38212,
+          "y": 0.97979,
+          "z": -0.83159
+        },
+        "left_wrist": {
+          "x": 0.64236,
+          "y": 1.19639,
+          "z": -0.73965
+        },
+        "right_wrist": {
+          "x": 0.47346,
+          "y": 0.62552,
+          "z": -1.3314
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0174,
+          "elbow_flex": 2.0703
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0143,
+          "elbow_flex": 1.5589
+        }
+      }
+    },
+    {
+      "frame": 48,
+      "timestamp_ms": 1602,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.52108,
+          "y": 0.32108,
+          "z": -1.10673
+        },
+        "left_shoulder": {
+          "x": 0.64011,
+          "y": 0.5832,
+          "z": -0.38307
+        },
+        "right_shoulder": {
+          "x": 0.37838,
+          "y": 0.555,
+          "z": -0.5245
+        },
+        "left_elbow": {
+          "x": 0.64493,
+          "y": 0.98142,
+          "z": -0.37165
+        },
+        "right_elbow": {
+          "x": 0.38077,
+          "y": 0.9794,
+          "z": -0.81851
+        },
+        "left_wrist": {
+          "x": 0.64261,
+          "y": 1.18666,
+          "z": -0.7298
+        },
+        "right_wrist": {
+          "x": 0.47341,
+          "y": 0.62557,
+          "z": -1.31273
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0183,
+          "elbow_flex": 2.0624
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": 0.0091,
+          "elbow_flex": 1.5562
+        }
+      }
+    },
+    {
+      "frame": 49,
+      "timestamp_ms": 1635,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51991,
+          "y": 0.32158,
+          "z": -1.09296
+        },
+        "left_shoulder": {
+          "x": 0.64032,
+          "y": 0.58322,
+          "z": -0.3813
+        },
+        "right_shoulder": {
+          "x": 0.3783,
+          "y": 0.55502,
+          "z": -0.50994
+        },
+        "left_elbow": {
+          "x": 0.64504,
+          "y": 0.98168,
+          "z": -0.3728
+        },
+        "right_elbow": {
+          "x": 0.3779,
+          "y": 0.97946,
+          "z": -0.80168
+        },
+        "left_wrist": {
+          "x": 0.64264,
+          "y": 1.18934,
+          "z": -0.72888
+        },
+        "right_wrist": {
+          "x": 0.47346,
+          "y": 0.62681,
+          "z": -1.30062
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0179,
+          "elbow_flex": 2.0773
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0015,
+          "elbow_flex": 1.5577
+        }
+      }
+    },
+    {
+      "frame": 50,
+      "timestamp_ms": 1668,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51971,
+          "y": 0.32159,
+          "z": -1.13836
+        },
+        "left_shoulder": {
+          "x": 0.64033,
+          "y": 0.58356,
+          "z": -0.41597
+        },
+        "right_shoulder": {
+          "x": 0.37825,
+          "y": 0.5551,
+          "z": -0.54422
+        },
+        "left_elbow": {
+          "x": 0.64505,
+          "y": 0.98653,
+          "z": -0.40173
+        },
+        "right_elbow": {
+          "x": 0.36972,
+          "y": 0.97995,
+          "z": -0.8308
+        },
+        "left_wrist": {
+          "x": 0.64464,
+          "y": 1.21739,
+          "z": -0.76002
+        },
+        "right_wrist": {
+          "x": 0.47358,
+          "y": 0.63257,
+          "z": -1.32936
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0179,
+          "elbow_flex": 2.1078
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0324,
+          "elbow_flex": 1.5531
+        }
+      }
+    },
+    {
+      "frame": 51,
+      "timestamp_ms": 1702,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51962,
+          "y": 0.32075,
+          "z": -1.14619
+        },
+        "left_shoulder": {
+          "x": 0.64062,
+          "y": 0.58252,
+          "z": -0.40532
+        },
+        "right_shoulder": {
+          "x": 0.37814,
+          "y": 0.5554,
+          "z": -0.55693
+        },
+        "left_elbow": {
+          "x": 0.6451,
+          "y": 0.98676,
+          "z": -0.36983
+        },
+        "right_elbow": {
+          "x": 0.36355,
+          "y": 0.98119,
+          "z": -0.84843
+        },
+        "left_wrist": {
+          "x": 0.64538,
+          "y": 1.22137,
+          "z": -0.7246
+        },
+        "right_wrist": {
+          "x": 0.47844,
+          "y": 0.64328,
+          "z": -1.33708
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.017,
+          "elbow_flex": 2.0675
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0553,
+          "elbow_flex": 1.5608
+        }
+      }
+    },
+    {
+      "frame": 52,
+      "timestamp_ms": 1735,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51921,
+          "y": 0.32087,
+          "z": -1.23528
+        },
+        "left_shoulder": {
+          "x": 0.64079,
+          "y": 0.5825,
+          "z": -0.43932
+        },
+        "right_shoulder": {
+          "x": 0.37827,
+          "y": 0.55559,
+          "z": -0.60377
+        },
+        "left_elbow": {
+          "x": 0.64543,
+          "y": 0.98852,
+          "z": -0.39108
+        },
+        "right_elbow": {
+          "x": 0.35433,
+          "y": 0.98128,
+          "z": -0.87433
+        },
+        "left_wrist": {
+          "x": 0.64345,
+          "y": 1.22125,
+          "z": -0.75802
+        },
+        "right_wrist": {
+          "x": 0.48194,
+          "y": 0.69071,
+          "z": -1.38085
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0176,
+          "elbow_flex": 2.0177
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.0907,
+          "elbow_flex": 1.6049
+        }
+      }
+    },
+    {
+      "frame": 53,
+      "timestamp_ms": 1768,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51917,
+          "y": 0.32088,
+          "z": -1.21757
+        },
+        "left_shoulder": {
+          "x": 0.6408,
+          "y": 0.58269,
+          "z": -0.37416
+        },
+        "right_shoulder": {
+          "x": 0.37828,
+          "y": 0.55565,
+          "z": -0.60311
+        },
+        "left_elbow": {
+          "x": 0.64575,
+          "y": 0.99312,
+          "z": -0.30523
+        },
+        "right_elbow": {
+          "x": 0.3384,
+          "y": 0.9781,
+          "z": -0.82802
+        },
+        "left_wrist": {
+          "x": 0.64498,
+          "y": 1.24599,
+          "z": -0.68301
+        },
+        "right_wrist": {
+          "x": 0.48845,
+          "y": 0.75642,
+          "z": -1.35737
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.0188,
+          "elbow_flex": 1.9942
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.1511,
+          "elbow_flex": 1.639
+        }
+      }
+    },
+    {
+      "frame": 54,
+      "timestamp_ms": 1802,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51857,
+          "y": 0.31998,
+          "z": -1.1614
+        },
+        "left_shoulder": {
+          "x": 0.64191,
+          "y": 0.58269,
+          "z": -0.37794
+        },
+        "right_shoulder": {
+          "x": 0.37952,
+          "y": 0.55594,
+          "z": -0.53436
+        },
+        "left_elbow": {
+          "x": 0.64587,
+          "y": 0.99175,
+          "z": -0.32507
+        },
+        "right_elbow": {
+          "x": 0.32359,
+          "y": 0.96644,
+          "z": -0.71989
+        },
+        "left_wrist": {
+          "x": 0.64519,
+          "y": 1.24769,
+          "z": -0.69708
+        },
+        "right_wrist": {
+          "x": 0.48783,
+          "y": 0.87941,
+          "z": -1.26831
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.5,
+          "abduction": -0.015,
+          "elbow_flex": 2.0448
+        },
+        "right": {
+          "elevation": -1.5,
+          "abduction": -0.2121,
+          "elbow_flex": 1.7887
+        }
+      }
+    },
+    {
+      "frame": 55,
+      "timestamp_ms": 1835,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51915,
+          "y": 0.31922,
+          "z": -0.97441
+        },
+        "left_shoulder": {
+          "x": 0.64198,
+          "y": 0.58276,
+          "z": -0.31284
+        },
+        "right_shoulder": {
+          "x": 0.38023,
+          "y": 0.55861,
+          "z": -0.45486
+        },
+        "left_elbow": {
+          "x": 0.64631,
+          "y": 0.96264,
+          "z": -0.29471
+        },
+        "right_elbow": {
+          "x": 0.31904,
+          "y": 0.94729,
+          "z": -0.59299
+        },
+        "left_wrist": {
+          "x": 0.64498,
+          "y": 1.19235,
+          "z": -0.67801
+        },
+        "right_wrist": {
+          "x": 0.48742,
+          "y": 0.96253,
+          "z": -1.05734
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4451,
+          "abduction": -0.0165,
+          "elbow_flex": 2.0629
+        },
+        "right": {
+          "elevation": -1.4786,
+          "abduction": -0.2328,
+          "elbow_flex": 1.865
+        }
+      }
+    },
+    {
+      "frame": 56,
+      "timestamp_ms": 1869,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51946,
+          "y": 0.31794,
+          "z": -1.01591
+        },
+        "left_shoulder": {
+          "x": 0.64228,
+          "y": 0.58288,
+          "z": -0.36913
+        },
+        "right_shoulder": {
+          "x": 0.38048,
+          "y": 0.56003,
+          "z": -0.46796
+        },
+        "left_elbow": {
+          "x": 0.64618,
+          "y": 0.96176,
+          "z": -0.33168
+        },
+        "right_elbow": {
+          "x": 0.32475,
+          "y": 0.94058,
+          "z": -0.66758
+        },
+        "left_wrist": {
+          "x": 0.64423,
+          "y": 1.1958,
+          "z": -0.68453
+        },
+        "right_wrist": {
+          "x": 0.50384,
+          "y": 0.99141,
+          "z": -1.1275
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4417,
+          "abduction": -0.0148,
+          "elbow_flex": 2.0578
+        },
+        "right": {
+          "elevation": -1.4481,
+          "abduction": -0.2121,
+          "elbow_flex": 2.0607
+        }
+      }
+    },
+    {
+      "frame": 57,
+      "timestamp_ms": 1902,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51956,
+          "y": 0.31733,
+          "z": -1.0152
+        },
+        "left_shoulder": {
+          "x": 0.64252,
+          "y": 0.58288,
+          "z": -0.36413
+        },
+        "right_shoulder": {
+          "x": 0.38057,
+          "y": 0.56139,
+          "z": -0.41441
+        },
+        "left_elbow": {
+          "x": 0.6473,
+          "y": 0.95571,
+          "z": -0.33607
+        },
+        "right_elbow": {
+          "x": 0.32391,
+          "y": 0.92848,
+          "z": -0.51793
+        },
+        "left_wrist": {
+          "x": 0.6443,
+          "y": 1.19734,
+          "z": -0.71028
+        },
+        "right_wrist": {
+          "x": 0.39844,
+          "y": 1.02172,
+          "z": -0.98004
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4185,
+          "abduction": -0.0182,
+          "elbow_flex": 2.0689
+        },
+        "right": {
+          "elevation": -1.3967,
+          "abduction": -0.2156,
+          "elbow_flex": 2.0075
+        }
+      }
+    },
+    {
+      "frame": 58,
+      "timestamp_ms": 1935,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51968,
+          "y": 0.31528,
+          "z": -1.04516
+        },
+        "left_shoulder": {
+          "x": 0.64267,
+          "y": 0.58293,
+          "z": -0.36724
+        },
+        "right_shoulder": {
+          "x": 0.38047,
+          "y": 0.56333,
+          "z": -0.42803
+        },
+        "left_elbow": {
+          "x": 0.64757,
+          "y": 0.95366,
+          "z": -0.33901
+        },
+        "right_elbow": {
+          "x": 0.32372,
+          "y": 0.92056,
+          "z": -0.46057
+        },
+        "left_wrist": {
+          "x": 0.64409,
+          "y": 1.19935,
+          "z": -0.71356
+        },
+        "right_wrist": {
+          "x": 0.3835,
+          "y": 1.0826,
+          "z": -0.83203
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.41,
+          "abduction": -0.0186,
+          "elbow_flex": 2.0752
+        },
+        "right": {
+          "elevation": -1.3587,
+          "abduction": -0.2158,
+          "elbow_flex": 2.0348
+        }
+      }
+    },
+    {
+      "frame": 59,
+      "timestamp_ms": 1969,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5199,
+          "y": 0.31496,
+          "z": -0.99502
+        },
+        "left_shoulder": {
+          "x": 0.64242,
+          "y": 0.58243,
+          "z": -0.34884
+        },
+        "right_shoulder": {
+          "x": 0.3799,
+          "y": 0.56584,
+          "z": -0.39571
+        },
+        "left_elbow": {
+          "x": 0.64769,
+          "y": 0.95093,
+          "z": -0.33483
+        },
+        "right_elbow": {
+          "x": 0.32413,
+          "y": 0.92174,
+          "z": -0.4793
+        },
+        "left_wrist": {
+          "x": 0.64404,
+          "y": 1.20141,
+          "z": -0.71483
+        },
+        "right_wrist": {
+          "x": 0.37151,
+          "y": 1.08363,
+          "z": -0.91431
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4009,
+          "abduction": -0.02,
+          "elbow_flex": 2.1154
+        },
+        "right": {
+          "elevation": -1.353,
+          "abduction": -0.212,
+          "elbow_flex": 2.1286
+        }
+      }
+    },
+    {
+      "frame": 60,
+      "timestamp_ms": 2002,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51936,
+          "y": 0.31282,
+          "z": -1.00926
+        },
+        "left_shoulder": {
+          "x": 0.64184,
+          "y": 0.5821,
+          "z": -0.35427
+        },
+        "right_shoulder": {
+          "x": 0.37859,
+          "y": 0.56797,
+          "z": -0.4086
+        },
+        "left_elbow": {
+          "x": 0.64768,
+          "y": 0.94958,
+          "z": -0.33387
+        },
+        "right_elbow": {
+          "x": 0.32502,
+          "y": 0.92423,
+          "z": -0.41963
+        },
+        "left_wrist": {
+          "x": 0.64107,
+          "y": 1.19022,
+          "z": -0.70217
+        },
+        "right_wrist": {
+          "x": 0.36977,
+          "y": 1.13819,
+          "z": -0.75475
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3939,
+          "abduction": -0.0222,
+          "elbow_flex": 2.0937
+        },
+        "right": {
+          "elevation": -1.3514,
+          "abduction": -0.2032,
+          "elbow_flex": 2.1383
+        }
+      }
+    },
+    {
+      "frame": 61,
+      "timestamp_ms": 2035,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.5186,
+          "y": 0.31006,
+          "z": -1.02012
+        },
+        "left_shoulder": {
+          "x": 0.64115,
+          "y": 0.5807,
+          "z": -0.35477
+        },
+        "right_shoulder": {
+          "x": 0.37778,
+          "y": 0.56835,
+          "z": -0.41311
+        },
+        "left_elbow": {
+          "x": 0.64646,
+          "y": 0.94617,
+          "z": -0.3377
+        },
+        "right_elbow": {
+          "x": 0.32586,
+          "y": 0.92347,
+          "z": -0.44186
+        },
+        "left_wrist": {
+          "x": 0.63756,
+          "y": 1.18494,
+          "z": -0.70757
+        },
+        "right_wrist": {
+          "x": 0.36966,
+          "y": 1.11744,
+          "z": -0.81088
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3861,
+          "abduction": -0.0201,
+          "elbow_flex": 2.0968
+        },
+        "right": {
+          "elevation": -1.3469,
+          "abduction": -0.1969,
+          "elbow_flex": 2.1079
+        }
+      }
+    },
+    {
+      "frame": 62,
+      "timestamp_ms": 2069,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51783,
+          "y": 0.31009,
+          "z": -1.02368
+        },
+        "left_shoulder": {
+          "x": 0.64046,
+          "y": 0.57933,
+          "z": -0.367
+        },
+        "right_shoulder": {
+          "x": 0.37686,
+          "y": 0.569,
+          "z": -0.41742
+        },
+        "left_elbow": {
+          "x": 0.6464,
+          "y": 0.94403,
+          "z": -0.34249
+        },
+        "right_elbow": {
+          "x": 0.3267,
+          "y": 0.9235,
+          "z": -0.41626
+        },
+        "left_wrist": {
+          "x": 0.63778,
+          "y": 1.18981,
+          "z": -0.70748
+        },
+        "right_wrist": {
+          "x": 0.36056,
+          "y": 1.14311,
+          "z": -0.73646
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3825,
+          "abduction": -0.0225,
+          "elbow_flex": 2.0958
+        },
+        "right": {
+          "elevation": -1.3438,
+          "abduction": -0.1901,
+          "elbow_flex": 2.1449
+        }
+      }
+    },
+    {
+      "frame": 63,
+      "timestamp_ms": 2102,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51658,
+          "y": 0.31037,
+          "z": -1.02997
+        },
+        "left_shoulder": {
+          "x": 0.63949,
+          "y": 0.57813,
+          "z": -0.37371
+        },
+        "right_shoulder": {
+          "x": 0.37563,
+          "y": 0.57058,
+          "z": -0.42515
+        },
+        "left_elbow": {
+          "x": 0.64632,
+          "y": 0.94363,
+          "z": -0.34321
+        },
+        "right_elbow": {
+          "x": 0.32756,
+          "y": 0.92432,
+          "z": -0.42554
+        },
+        "left_wrist": {
+          "x": 0.63783,
+          "y": 1.19483,
+          "z": -0.70564
+        },
+        "right_wrist": {
+          "x": 0.35853,
+          "y": 1.15522,
+          "z": -0.74716
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3846,
+          "abduction": -0.0259,
+          "elbow_flex": 2.093
+        },
+        "right": {
+          "elevation": -1.3401,
+          "abduction": -0.1821,
+          "elbow_flex": 2.1731
+        }
+      }
+    },
+    {
+      "frame": 64,
+      "timestamp_ms": 2135,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51352,
+          "y": 0.30912,
+          "z": -1.01439
+        },
+        "left_shoulder": {
+          "x": 0.6383,
+          "y": 0.57758,
+          "z": -0.37579
+        },
+        "right_shoulder": {
+          "x": 0.37456,
+          "y": 0.57084,
+          "z": -0.42568
+        },
+        "left_elbow": {
+          "x": 0.6461,
+          "y": 0.94376,
+          "z": -0.34425
+        },
+        "right_elbow": {
+          "x": 0.32939,
+          "y": 0.92363,
+          "z": -0.41777
+        },
+        "left_wrist": {
+          "x": 0.63792,
+          "y": 1.20012,
+          "z": -0.69775
+        },
+        "right_wrist": {
+          "x": 0.35686,
+          "y": 1.15888,
+          "z": -0.72231
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.388,
+          "abduction": -0.0296,
+          "elbow_flex": 2.1116
+        },
+        "right": {
+          "elevation": -1.3372,
+          "abduction": -0.1712,
+          "elbow_flex": 2.1872
+        }
+      }
+    },
+    {
+      "frame": 65,
+      "timestamp_ms": 2169,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51228,
+          "y": 0.30873,
+          "z": -1.0184
+        },
+        "left_shoulder": {
+          "x": 0.63768,
+          "y": 0.57747,
+          "z": -0.38143
+        },
+        "right_shoulder": {
+          "x": 0.37387,
+          "y": 0.57247,
+          "z": -0.4284
+        },
+        "left_elbow": {
+          "x": 0.64557,
+          "y": 0.94401,
+          "z": -0.36633
+        },
+        "right_elbow": {
+          "x": 0.33106,
+          "y": 0.92375,
+          "z": -0.45408
+        },
+        "left_wrist": {
+          "x": 0.63298,
+          "y": 1.19939,
+          "z": -0.73595
+        },
+        "right_wrist": {
+          "x": 0.36385,
+          "y": 1.14557,
+          "z": -0.76572
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3891,
+          "abduction": -0.0299,
+          "elbow_flex": 2.1331
+        },
+        "right": {
+          "elevation": -1.3313,
+          "abduction": -0.1622,
+          "elbow_flex": 2.2401
+        }
+      }
+    },
+    {
+      "frame": 66,
+      "timestamp_ms": 2202,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51103,
+          "y": 0.30863,
+          "z": -1.03859
+        },
+        "left_shoulder": {
+          "x": 0.63728,
+          "y": 0.57636,
+          "z": -0.39918
+        },
+        "right_shoulder": {
+          "x": 0.37329,
+          "y": 0.57334,
+          "z": -0.44273
+        },
+        "left_elbow": {
+          "x": 0.64557,
+          "y": 0.94431,
+          "z": -0.37147
+        },
+        "right_elbow": {
+          "x": 0.33338,
+          "y": 0.924,
+          "z": -0.44697
+        },
+        "left_wrist": {
+          "x": 0.63339,
+          "y": 1.20155,
+          "z": -0.73415
+        },
+        "right_wrist": {
+          "x": 0.35512,
+          "y": 1.16782,
+          "z": -0.74849
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3938,
+          "abduction": -0.0314,
+          "elbow_flex": 2.1115
+        },
+        "right": {
+          "elevation": -1.3283,
+          "abduction": -0.1512,
+          "elbow_flex": 2.2481
+        }
+      }
+    },
+    {
+      "frame": 67,
+      "timestamp_ms": 2236,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.51007,
+          "y": 0.30883,
+          "z": -1.0685
+        },
+        "left_shoulder": {
+          "x": 0.63659,
+          "y": 0.57466,
+          "z": -0.41628
+        },
+        "right_shoulder": {
+          "x": 0.37233,
+          "y": 0.57468,
+          "z": -0.45932
+        },
+        "left_elbow": {
+          "x": 0.64547,
+          "y": 0.94406,
+          "z": -0.39414
+        },
+        "right_elbow": {
+          "x": 0.33401,
+          "y": 0.92561,
+          "z": -0.45026
+        },
+        "left_wrist": {
+          "x": 0.63368,
+          "y": 1.2019,
+          "z": -0.75302
+        },
+        "right_wrist": {
+          "x": 0.36046,
+          "y": 1.1653,
+          "z": -0.79808
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3979,
+          "abduction": -0.0336,
+          "elbow_flex": 2.1328
+        },
+        "right": {
+          "elevation": -1.328,
+          "abduction": -0.145,
+          "elbow_flex": 2.1352
+        }
+      }
+    },
+    {
+      "frame": 68,
+      "timestamp_ms": 2269,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50722,
+          "y": 0.30855,
+          "z": -1.06525
+        },
+        "left_shoulder": {
+          "x": 0.63637,
+          "y": 0.57469,
+          "z": -0.41801
+        },
+        "right_shoulder": {
+          "x": 0.37217,
+          "y": 0.57469,
+          "z": -0.43629
+        },
+        "left_elbow": {
+          "x": 0.64545,
+          "y": 0.945,
+          "z": -0.3896
+        },
+        "right_elbow": {
+          "x": 0.33511,
+          "y": 0.92597,
+          "z": -0.41521
+        },
+        "left_wrist": {
+          "x": 0.63308,
+          "y": 1.20259,
+          "z": -0.73387
+        },
+        "right_wrist": {
+          "x": 0.35453,
+          "y": 1.16999,
+          "z": -0.74207
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.4016,
+          "abduction": -0.0344,
+          "elbow_flex": 2.1353
+        },
+        "right": {
+          "elevation": -1.3296,
+          "abduction": -0.1403,
+          "elbow_flex": 2.1419
+        }
+      }
+    },
+    {
+      "frame": 69,
+      "timestamp_ms": 2302,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50548,
+          "y": 0.30831,
+          "z": -1.01448
+        },
+        "left_shoulder": {
+          "x": 0.63563,
+          "y": 0.57461,
+          "z": -0.38691
+        },
+        "right_shoulder": {
+          "x": 0.3718,
+          "y": 0.57469,
+          "z": -0.41971
+        },
+        "left_elbow": {
+          "x": 0.64388,
+          "y": 0.94211,
+          "z": -0.36249
+        },
+        "right_elbow": {
+          "x": 0.33533,
+          "y": 0.92621,
+          "z": -0.40025
+        },
+        "left_wrist": {
+          "x": 0.63323,
+          "y": 1.20284,
+          "z": -0.71245
+        },
+        "right_wrist": {
+          "x": 0.3542,
+          "y": 1.16536,
+          "z": -0.70503
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3929,
+          "abduction": -0.0313,
+          "elbow_flex": 2.1438
+        },
+        "right": {
+          "elevation": -1.3324,
+          "abduction": -0.1382,
+          "elbow_flex": 2.1702
+        }
+      }
+    },
+    {
+      "frame": 70,
+      "timestamp_ms": 2336,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50355,
+          "y": 0.30749,
+          "z": -1.02108
+        },
+        "left_shoulder": {
+          "x": 0.63505,
+          "y": 0.57457,
+          "z": -0.38725
+        },
+        "right_shoulder": {
+          "x": 0.3711,
+          "y": 0.57563,
+          "z": -0.42235
+        },
+        "left_elbow": {
+          "x": 0.6436,
+          "y": 0.94198,
+          "z": -0.36567
+        },
+        "right_elbow": {
+          "x": 0.33583,
+          "y": 0.92774,
+          "z": -0.42324
+        },
+        "left_wrist": {
+          "x": 0.63017,
+          "y": 1.20295,
+          "z": -0.72368
+        },
+        "right_wrist": {
+          "x": 0.35661,
+          "y": 1.15658,
+          "z": -0.73773
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.392,
+          "abduction": -0.0324,
+          "elbow_flex": 2.1407
+        },
+        "right": {
+          "elevation": -1.334,
+          "abduction": -0.1336,
+          "elbow_flex": 2.1911
+        }
+      }
+    },
+    {
+      "frame": 71,
+      "timestamp_ms": 2369,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50321,
+          "y": 0.30749,
+          "z": -1.0167
+        },
+        "left_shoulder": {
+          "x": 0.63477,
+          "y": 0.57422,
+          "z": -0.38406
+        },
+        "right_shoulder": {
+          "x": 0.37096,
+          "y": 0.57559,
+          "z": -0.42107
+        },
+        "left_elbow": {
+          "x": 0.64359,
+          "y": 0.94128,
+          "z": -0.35164
+        },
+        "right_elbow": {
+          "x": 0.33587,
+          "y": 0.92676,
+          "z": -0.40351
+        },
+        "left_wrist": {
+          "x": 0.62962,
+          "y": 1.20298,
+          "z": -0.69151
+        },
+        "right_wrist": {
+          "x": 0.35069,
+          "y": 1.16723,
+          "z": -0.70906
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3914,
+          "abduction": -0.0334,
+          "elbow_flex": 2.1374
+        },
+        "right": {
+          "elevation": -1.3311,
+          "abduction": -0.133,
+          "elbow_flex": 2.179
+        }
+      }
+    },
+    {
+      "frame": 72,
+      "timestamp_ms": 2402,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50315,
+          "y": 0.30756,
+          "z": -1.01855
+        },
+        "left_shoulder": {
+          "x": 0.63432,
+          "y": 0.57352,
+          "z": -0.38602
+        },
+        "right_shoulder": {
+          "x": 0.37095,
+          "y": 0.57568,
+          "z": -0.42512
+        },
+        "left_elbow": {
+          "x": 0.6435,
+          "y": 0.93979,
+          "z": -0.35991
+        },
+        "right_elbow": {
+          "x": 0.33592,
+          "y": 0.92687,
+          "z": -0.41767
+        },
+        "left_wrist": {
+          "x": 0.6311,
+          "y": 1.20465,
+          "z": -0.7
+        },
+        "right_wrist": {
+          "x": 0.34646,
+          "y": 1.17052,
+          "z": -0.72769
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3907,
+          "abduction": -0.0349,
+          "elbow_flex": 2.16
+        },
+        "right": {
+          "elevation": -1.3334,
+          "abduction": -0.133,
+          "elbow_flex": 2.2084
+        }
+      }
+    },
+    {
+      "frame": 73,
+      "timestamp_ms": 2436,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50251,
+          "y": 0.30757,
+          "z": -1.02533
+        },
+        "left_shoulder": {
+          "x": 0.63405,
+          "y": 0.57254,
+          "z": -0.40973
+        },
+        "right_shoulder": {
+          "x": 0.37089,
+          "y": 0.57416,
+          "z": -0.42546
+        },
+        "left_elbow": {
+          "x": 0.64337,
+          "y": 0.93718,
+          "z": -0.39428
+        },
+        "right_elbow": {
+          "x": 0.336,
+          "y": 0.92298,
+          "z": -0.42387
+        },
+        "left_wrist": {
+          "x": 0.62948,
+          "y": 1.20006,
+          "z": -0.72438
+        },
+        "right_wrist": {
+          "x": 0.34767,
+          "y": 1.16788,
+          "z": -0.73868
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3856,
+          "abduction": -0.0354,
+          "elbow_flex": 2.1993
+        },
+        "right": {
+          "elevation": -1.3255,
+          "abduction": -0.1326,
+          "elbow_flex": 2.2196
+        }
+      }
+    },
+    {
+      "frame": 74,
+      "timestamp_ms": 2469,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50243,
+          "y": 0.30762,
+          "z": -1.02677
+        },
+        "left_shoulder": {
+          "x": 0.63406,
+          "y": 0.57266,
+          "z": -0.40967
+        },
+        "right_shoulder": {
+          "x": 0.37081,
+          "y": 0.57428,
+          "z": -0.42632
+        },
+        "left_elbow": {
+          "x": 0.6432,
+          "y": 0.93764,
+          "z": -0.40192
+        },
+        "right_elbow": {
+          "x": 0.33603,
+          "y": 0.92409,
+          "z": -0.44077
+        },
+        "left_wrist": {
+          "x": 0.62954,
+          "y": 1.19966,
+          "z": -0.74667
+        },
+        "right_wrist": {
+          "x": 0.34691,
+          "y": 1.16382,
+          "z": -0.77552
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3864,
+          "abduction": -0.0347,
+          "elbow_flex": 2.1979
+        },
+        "right": {
+          "elevation": -1.3288,
+          "abduction": -0.1321,
+          "elbow_flex": 2.2262
+        }
+      }
+    },
+    {
+      "frame": 75,
+      "timestamp_ms": 2502,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50007,
+          "y": 0.30629,
+          "z": -1.03739
+        },
+        "left_shoulder": {
+          "x": 0.63395,
+          "y": 0.57267,
+          "z": -0.42727
+        },
+        "right_shoulder": {
+          "x": 0.37068,
+          "y": 0.57305,
+          "z": -0.44198
+        },
+        "left_elbow": {
+          "x": 0.64315,
+          "y": 0.93799,
+          "z": -0.41024
+        },
+        "right_elbow": {
+          "x": 0.33612,
+          "y": 0.92238,
+          "z": -0.43398
+        },
+        "left_wrist": {
+          "x": 0.63155,
+          "y": 1.21082,
+          "z": -0.74427
+        },
+        "right_wrist": {
+          "x": 0.345,
+          "y": 1.16171,
+          "z": -0.72386
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3876,
+          "abduction": -0.0349,
+          "elbow_flex": 2.2078
+        },
+        "right": {
+          "elevation": -1.3269,
+          "abduction": -0.1313,
+          "elbow_flex": 2.2311
+        }
+      }
+    },
+    {
+      "frame": 76,
+      "timestamp_ms": 2536,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.50016,
+          "y": 0.30629,
+          "z": -1.01085
+        },
+        "left_shoulder": {
+          "x": 0.63395,
+          "y": 0.57268,
+          "z": -0.39924
+        },
+        "right_shoulder": {
+          "x": 0.37065,
+          "y": 0.57335,
+          "z": -0.42373
+        },
+        "left_elbow": {
+          "x": 0.64313,
+          "y": 0.93803,
+          "z": -0.38362
+        },
+        "right_elbow": {
+          "x": 0.3363,
+          "y": 0.92253,
+          "z": -0.4186
+        },
+        "left_wrist": {
+          "x": 0.63157,
+          "y": 1.21426,
+          "z": -0.72604
+        },
+        "right_wrist": {
+          "x": 0.34563,
+          "y": 1.15998,
+          "z": -0.72186
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3876,
+          "abduction": -0.0349,
+          "elbow_flex": 2.2056
+        },
+        "right": {
+          "elevation": -1.3261,
+          "abduction": -0.1305,
+          "elbow_flex": 2.2136
+        }
+      }
+    },
+    {
+      "frame": 77,
+      "timestamp_ms": 2569,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.49998,
+          "y": 0.30658,
+          "z": -1.10331
+        },
+        "left_shoulder": {
+          "x": 0.63396,
+          "y": 0.57256,
+          "z": -0.48765
+        },
+        "right_shoulder": {
+          "x": 0.37065,
+          "y": 0.57322,
+          "z": -0.49755
+        },
+        "left_elbow": {
+          "x": 0.64313,
+          "y": 0.9376,
+          "z": -0.47029
+        },
+        "right_elbow": {
+          "x": 0.33633,
+          "y": 0.92191,
+          "z": -0.46955
+        },
+        "left_wrist": {
+          "x": 0.63281,
+          "y": 1.21049,
+          "z": -0.77512
+        },
+        "right_wrist": {
+          "x": 0.34506,
+          "y": 1.1601,
+          "z": -0.73161
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3863,
+          "abduction": -0.0348,
+          "elbow_flex": 2.2521
+        },
+        "right": {
+          "elevation": -1.3243,
+          "abduction": -0.1303,
+          "elbow_flex": 2.2214
+        }
+      }
+    },
+    {
+      "frame": 78,
+      "timestamp_ms": 2603,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.49975,
+          "y": 0.30659,
+          "z": -1.06864
+        },
+        "left_shoulder": {
+          "x": 0.63394,
+          "y": 0.57312,
+          "z": -0.47018
+        },
+        "right_shoulder": {
+          "x": 0.37048,
+          "y": 0.57328,
+          "z": -0.46046
+        },
+        "left_elbow": {
+          "x": 0.64282,
+          "y": 0.93989,
+          "z": -0.44267
+        },
+        "right_elbow": {
+          "x": 0.33661,
+          "y": 0.92222,
+          "z": -0.46547
+        },
+        "left_wrist": {
+          "x": 0.63118,
+          "y": 1.21306,
+          "z": -0.76484
+        },
+        "right_wrist": {
+          "x": 0.34011,
+          "y": 1.17045,
+          "z": -0.75394
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3921,
+          "abduction": -0.0337,
+          "elbow_flex": 2.1979
+        },
+        "right": {
+          "elevation": -1.3244,
+          "abduction": -0.1286,
+          "elbow_flex": 2.2904
+        }
+      }
+    },
+    {
+      "frame": 79,
+      "timestamp_ms": 2636,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.49952,
+          "y": 0.30663,
+          "z": -1.04784
+        },
+        "left_shoulder": {
+          "x": 0.63401,
+          "y": 0.57325,
+          "z": -0.44213
+        },
+        "right_shoulder": {
+          "x": 0.37054,
+          "y": 0.57314,
+          "z": -0.44449
+        },
+        "left_elbow": {
+          "x": 0.64288,
+          "y": 0.93987,
+          "z": -0.39327
+        },
+        "right_elbow": {
+          "x": 0.33679,
+          "y": 0.92146,
+          "z": -0.40864
+        },
+        "left_wrist": {
+          "x": 0.63289,
+          "y": 1.21651,
+          "z": -0.71472
+        },
+        "right_wrist": {
+          "x": 0.3411,
+          "y": 1.16374,
+          "z": -0.68533
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3915,
+          "abduction": -0.0337,
+          "elbow_flex": 2.1479
+        },
+        "right": {
+          "elevation": -1.322,
+          "abduction": -0.1281,
+          "elbow_flex": 2.1827
+        }
+      }
+    },
+    {
+      "frame": 80,
+      "timestamp_ms": 2669,
+      "has_pose": true,
+      "pose": {
+        "nose": {
+          "x": 0.49952,
+          "y": 0.3072,
+          "z": -1.06048
+        },
+        "left_shoulder": {
+          "x": 0.63403,
+          "y": 0.573,
+          "z": -0.45163
+        },
+        "right_shoulder": {
+          "x": 0.37051,
+          "y": 0.5733,
+          "z": -0.4554
+        },
+        "left_elbow": {
+          "x": 0.64318,
+          "y": 0.93879,
+          "z": -0.42983
+        },
+        "right_elbow": {
+          "x": 0.33708,
+          "y": 0.92315,
+          "z": -0.43218
+        },
+        "left_wrist": {
+          "x": 0.63311,
+          "y": 1.21165,
+          "z": -0.75776
+        },
+        "right_wrist": {
+          "x": 0.3416,
+          "y": 1.16294,
+          "z": -0.68702
+        }
+      },
+      "retargeting_arms": {
+        "left": {
+          "elevation": -1.3881,
+          "abduction": -0.0347,
+          "elbow_flex": 2.2041
+        },
+        "right": {
+          "elevation": -1.3276,
+          "abduction": -0.1269,
+          "elbow_flex": 2.2541
+        }
+      }
+    }
+  ]
+}

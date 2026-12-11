@@ -1,0 +1,4 @@
+dataset_name,license_type,commercial_use,attribution_required,citation,terms_summary
+WLASL v0.3,C-UDA-1.0,No (Non-Commercial Research Only),Yes,"Li et al., WACV 2020",Academic research use agreement. Direct video downloads mirrored from research hosts.
+ASL Citizen,CC-BY-4.0,Permitted with attribution,Yes,"Desai et al., NeurIPS 2023",Open access sign language citizen science video dataset.
+How2Sign,CC BY-NC 4.0,No (Non-Commercial),Yes,"Duarte et al., CVPR 2021",Continuous multi-modal ASL dataset. Academic request required.

@@ -1,0 +1,536 @@
+{
+  "dataset": "WLASL",
+  "split_strategy": "signer_id_disjoint",
+  "leakage_prevention": "Guaranteed 0% signer overlap between train, val, and test splits",
+  "summary": {
+    "train_samples": 34,
+    "val_samples": 6,
+    "test_samples": 34,
+    "total_samples": 74,
+    "unique_signers": 12
+  },
+  "train": [
+    {
+      "file": "apple_69213.mp4",
+      "gloss": "apple",
+      "video_id": "69213",
+      "signer_id": "117",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "food_69330.mp4",
+      "gloss": "food",
+      "video_id": "69330",
+      "signer_id": "117",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "buy_69255.mp4",
+      "gloss": "buy",
+      "video_id": "69255",
+      "signer_id": "115",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "come_69275.mp4",
+      "gloss": "come",
+      "video_id": "69275",
+      "signer_id": "115",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "drink_69302.mp4",
+      "gloss": "drink",
+      "video_id": "69302",
+      "signer_id": "115",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "give_69343.mp4",
+      "gloss": "give",
+      "video_id": "69343",
+      "signer_id": "115",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "help_69364.mp4",
+      "gloss": "help",
+      "video_id": "69364",
+      "signer_id": "115",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "how_69370.mp4",
+      "gloss": "how",
+      "video_id": "69370",
+      "signer_id": "115",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "please_69434.mp4",
+      "gloss": "please",
+      "video_id": "69434",
+      "signer_id": "115",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "sleep_69479.mp4",
+      "gloss": "sleep",
+      "video_id": "69479",
+      "signer_id": "115",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "student_69494.mp4",
+      "gloss": "student",
+      "video_id": "69494",
+      "signer_id": "115",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "take_69500.mp4",
+      "gloss": "take",
+      "video_id": "69500",
+      "signer_id": "115",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "thirsty_69506.mp4",
+      "gloss": "thirsty",
+      "video_id": "69506",
+      "signer_id": "115",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "write_69544.mp4",
+      "gloss": "write",
+      "video_id": "69544",
+      "signer_id": "115",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "computer_12311.mp4",
+      "gloss": "computer",
+      "video_id": "12311",
+      "signer_id": "56",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "money_36648.mp4",
+      "gloss": "money",
+      "video_id": "36648",
+      "signer_id": "56",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "morning_36857.mp4",
+      "gloss": "morning",
+      "video_id": "36857",
+      "signer_id": "56",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "computer_12312.mp4",
+      "gloss": "computer",
+      "video_id": "12312",
+      "signer_id": "38",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "computer_12313.mp4",
+      "gloss": "computer",
+      "video_id": "12313",
+      "signer_id": "38",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "day_14793.mp4",
+      "gloss": "day",
+      "video_id": "14793",
+      "signer_id": "38",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "laptop_32191.mp4",
+      "gloss": "laptop",
+      "video_id": "32191",
+      "signer_id": "38",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "sorry_53366.mp4",
+      "gloss": "sorry",
+      "video_id": "53366",
+      "signer_id": "38",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "computer_12320.mp4",
+      "gloss": "computer",
+      "video_id": "12320",
+      "signer_id": "59",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "day_14796.mp4",
+      "gloss": "day",
+      "video_id": "14796",
+      "signer_id": "59",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "day_14792.mp4",
+      "gloss": "day",
+      "video_id": "14792",
+      "signer_id": "8",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "good_25066.mp4",
+      "gloss": "good",
+      "video_id": "25066",
+      "signer_id": "8",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "good_25067.mp4",
+      "gloss": "good",
+      "video_id": "25067",
+      "signer_id": "36",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "morning_36858.mp4",
+      "gloss": "morning",
+      "video_id": "36858",
+      "signer_id": "36",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "good_25070.mp4",
+      "gloss": "good",
+      "video_id": "25070",
+      "signer_id": "21",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "hello_27173.mp4",
+      "gloss": "hello",
+      "video_id": "27173",
+      "signer_id": "21",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "laptop_32193.mp4",
+      "gloss": "laptop",
+      "video_id": "32193",
+      "signer_id": "13",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "money_36652.mp4",
+      "gloss": "money",
+      "video_id": "36652",
+      "signer_id": "13",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "morning_36860.mp4",
+      "gloss": "morning",
+      "video_id": "36860",
+      "signer_id": "13",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "stop_54923.mp4",
+      "gloss": "stop",
+      "video_id": "54923",
+      "signer_id": "4",
+      "official_wlasl_split": "train"
+    }
+  ],
+  "val": [
+    {
+      "file": "big_69231.mp4",
+      "gloss": "big",
+      "video_id": "69231",
+      "signer_id": "116",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "brother_69251.mp4",
+      "gloss": "brother",
+      "video_id": "69251",
+      "signer_id": "116",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "family_69316.mp4",
+      "gloss": "family",
+      "video_id": "69316",
+      "signer_id": "116",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "father_69318.mp4",
+      "gloss": "father",
+      "video_id": "69318",
+      "signer_id": "116",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "man_69395.mp4",
+      "gloss": "man",
+      "video_id": "69395",
+      "signer_id": "116",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "mother_69402.mp4",
+      "gloss": "mother",
+      "video_id": "69402",
+      "signer_id": "116",
+      "official_wlasl_split": "val"
+    }
+  ],
+  "test": [
+    {
+      "file": "bad_69219.mp4",
+      "gloss": "bad",
+      "video_id": "69219",
+      "signer_id": "118",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "black_69236.mp4",
+      "gloss": "black",
+      "video_id": "69236",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "blue_69238.mp4",
+      "gloss": "blue",
+      "video_id": "69238",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "book_69241.mp4",
+      "gloss": "book",
+      "video_id": "69241",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "car_69258.mp4",
+      "gloss": "car",
+      "video_id": "69258",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "day_69291.mp4",
+      "gloss": "day",
+      "video_id": "69291",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "eat_69307.mp4",
+      "gloss": "eat",
+      "video_id": "69307",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "five_69326.mp4",
+      "gloss": "five",
+      "video_id": "69326",
+      "signer_id": "118",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "four_69333.mp4",
+      "gloss": "four",
+      "video_id": "69333",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "go_69345.mp4",
+      "gloss": "go",
+      "video_id": "69345",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "good_69347.mp4",
+      "gloss": "good",
+      "video_id": "69347",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "home_69366.mp4",
+      "gloss": "home",
+      "video_id": "69366",
+      "signer_id": "118",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "hot_69368.mp4",
+      "gloss": "hot",
+      "video_id": "69368",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "new_69407.mp4",
+      "gloss": "new",
+      "video_id": "69407",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "no_69411.mp4",
+      "gloss": "no",
+      "video_id": "69411",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "now_69413.mp4",
+      "gloss": "now",
+      "video_id": "69413",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "old_69419.mp4",
+      "gloss": "old",
+      "video_id": "69419",
+      "signer_id": "118",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "one_69421.mp4",
+      "gloss": "one",
+      "video_id": "69421",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "red_69446.mp4",
+      "gloss": "red",
+      "video_id": "69446",
+      "signer_id": "118",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "sad_69450.mp4",
+      "gloss": "sad",
+      "video_id": "69450",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "school_69455.mp4",
+      "gloss": "school",
+      "video_id": "69455",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "she_69466.mp4",
+      "gloss": "she",
+      "video_id": "69466",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "sick_69470.mp4",
+      "gloss": "sick",
+      "video_id": "69470",
+      "signer_id": "118",
+      "official_wlasl_split": "test"
+    },
+    {
+      "file": "three_69508.mp4",
+      "gloss": "three",
+      "video_id": "69508",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "today_69512.mp4",
+      "gloss": "today",
+      "video_id": "69512",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "two_69521.mp4",
+      "gloss": "two",
+      "video_id": "69521",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "want_69524.mp4",
+      "gloss": "want",
+      "video_id": "69524",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "we_69527.mp4",
+      "gloss": "we",
+      "video_id": "69527",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "what_69531.mp4",
+      "gloss": "what",
+      "video_id": "69531",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "when_69532.mp4",
+      "gloss": "when",
+      "video_id": "69532",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "white_69533.mp4",
+      "gloss": "white",
+      "video_id": "69533",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "who_69534.mp4",
+      "gloss": "who",
+      "video_id": "69534",
+      "signer_id": "118",
+      "official_wlasl_split": "train"
+    },
+    {
+      "file": "yes_69546.mp4",
+      "gloss": "yes",
+      "video_id": "69546",
+      "signer_id": "118",
+      "official_wlasl_split": "val"
+    },
+    {
+      "file": "you_69547.mp4",
+      "gloss": "you",
+      "video_id": "69547",
+      "signer_id": "118",
+      "official_wlasl_split": "test"
+    }
+  ]
+}

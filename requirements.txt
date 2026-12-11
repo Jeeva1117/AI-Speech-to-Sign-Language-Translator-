@@ -9,3 +9,7 @@ transformers>=4.40.0
 torch>=2.2.0             # CPU-only is fine; pip install torch --index-url https://download.pytorch.org/whl/cpu
 sentencepiece>=0.1.99    # required by T5Tokenizer
 accelerate>=0.27.0       # optional but speeds up model.generate() on CPU
+
+# ── Computer Vision & Hand Landmark Extraction ──────────────────────────────
+opencv-python>=5.0.0
+mediapipe>=1.1.1

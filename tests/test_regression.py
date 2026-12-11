@@ -17,7 +17,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from services.asl_grammar import english_to_asl_gloss
-from services.hybrid_service import get_animations_with_urls, get_asl_gloss
+from services.hybrid_service import get_animations_with_urls
 from services.facial_service import analyze_sentence
 
 class TestSignAIRegression(unittest.TestCase):

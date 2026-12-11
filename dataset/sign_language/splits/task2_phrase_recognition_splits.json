@@ -1,0 +1,1007 @@
+{
+  "task_name": "Multi-Word ASL Phrase Recognition & Composition",
+  "total_phrases": 87,
+  "samples": [
+    {
+      "phrase": "i want coffee",
+      "tokens": [
+        "me",
+        "want",
+        "coffee"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "want.glb",
+        "coffee.glb"
+      ]
+    },
+    {
+      "phrase": "i want water",
+      "tokens": [
+        "me",
+        "want",
+        "water"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "want.glb",
+        "water.glb"
+      ]
+    },
+    {
+      "phrase": "i want food",
+      "tokens": [
+        "me",
+        "want",
+        "food"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "want.glb",
+        "food.glb"
+      ]
+    },
+    {
+      "phrase": "i need help",
+      "tokens": [
+        "me",
+        "need",
+        "help"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "need.glb",
+        "help.glb"
+      ]
+    },
+    {
+      "phrase": "i need water",
+      "tokens": [
+        "me",
+        "need",
+        "water"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "need.glb",
+        "water.glb"
+      ]
+    },
+    {
+      "phrase": "i need food",
+      "tokens": [
+        "me",
+        "need",
+        "food"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "need.glb",
+        "food.glb"
+      ]
+    },
+    {
+      "phrase": "i am hungry",
+      "tokens": [
+        "me",
+        "hungry"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "hungry.glb"
+      ]
+    },
+    {
+      "phrase": "i am thirsty",
+      "tokens": [
+        "me",
+        "thirsty"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "thirsty.glb"
+      ]
+    },
+    {
+      "phrase": "i am happy",
+      "tokens": [
+        "me",
+        "happy"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "happy.glb"
+      ]
+    },
+    {
+      "phrase": "i am sad",
+      "tokens": [
+        "me",
+        "sad"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "sad.glb"
+      ]
+    },
+    {
+      "phrase": "i am tired",
+      "tokens": [
+        "me",
+        "tired"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "tired.glb"
+      ]
+    },
+    {
+      "phrase": "i am going home",
+      "tokens": [
+        "me",
+        "go",
+        "home"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "go.glb",
+        "home.glb"
+      ]
+    },
+    {
+      "phrase": "i am going to school",
+      "tokens": [
+        "me",
+        "go",
+        "school"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "go.glb",
+        "school.glb"
+      ]
+    },
+    {
+      "phrase": "i am going to office",
+      "tokens": [
+        "me",
+        "go",
+        "office"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "go.glb",
+        "office.glb"
+      ]
+    },
+    {
+      "phrase": "i am going outside",
+      "tokens": [
+        "me",
+        "go",
+        "outside"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "go.glb",
+        "outside.glb"
+      ]
+    },
+    {
+      "phrase": "i like coffee",
+      "tokens": [
+        "me",
+        "like",
+        "coffee"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "like.glb",
+        "coffee.glb"
+      ]
+    },
+    {
+      "phrase": "i like food",
+      "tokens": [
+        "me",
+        "like",
+        "food"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "like.glb",
+        "food.glb"
+      ]
+    },
+    {
+      "phrase": "i like you",
+      "tokens": [
+        "me",
+        "like",
+        "you"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "like.glb",
+        "you.glb"
+      ]
+    },
+    {
+      "phrase": "i do not understand",
+      "tokens": [
+        "me",
+        "not",
+        "understand"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "not.glb",
+        "understand.glb"
+      ]
+    },
+    {
+      "phrase": "please help me",
+      "tokens": [
+        "please",
+        "help",
+        "me"
+      ],
+      "motion_track_composition": [
+        "please.glb",
+        "help.glb",
+        "me.glb"
+      ]
+    },
+    {
+      "phrase": "thank you",
+      "tokens": [
+        "thankyou"
+      ],
+      "motion_track_composition": [
+        "thankyou.glb"
+      ]
+    },
+    {
+      "phrase": "sorry",
+      "tokens": [
+        "sorry"
+      ],
+      "motion_track_composition": [
+        "sorry.glb"
+      ]
+    },
+    {
+      "phrase": "good morning",
+      "tokens": [
+        "good",
+        "morning"
+      ],
+      "motion_track_composition": [
+        "good.glb",
+        "morning.glb"
+      ]
+    },
+    {
+      "phrase": "good afternoon",
+      "tokens": [
+        "good",
+        "afternoon"
+      ],
+      "motion_track_composition": [
+        "good.glb",
+        "afternoon.glb"
+      ]
+    },
+    {
+      "phrase": "good evening",
+      "tokens": [
+        "good",
+        "evening"
+      ],
+      "motion_track_composition": [
+        "good.glb",
+        "evening.glb"
+      ]
+    },
+    {
+      "phrase": "good night",
+      "tokens": [
+        "good",
+        "night"
+      ],
+      "motion_track_composition": [
+        "good.glb",
+        "night.glb"
+      ]
+    },
+    {
+      "phrase": "how are you",
+      "tokens": [
+        "you",
+        "how"
+      ],
+      "motion_track_composition": [
+        "you.glb",
+        "how.glb"
+      ]
+    },
+    {
+      "phrase": "what is your name",
+      "tokens": [
+        "your",
+        "name",
+        "what"
+      ],
+      "motion_track_composition": [
+        "your.glb",
+        "name.glb",
+        "what.glb"
+      ]
+    },
+    {
+      "phrase": "my name is jeeva",
+      "tokens": [
+        "me",
+        "name",
+        "jeeva"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "name.glb",
+        "jeeva.glb"
+      ]
+    },
+    {
+      "phrase": "where are you going",
+      "tokens": [
+        "you",
+        "go",
+        "where"
+      ],
+      "motion_track_composition": [
+        "you.glb",
+        "go.glb",
+        "where.glb"
+      ]
+    },
+    {
+      "phrase": "what are you doing",
+      "tokens": [
+        "you",
+        "do",
+        "what"
+      ],
+      "motion_track_composition": [
+        "you.glb",
+        "do.glb",
+        "what.glb"
+      ]
+    },
+    {
+      "phrase": "who are you",
+      "tokens": [
+        "you",
+        "who"
+      ],
+      "motion_track_composition": [
+        "you.glb",
+        "who.glb"
+      ]
+    },
+    {
+      "phrase": "i am studying",
+      "tokens": [
+        "me",
+        "study"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "study.glb"
+      ]
+    },
+    {
+      "phrase": "i am working",
+      "tokens": [
+        "me",
+        "work"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "work.glb"
+      ]
+    },
+    {
+      "phrase": "i am learning",
+      "tokens": [
+        "me",
+        "learn"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "learn.glb"
+      ]
+    },
+    {
+      "phrase": "open the door",
+      "tokens": [
+        "open",
+        "door"
+      ],
+      "motion_track_composition": [
+        "open.glb",
+        "door.glb"
+      ]
+    },
+    {
+      "phrase": "close the door",
+      "tokens": [
+        "close",
+        "door"
+      ],
+      "motion_track_composition": [
+        "close.glb",
+        "door.glb"
+      ]
+    },
+    {
+      "phrase": "turn on light",
+      "tokens": [
+        "turnon",
+        "light"
+      ],
+      "motion_track_composition": [
+        "turnon.glb",
+        "light.glb"
+      ]
+    },
+    {
+      "phrase": "turn off light",
+      "tokens": [
+        "turnoff",
+        "light"
+      ],
+      "motion_track_composition": [
+        "turnoff.glb",
+        "light.glb"
+      ]
+    },
+    {
+      "phrase": "come here",
+      "tokens": [
+        "come",
+        "here"
+      ],
+      "motion_track_composition": [
+        "come.glb",
+        "here.glb"
+      ]
+    },
+    {
+      "phrase": "go there",
+      "tokens": [
+        "go",
+        "there"
+      ],
+      "motion_track_composition": [
+        "go.glb",
+        "there.glb"
+      ]
+    },
+    {
+      "phrase": "sit down",
+      "tokens": [
+        "sit",
+        "down"
+      ],
+      "motion_track_composition": [
+        "sit.glb",
+        "down.glb"
+      ]
+    },
+    {
+      "phrase": "stand up",
+      "tokens": [
+        "stand",
+        "up"
+      ],
+      "motion_track_composition": [
+        "stand.glb",
+        "up.glb"
+      ]
+    },
+    {
+      "phrase": "give me water",
+      "tokens": [
+        "give",
+        "me",
+        "water"
+      ],
+      "motion_track_composition": [
+        "give.glb",
+        "me.glb",
+        "water.glb"
+      ]
+    },
+    {
+      "phrase": "give me food",
+      "tokens": [
+        "give",
+        "me",
+        "food"
+      ],
+      "motion_track_composition": [
+        "give.glb",
+        "me.glb",
+        "food.glb"
+      ]
+    },
+    {
+      "phrase": "take this",
+      "tokens": [
+        "take",
+        "this"
+      ],
+      "motion_track_composition": [
+        "take.glb",
+        "this.glb"
+      ]
+    },
+    {
+      "phrase": "i am fine",
+      "tokens": [
+        "me",
+        "fine"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "fine.glb"
+      ]
+    },
+    {
+      "phrase": "i am okay",
+      "tokens": [
+        "me",
+        "okay"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "okay.glb"
+      ]
+    },
+    {
+      "phrase": "no problem",
+      "tokens": [
+        "no",
+        "problem"
+      ],
+      "motion_track_composition": [
+        "no.glb",
+        "problem.glb"
+      ]
+    },
+    {
+      "phrase": "wait here",
+      "tokens": [
+        "wait",
+        "here"
+      ],
+      "motion_track_composition": [
+        "wait.glb",
+        "here.glb"
+      ]
+    },
+    {
+      "phrase": "wait a minute",
+      "tokens": [
+        "wait",
+        "minute"
+      ],
+      "motion_track_composition": [
+        "wait.glb",
+        "minute.glb"
+      ]
+    },
+    {
+      "phrase": "come fast",
+      "tokens": [
+        "come",
+        "fast"
+      ],
+      "motion_track_composition": [
+        "come.glb",
+        "fast.glb"
+      ]
+    },
+    {
+      "phrase": "go fast",
+      "tokens": [
+        "go",
+        "fast"
+      ],
+      "motion_track_composition": [
+        "go.glb",
+        "fast.glb"
+      ]
+    },
+    {
+      "phrase": "i will come",
+      "tokens": [
+        "me",
+        "come"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "come.glb"
+      ]
+    },
+    {
+      "phrase": "i will go",
+      "tokens": [
+        "me",
+        "go"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "go.glb"
+      ]
+    },
+    {
+      "phrase": "i will help you",
+      "tokens": [
+        "me",
+        "help",
+        "you"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "help.glb",
+        "you.glb"
+      ]
+    },
+    {
+      "phrase": "this is good",
+      "tokens": [
+        "this",
+        "good"
+      ],
+      "motion_track_composition": [
+        "this.glb",
+        "good.glb"
+      ]
+    },
+    {
+      "phrase": "this is bad",
+      "tokens": [
+        "this",
+        "bad"
+      ],
+      "motion_track_composition": [
+        "this.glb",
+        "bad.glb"
+      ]
+    },
+    {
+      "phrase": "this is important",
+      "tokens": [
+        "this",
+        "important"
+      ],
+      "motion_track_composition": [
+        "this.glb",
+        "important.glb"
+      ]
+    },
+    {
+      "phrase": "where is bathroom",
+      "tokens": [
+        "bathroom",
+        "where"
+      ],
+      "motion_track_composition": [
+        "bathroom.glb",
+        "where.glb"
+      ]
+    },
+    {
+      "phrase": "where is school",
+      "tokens": [
+        "school",
+        "where"
+      ],
+      "motion_track_composition": [
+        "school.glb",
+        "where.glb"
+      ]
+    },
+    {
+      "phrase": "where is office",
+      "tokens": [
+        "office",
+        "where"
+      ],
+      "motion_track_composition": [
+        "office.glb",
+        "where.glb"
+      ]
+    },
+    {
+      "phrase": "call me",
+      "tokens": [
+        "call",
+        "me"
+      ],
+      "motion_track_composition": [
+        "call.glb",
+        "me.glb"
+      ]
+    },
+    {
+      "phrase": "i will call you",
+      "tokens": [
+        "me",
+        "call",
+        "you"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "call.glb",
+        "you.glb"
+      ]
+    },
+    {
+      "phrase": "message me",
+      "tokens": [
+        "message",
+        "me"
+      ],
+      "motion_track_composition": [
+        "message.glb",
+        "me.glb"
+      ]
+    },
+    {
+      "phrase": "i am ready",
+      "tokens": [
+        "me",
+        "ready"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "ready.glb"
+      ]
+    },
+    {
+      "phrase": "are you ready",
+      "tokens": [
+        "you",
+        "ready"
+      ],
+      "motion_track_composition": [
+        "you.glb",
+        "ready.glb"
+      ]
+    },
+    {
+      "phrase": "start now",
+      "tokens": [
+        "start",
+        "now"
+      ],
+      "motion_track_composition": [
+        "start.glb",
+        "now.glb"
+      ]
+    },
+    {
+      "phrase": "stop now",
+      "tokens": [
+        "stop",
+        "now"
+      ],
+      "motion_track_composition": [
+        "stop.glb",
+        "now.glb"
+      ]
+    },
+    {
+      "phrase": "i understand",
+      "tokens": [
+        "me",
+        "understand"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "understand.glb"
+      ]
+    },
+    {
+      "phrase": "i do not know",
+      "tokens": [
+        "me",
+        "not",
+        "know"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "not.glb",
+        "know.glb"
+      ]
+    },
+    {
+      "phrase": "tell me",
+      "tokens": [
+        "tell",
+        "me"
+      ],
+      "motion_track_composition": [
+        "tell.glb",
+        "me.glb"
+      ]
+    },
+    {
+      "phrase": "listen to me",
+      "tokens": [
+        "listen",
+        "me"
+      ],
+      "motion_track_composition": [
+        "listen.glb",
+        "me.glb"
+      ]
+    },
+    {
+      "phrase": "look here",
+      "tokens": [
+        "look",
+        "here"
+      ],
+      "motion_track_composition": [
+        "look.glb",
+        "here.glb"
+      ]
+    },
+    {
+      "phrase": "look there",
+      "tokens": [
+        "look",
+        "there"
+      ],
+      "motion_track_composition": [
+        "look.glb",
+        "there.glb"
+      ]
+    },
+    {
+      "phrase": "i forgot",
+      "tokens": [
+        "me",
+        "forget"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "forget.glb"
+      ]
+    },
+    {
+      "phrase": "i remember",
+      "tokens": [
+        "me",
+        "remember"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "remember.glb"
+      ]
+    },
+    {
+      "phrase": "buy food",
+      "tokens": [
+        "buy",
+        "food"
+      ],
+      "motion_track_composition": [
+        "buy.glb",
+        "food.glb"
+      ]
+    },
+    {
+      "phrase": "buy coffee",
+      "tokens": [
+        "buy",
+        "coffee"
+      ],
+      "motion_track_composition": [
+        "buy.glb",
+        "coffee.glb"
+      ]
+    },
+    {
+      "phrase": "pay money",
+      "tokens": [
+        "pay",
+        "money"
+      ],
+      "motion_track_composition": [
+        "pay.glb",
+        "money.glb"
+      ]
+    },
+    {
+      "phrase": "save money",
+      "tokens": [
+        "save",
+        "money"
+      ],
+      "motion_track_composition": [
+        "save.glb",
+        "money.glb"
+      ]
+    },
+    {
+      "phrase": "i am busy",
+      "tokens": [
+        "me",
+        "busy"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "busy.glb"
+      ]
+    },
+    {
+      "phrase": "i am free",
+      "tokens": [
+        "me",
+        "free"
+      ],
+      "motion_track_composition": [
+        "me.glb",
+        "free.glb"
+      ]
+    },
+    {
+      "phrase": "come tomorrow",
+      "tokens": [
+        "come",
+        "tomorrow"
+      ],
+      "motion_track_composition": [
+        "come.glb",
+        "tomorrow.glb"
+      ]
+    },
+    {
+      "phrase": "come today",
+      "tokens": [
+        "come",
+        "today"
+      ],
+      "motion_track_composition": [
+        "come.glb",
+        "today.glb"
+      ]
+    },
+    {
+      "phrase": "go tomorrow",
+      "tokens": [
+        "go",
+        "tomorrow"
+      ],
+      "motion_track_composition": [
+        "go.glb",
+        "tomorrow.glb"
+      ]
+    },
+    {
+      "phrase": "go today",
+      "tokens": [
+        "go",
+        "today"
+      ],
+      "motion_track_composition": [
+        "go.glb",
+        "today.glb"
+      ]
+    }
+  ]
+}

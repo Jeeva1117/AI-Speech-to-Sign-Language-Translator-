@@ -1,0 +1,208 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SignAI Comprehensive Sign Language Dataset Registry",
+  "version": "1.0.0",
+  "last_updated": "2026-10-25",
+  "datasets": [
+    {
+      "id": "wlasl_v0.3",
+      "name": "Word-Level American Sign Language (WLASL)",
+      "version": "0.3",
+      "target_language": "ASL (American Sign Language)",
+      "dialect": "North American ASL",
+      "granularity": "Word-level / Isolated Sign",
+      "official_url": "https://dxli94.github.io/WLASL/",
+      "paper_citation": "Li et al., 'Word-level Deep Sign Language Recognition from Video: A New Large-scale Dataset and Methods Comparison', WACV 2020",
+      "license": "Computational Use of Data Agreement v1.0 (C-UDA-1.0)",
+      "commercial_use_allowed": false,
+      "attribution_required": true,
+      "attribution_text": "Li, Dongxu, et al. WLASL dataset. WACV 2020.",
+      "total_glosses": 2000,
+      "total_instances": 21083,
+      "local_inventory": {
+        "status": "active_local_subset",
+        "verified_videos": 26,
+        "classes_collected": 13,
+        "classes": ["book", "computer", "day", "drink", "eat", "good", "hello", "help", "laptop", "money", "morning", "school", "want"],
+        "metadata_file": "dataset/WLASL/WLASL_v0.3.json",
+        "video_dir": "dataset/WLASL/raw_videos",
+        "landmarks_dir": "dataset/WLASL/landmarks"
+      },
+      "video_specifications": {
+        "format": "MP4 (H.264)",
+        "resolution": "480x360 / 720p",
+        "typical_fps": 25.0
+      },
+      "annotations": ["gloss", "signer_id", "box", "source", "url", "variation_id"],
+      "download_method": "direct_http_mirror (aslbrick.org / university archive) & youtube_dl",
+      "auth_required": false
+    },
+    {
+      "id": "how2sign",
+      "name": "How2Sign Multimodal Continuous ASL Dataset",
+      "version": "1.0",
+      "target_language": "ASL (American Sign Language)",
+      "dialect": "General American ASL",
+      "granularity": "Sentence-level / Continuous Signing",
+      "official_url": "https://how2sign.github.io/",
+      "paper_citation": "Duarte et al., 'How2Sign: A Large-scale Multimodal Dataset for Continuous American Sign Language', CVPR 2021",
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "commercial_use_allowed": false,
+      "attribution_required": true,
+      "attribution_text": "Duarte, Amanda, et al. How2Sign dataset. CVPR 2021.",
+      "total_hours": 80,
+      "total_clips": 31114,
+      "local_inventory": {
+        "status": "external_manual_required",
+        "notes": "Full archive requires 2.5 TB. User may request access token and download subset scripts from how2sign.github.io."
+      },
+      "video_specifications": {
+        "format": "MP4 / OpenPose / Panoptic Studio 3D Pose",
+        "resolution": "1280x720 / 1920x1080",
+        "typical_fps": 30.0
+      },
+      "annotations": ["english_subtitles", "asl_gloss_alignment", "2d_keypoints", "3d_keypoints", "depth"],
+      "download_method": "academic_form_request",
+      "auth_required": true
+    },
+    {
+      "id": "ms_asl",
+      "name": "Microsoft ASL Dataset (MS-ASL)",
+      "version": "1.0",
+      "target_language": "ASL (American Sign Language)",
+      "dialect": "American ASL",
+      "granularity": "Word-level / Isolated Sign",
+      "official_url": "https://www.microsoft.com/en-us/research/project/ms-asl/",
+      "paper_citation": "Vaezi Joze & Koller, 'MS-ASL: A Large-Scale Video Dataset for American Sign Language-Based Systems', BMVC 2019",
+      "license": "Microsoft Research Non-Commercial License Agreement (MSR-LA)",
+      "commercial_use_allowed": false,
+      "attribution_required": true,
+      "attribution_text": "Hamid Reza Vaezi Joze, Oscar Koller. MS-ASL. BMVC 2019.",
+      "total_glosses": 1000,
+      "total_instances": 25513,
+      "local_inventory": {
+        "status": "external_metadata_available",
+        "notes": "YouTube URL references with timestamp offsets."
+      },
+      "video_specifications": {
+        "format": "YouTube streamed clips",
+        "resolution": "Variable (360p - 1080p)",
+        "typical_fps": 25.0
+      },
+      "annotations": ["gloss", "signer_id", "start_time", "end_time", "box"],
+      "download_method": "automated_script_via_youtube_dl",
+      "auth_required": false
+    },
+    {
+      "id": "asl_lex_2.0",
+      "name": "ASL-LEX 2.0 Lexical Phonological Database",
+      "version": "2.0",
+      "target_language": "ASL (American Sign Language)",
+      "dialect": "Standard ASL",
+      "granularity": "Lexical / Phonological Signs",
+      "official_url": "https://asl-lex.org/",
+      "paper_citation": "Sehyr et al., 'The ASL-LEX 2.0 Project: A database of lexical and phonological properties for 2,723 signs in American Sign Language', BRM 2021",
+      "license": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
+      "commercial_use_allowed": false,
+      "attribution_required": true,
+      "attribution_text": "Sehyr, Z. S., et al. The ASL-LEX 2.0 Project. Behavior Research Methods, 2021.",
+      "total_glosses": 2723,
+      "total_instances": 2723,
+      "local_inventory": {
+        "status": "active_reference",
+        "reference_file": "dataset/lifeprint_dictionary.json"
+      },
+      "video_specifications": {
+        "format": "High quality web clips",
+        "resolution": "720p",
+        "typical_fps": 30.0
+      },
+      "annotations": ["handshape", "movement", "location", "selected_fingers", "flexion", "minor_location"],
+      "download_method": "open_access_csv_and_video_archive",
+      "auth_required": false
+    },
+    {
+      "id": "isl_corpus",
+      "name": "Indian Sign Language (ISL) Parallel Corpus",
+      "version": "1.0",
+      "target_language": "ISL (Indian Sign Language)",
+      "dialect": "National ISL (Indo-Pakistani Sign Family)",
+      "granularity": "Sentence-level Parallel Text / Gloss",
+      "official_url": "https://islrtc.nic.in/ (Indian Sign Language Research and Training Centre)",
+      "paper_citation": "ISLRTC & SignAI Research Consortium, ISL Lexicon and Parallel Corpus, 2024",
+      "license": "Open Academic & Research Use",
+      "commercial_use_allowed": false,
+      "attribution_required": true,
+      "attribution_text": "ISL Corpus, Indian Sign Language Research and Training Centre.",
+      "total_pairs": 124,
+      "local_inventory": {
+        "status": "active_local",
+        "data_file": "data/isl_dataset.json"
+      },
+      "video_specifications": {
+        "format": "Text and parallel gloss sequences",
+        "resolution": "N/A (Linguistic translation parallel corpus)",
+        "typical_fps": null
+      },
+      "annotations": ["english_sentence", "isl_gloss_order", "grammatical_markers"],
+      "download_method": "bundled_local",
+      "auth_required": false
+    },
+    {
+      "id": "rwth_phoenix_2014t",
+      "name": "RWTH-PHOENIX-Weather 2014 T",
+      "version": "2014 T",
+      "target_language": "DGS (Deutsche Gebärdensprache / German Sign Language)",
+      "dialect": "Public broadcast weather forecast DGS",
+      "granularity": "Continuous sentence-level signing & translation",
+      "official_url": "https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/",
+      "paper_citation": "Camgoz et al., 'Neural Sign Language Translation', CVPR 2018",
+      "license": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
+      "commercial_use_allowed": false,
+      "attribution_required": true,
+      "attribution_text": "Camgoz, N. C., et al. Neural Sign Language Translation. CVPR 2018.",
+      "total_sentences": 8257,
+      "total_signers": 9,
+      "local_inventory": {
+        "status": "external_reference",
+        "notes": "Separate German Sign Language corpus; isolated from ASL to prevent linguistic cross-contamination."
+      },
+      "video_specifications": {
+        "format": "PNG image sequences / MP4",
+        "resolution": "210x260",
+        "typical_fps": 25.0
+      },
+      "annotations": ["german_text", "dgs_gloss", "signer_id"],
+      "download_method": "academic_tar_download",
+      "auth_required": false
+    },
+    {
+      "id": "bsl_corpus",
+      "name": "British Sign Language Corpus (BSL Corpus)",
+      "version": "Project Release 2022",
+      "target_language": "BSL (British Sign Language)",
+      "dialect": "BANZSL family (Two-handed manual alphabet)",
+      "granularity": "Conversational continuous signing",
+      "official_url": "https://www.bslcorpusproject.org/",
+      "paper_citation": "Schembri et al., 'The British Sign Language Corpus: open access, representative, digital corpus of British Sign Language', UCL DCAL",
+      "license": "UCL DCAL Academic Non-Commercial License",
+      "commercial_use_allowed": false,
+      "attribution_required": true,
+      "attribution_text": "Schembri, Adam, et al. British Sign Language Corpus Project. UCL.",
+      "total_hours": 125,
+      "total_signers": 249,
+      "local_inventory": {
+        "status": "external_reference",
+        "notes": "Distinct two-handed alphabet and BANZSL syntax; separated from American one-handed ASL."
+      },
+      "video_specifications": {
+        "format": "High definition MP4",
+        "resolution": "720p / 1080p",
+        "typical_fps": 25.0
+      },
+      "annotations": ["ELAN eaf files", "idgloss", "english_translation"],
+      "download_method": "academic_portal_login",
+      "auth_required": true
+    }
+  ]
+}

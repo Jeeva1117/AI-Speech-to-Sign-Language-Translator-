@@ -1,0 +1,1528 @@
+[
+  {
+    "gloss": "book",
+    "video_id": "69241",
+    "url": "http://aslbricks.org/New/ASL-Videos/book.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "drink",
+    "video_id": "69302",
+    "url": "http://aslbricks.org/New/ASL-Videos/drink.mp4",
+    "signer_id": 115,
+    "split": "val"
+  },
+  {
+    "gloss": "go",
+    "video_id": "69345",
+    "url": "http://aslbricks.org/New/ASL-Videos/go.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "who",
+    "video_id": "69534",
+    "url": "http://aslbricks.org/New/ASL-Videos/who.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "help",
+    "video_id": "69364",
+    "url": "http://aslbricks.org/New/ASL-Videos/help.mp4",
+    "signer_id": 115,
+    "split": "val"
+  },
+  {
+    "gloss": "no",
+    "video_id": "69411",
+    "url": "http://aslbricks.org/New/ASL-Videos/no.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "yes",
+    "video_id": "69546",
+    "url": "http://aslbricks.org/New/ASL-Videos/yes.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "all",
+    "video_id": "69206",
+    "url": "http://aslbricks.org/New/ASL-Videos/all.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "black",
+    "video_id": "69236",
+    "url": "http://aslbricks.org/New/ASL-Videos/black.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "cool",
+    "video_id": "69281",
+    "url": "http://aslbricks.org/New/ASL-Videos/cool.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "hot",
+    "video_id": "69368",
+    "url": "http://aslbricks.org/New/ASL-Videos/hot.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "like",
+    "video_id": "69389",
+    "url": "http://aslbricks.org/New/ASL-Videos/like.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "many",
+    "video_id": "69396",
+    "url": "http://aslbricks.org/New/ASL-Videos/many.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "mother",
+    "video_id": "69402",
+    "url": "http://aslbricks.org/New/ASL-Videos/mother.mp4",
+    "signer_id": 116,
+    "split": "val"
+  },
+  {
+    "gloss": "now",
+    "video_id": "69413",
+    "url": "http://aslbricks.org/New/ASL-Videos/now.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "orange",
+    "video_id": "69422",
+    "url": "http://aslbricks.org/New/ASL-Videos/orange.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "what",
+    "video_id": "69531",
+    "url": "http://aslbricks.org/New/ASL-Videos/what.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "blue",
+    "video_id": "69238",
+    "url": "http://aslbricks.org/New/ASL-Videos/blue.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "can",
+    "video_id": "69257",
+    "url": "http://aslbricks.org/New/ASL-Videos/can.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "dog",
+    "video_id": "69298",
+    "url": "http://aslbricks.org/New/ASL-Videos/dog.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "family",
+    "video_id": "69316",
+    "url": "http://aslbricks.org/New/ASL-Videos/family.mp4",
+    "signer_id": 116,
+    "split": "val"
+  },
+  {
+    "gloss": "fish",
+    "video_id": "69325",
+    "url": "http://aslbricks.org/New/ASL-Videos/fish.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "hat",
+    "video_id": "69359",
+    "url": "http://aslbricks.org/New/ASL-Videos/hat.mp4",
+    "signer_id": 116,
+    "split": "val"
+  },
+  {
+    "gloss": "man",
+    "video_id": "69395",
+    "url": "http://aslbricks.org/New/ASL-Videos/man.mp4",
+    "signer_id": 116,
+    "split": "val"
+  },
+  {
+    "gloss": "white",
+    "video_id": "69533",
+    "url": "http://aslbricks.org/New/ASL-Videos/white.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "apple",
+    "video_id": "69213",
+    "url": "http://aslbricks.org/New/ASL-Videos/apple.mp4",
+    "signer_id": 117,
+    "split": "val"
+  },
+  {
+    "gloss": "bird",
+    "video_id": "69233",
+    "url": "http://aslbricks.org/New/ASL-Videos/bird.mp4",
+    "signer_id": 115,
+    "split": "val"
+  },
+  {
+    "gloss": "color",
+    "video_id": "69274",
+    "url": "http://aslbricks.org/New/ASL-Videos/color.mp4",
+    "signer_id": 116,
+    "split": "val"
+  },
+  {
+    "gloss": "corn",
+    "video_id": "69282",
+    "url": "http://aslbricks.org/New/ASL-Videos/corn.mp4",
+    "signer_id": 119,
+    "split": "train"
+  },
+  {
+    "gloss": "cow",
+    "video_id": "69283",
+    "url": "http://aslbricks.org/New/ASL-Videos/cow.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "dark",
+    "video_id": "69290",
+    "url": "http://aslbricks.org/New/ASL-Videos/dark.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "eat",
+    "video_id": "69307",
+    "url": "http://aslbricks.org/New/ASL-Videos/eat.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "give",
+    "video_id": "69343",
+    "url": "http://aslbricks.org/New/ASL-Videos/give.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "pink",
+    "video_id": "69430",
+    "url": "http://aslbricks.org/New/ASL-Videos/pink.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "pizza",
+    "video_id": "69431",
+    "url": "http://aslbricks.org/New/ASL-Videos/pizza.mp4",
+    "signer_id": 117,
+    "split": "test"
+  },
+  {
+    "gloss": "play",
+    "video_id": "69433",
+    "url": "http://aslbricks.org/New/ASL-Videos/play.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "school",
+    "video_id": "69455",
+    "url": "http://aslbricks.org/New/ASL-Videos/school.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "time",
+    "video_id": "69511",
+    "url": "http://aslbricks.org/New/ASL-Videos/time.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "want",
+    "video_id": "69524",
+    "url": "http://aslbricks.org/New/ASL-Videos/want.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "basketball",
+    "video_id": "69225",
+    "url": "http://aslbricks.org/New/ASL-Videos/basketball.mp4",
+    "signer_id": 120,
+    "split": "test"
+  },
+  {
+    "gloss": "brown",
+    "video_id": "69252",
+    "url": "http://aslbricks.org/New/ASL-Videos/brown.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "city",
+    "video_id": "69269",
+    "url": "http://aslbricks.org/New/ASL-Videos/city.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "how",
+    "video_id": "69370",
+    "url": "http://aslbricks.org/New/ASL-Videos/how.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "pull",
+    "video_id": "69439",
+    "url": "http://aslbricks.org/New/ASL-Videos/pull.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "purple",
+    "video_id": "69440",
+    "url": "http://aslbricks.org/New/ASL-Videos/purple.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "yellow",
+    "video_id": "69545",
+    "url": "http://aslbricks.org/New/ASL-Videos/yellow.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "brother",
+    "video_id": "69251",
+    "url": "http://aslbricks.org/New/ASL-Videos/brother.mp4",
+    "signer_id": 116,
+    "split": "test"
+  },
+  {
+    "gloss": "cat",
+    "video_id": "69261",
+    "url": "http://aslbricks.org/New/ASL-Videos/cat.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "class",
+    "video_id": "69270",
+    "url": "http://aslbricks.org/New/ASL-Videos/class.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "green",
+    "video_id": "69353",
+    "url": "http://aslbricks.org/New/ASL-Videos/green.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "have",
+    "video_id": "69360",
+    "url": "http://aslbricks.org/New/ASL-Videos/have.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "red",
+    "video_id": "69446",
+    "url": "http://aslbricks.org/New/ASL-Videos/red.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "sick",
+    "video_id": "69470",
+    "url": "http://aslbricks.org/New/ASL-Videos/sick.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "snow",
+    "video_id": "69481",
+    "url": "http://aslbricks.org/New/ASL-Videos/snow.mp4",
+    "signer_id": 116,
+    "split": "test"
+  },
+  {
+    "gloss": "take",
+    "video_id": "69500",
+    "url": "http://aslbricks.org/New/ASL-Videos/take.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "with",
+    "video_id": "69539",
+    "url": "http://aslbricks.org/New/ASL-Videos/with.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "write",
+    "video_id": "69544",
+    "url": "http://aslbricks.org/New/ASL-Videos/write.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "bad",
+    "video_id": "69219",
+    "url": "http://aslbricks.org/New/ASL-Videos/bad.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "ball",
+    "video_id": "69221",
+    "url": "http://aslbricks.org/New/ASL-Videos/ball.mp4",
+    "signer_id": 119,
+    "split": "test"
+  },
+  {
+    "gloss": "buy",
+    "video_id": "69255",
+    "url": "http://aslbricks.org/New/ASL-Videos/buy.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "good",
+    "video_id": "69347",
+    "url": "http://aslbricks.org/New/ASL-Videos/good.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "home",
+    "video_id": "69366",
+    "url": "http://aslbricks.org/New/ASL-Videos/home.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "name",
+    "video_id": "69405",
+    "url": "http://aslbricks.org/New/ASL-Videos/name.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "old",
+    "video_id": "69419",
+    "url": "http://aslbricks.org/New/ASL-Videos/old.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "you",
+    "video_id": "69547",
+    "url": "http://aslbricks.org/New/ASL-Videos/you.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "boy",
+    "video_id": "69245",
+    "url": "http://aslbricks.org/New/ASL-Videos/boy.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "crash",
+    "video_id": "69284",
+    "url": "http://aslbricks.org/New/ASL-Videos/crash.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "day",
+    "video_id": "69291",
+    "url": "http://aslbricks.org/New/ASL-Videos/day.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "feel",
+    "video_id": "69319",
+    "url": "http://aslbricks.org/New/ASL-Videos/feel.mp4",
+    "signer_id": 119,
+    "split": "train"
+  },
+  {
+    "gloss": "football",
+    "video_id": "69331",
+    "url": "http://aslbricks.org/New/ASL-Videos/football.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "girl",
+    "video_id": "69342",
+    "url": "http://aslbricks.org/New/ASL-Videos/girl.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "here",
+    "video_id": "69365",
+    "url": "http://aslbricks.org/New/ASL-Videos/here.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "house",
+    "video_id": "69369",
+    "url": "http://aslbricks.org/New/ASL-Videos/house.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "more",
+    "video_id": "69401",
+    "url": "http://aslbricks.org/New/ASL-Videos/more.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "new",
+    "video_id": "69407",
+    "url": "http://aslbricks.org/New/ASL-Videos/new.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "none",
+    "video_id": "69412",
+    "url": "http://aslbricks.org/New/ASL-Videos/none.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "please",
+    "video_id": "69434",
+    "url": "http://aslbricks.org/New/ASL-Videos/please.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "salt",
+    "video_id": "69451",
+    "url": "http://aslbricks.org/New/ASL-Videos/salt.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "since",
+    "video_id": "69472",
+    "url": "http://aslbricks.org/New/ASL-Videos/since.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "some",
+    "video_id": "69484",
+    "url": "http://aslbricks.org/New/ASL-Videos/some.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "student",
+    "video_id": "69494",
+    "url": "http://aslbricks.org/New/ASL-Videos/student.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "animal",
+    "video_id": "69211",
+    "url": "http://aslbricks.org/New/ASL-Videos/animal.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "baby",
+    "video_id": "69217",
+    "url": "http://aslbricks.org/New/ASL-Videos/baby.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "back",
+    "video_id": "69218",
+    "url": "http://aslbricks.org/New/ASL-Videos/back.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "bring",
+    "video_id": "69250",
+    "url": "http://aslbricks.org/New/ASL-Videos/bring.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "catch",
+    "video_id": "69262",
+    "url": "http://aslbricks.org/New/ASL-Videos/catch.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "cereal",
+    "video_id": "69264",
+    "url": "http://aslbricks.org/New/ASL-Videos/cereal.mp4",
+    "signer_id": 117,
+    "split": "test"
+  },
+  {
+    "gloss": "father",
+    "video_id": "69318",
+    "url": "http://aslbricks.org/New/ASL-Videos/father.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "hard",
+    "video_id": "69358",
+    "url": "http://aslbricks.org/New/ASL-Videos/hard.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "jump",
+    "video_id": "69380",
+    "url": "http://aslbricks.org/New/ASL-Videos/jump.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "off",
+    "video_id": "69418",
+    "url": "http://aslbricks.org/New/ASL-Videos/off.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "sad",
+    "video_id": "69450",
+    "url": "http://aslbricks.org/New/ASL-Videos/sad.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "sleep",
+    "video_id": "69479",
+    "url": "http://aslbricks.org/New/ASL-Videos/sleep.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "sweet",
+    "video_id": "69499",
+    "url": "http://aslbricks.org/New/ASL-Videos/sweet.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "tent",
+    "video_id": "69501",
+    "url": "http://aslbricks.org/New/ASL-Videos/tent.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "thank you",
+    "video_id": "69502",
+    "url": "http://aslbricks.org/New/ASL-Videos/thank%20you.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "think",
+    "video_id": "69505",
+    "url": "http://aslbricks.org/New/ASL-Videos/think.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "today",
+    "video_id": "69512",
+    "url": "http://aslbricks.org/New/ASL-Videos/today.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "wet",
+    "video_id": "69529",
+    "url": "http://aslbricks.org/New/ASL-Videos/wet.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "when",
+    "video_id": "69532",
+    "url": "http://aslbricks.org/New/ASL-Videos/when.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "bear",
+    "video_id": "69226",
+    "url": "http://aslbricks.org/New/ASL-Videos/bear.mp4",
+    "signer_id": 115,
+    "split": "val"
+  },
+  {
+    "gloss": "box",
+    "video_id": "69244",
+    "url": "http://aslbricks.org/New/ASL-Videos/box.mp4",
+    "signer_id": 119,
+    "split": "train"
+  },
+  {
+    "gloss": "car",
+    "video_id": "69258",
+    "url": "http://aslbricks.org/New/ASL-Videos/car.mp4",
+    "signer_id": 118,
+    "split": "val"
+  },
+  {
+    "gloss": "cookie",
+    "video_id": "69280",
+    "url": "http://aslbricks.org/New/ASL-Videos/cookie.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "deer",
+    "video_id": "69292",
+    "url": "http://aslbricks.org/New/ASL-Videos/deer.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "dirty",
+    "video_id": "69296",
+    "url": "http://aslbricks.org/New/ASL-Videos/dirty.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "down",
+    "video_id": "69301",
+    "url": "http://aslbricks.org/New/ASL-Videos/down.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "dry",
+    "video_id": "69304",
+    "url": "http://aslbricks.org/New/ASL-Videos/dry.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "ear",
+    "video_id": "69306",
+    "url": "http://aslbricks.org/New/ASL-Videos/ear.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "find",
+    "video_id": "69323",
+    "url": "http://aslbricks.org/New/ASL-Videos/find.mp4",
+    "signer_id": 115,
+    "split": "val"
+  },
+  {
+    "gloss": "from",
+    "video_id": "69337",
+    "url": "http://aslbricks.org/New/ASL-Videos/from.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "get",
+    "video_id": "69341",
+    "url": "http://aslbricks.org/New/ASL-Videos/get.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "important",
+    "video_id": "69376",
+    "url": "http://aslbricks.org/New/ASL-Videos/important.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "people",
+    "video_id": "69426",
+    "url": "http://aslbricks.org/New/ASL-Videos/people.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "shape",
+    "video_id": "69465",
+    "url": "http://aslbricks.org/New/ASL-Videos/shape.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "soda",
+    "video_id": "69482",
+    "url": "http://aslbricks.org/New/ASL-Videos/soda.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "tiger",
+    "video_id": "69510",
+    "url": "http://aslbricks.org/New/ASL-Videos/tiger.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "any",
+    "video_id": "69212",
+    "url": "http://aslbricks.org/New/ASL-Videos/any.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "big",
+    "video_id": "69231",
+    "url": "http://aslbricks.org/New/ASL-Videos/big.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "both",
+    "video_id": "69242",
+    "url": "http://aslbricks.org/New/ASL-Videos/both.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "cake",
+    "video_id": "69256",
+    "url": "http://aslbricks.org/New/ASL-Videos/cake.mp4",
+    "signer_id": 117,
+    "split": "test"
+  },
+  {
+    "gloss": "carrot",
+    "video_id": "69259",
+    "url": "http://aslbricks.org/New/ASL-Videos/carrot.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "doll",
+    "video_id": "69299",
+    "url": "http://aslbricks.org/New/ASL-Videos/doll.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "food",
+    "video_id": "69330",
+    "url": "http://aslbricks.org/New/ASL-Videos/food.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "great",
+    "video_id": "69352",
+    "url": "http://aslbricks.org/New/ASL-Videos/great.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "my",
+    "video_id": "69404",
+    "url": "http://aslbricks.org/New/ASL-Videos/my.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "one",
+    "video_id": "69421",
+    "url": "http://aslbricks.org/New/ASL-Videos/one.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "pig",
+    "video_id": "69429",
+    "url": "http://aslbricks.org/New/ASL-Videos/pig.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "really",
+    "video_id": "69445",
+    "url": "http://aslbricks.org/New/ASL-Videos/really.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "sell",
+    "video_id": "69461",
+    "url": "http://aslbricks.org/New/ASL-Videos/sell.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "soft",
+    "video_id": "69483",
+    "url": "http://aslbricks.org/New/ASL-Videos/soft.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "soup",
+    "video_id": "69485",
+    "url": "http://aslbricks.org/New/ASL-Videos/soup.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "strange",
+    "video_id": "69491",
+    "url": "http://aslbricks.org/New/ASL-Videos/strange.mp4",
+    "signer_id": 119,
+    "split": "train"
+  },
+  {
+    "gloss": "strong",
+    "video_id": "69493",
+    "url": "http://aslbricks.org/New/ASL-Videos/strong.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "summer",
+    "video_id": "69495",
+    "url": "http://aslbricks.org/New/ASL-Videos/summer.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "thirsty",
+    "video_id": "69506",
+    "url": "http://aslbricks.org/New/ASL-Videos/thirsty.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "will",
+    "video_id": "69536",
+    "url": "http://aslbricks.org/New/ASL-Videos/will.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "add",
+    "video_id": "69205",
+    "url": "http://aslbricks.org/New/ASL-Videos/add.mp4",
+    "signer_id": 117,
+    "split": "test"
+  },
+  {
+    "gloss": "also",
+    "video_id": "69207",
+    "url": "http://aslbricks.org/New/ASL-Videos/also.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "arm",
+    "video_id": "69215",
+    "url": "http://aslbricks.org/New/ASL-Videos/arm.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "boat",
+    "video_id": "69239",
+    "url": "http://aslbricks.org/New/ASL-Videos/boat.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "body",
+    "video_id": "69240",
+    "url": "http://aslbricks.org/New/ASL-Videos/body.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "bottle",
+    "video_id": "69243",
+    "url": "http://aslbricks.org/New/ASL-Videos/bottle.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "duck",
+    "video_id": "69305",
+    "url": "http://aslbricks.org/New/ASL-Videos/duck.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "every",
+    "video_id": "69311",
+    "url": "http://aslbricks.org/New/ASL-Videos/every.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "fact",
+    "video_id": "69315",
+    "url": "http://aslbricks.org/New/ASL-Videos/fact.mp4",
+    "signer_id": 119,
+    "split": "train"
+  },
+  {
+    "gloss": "head",
+    "video_id": "69362",
+    "url": "http://aslbricks.org/New/ASL-Videos/head.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "in",
+    "video_id": "69377",
+    "url": "http://aslbricks.org/New/ASL-Videos/in.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "maybe",
+    "video_id": "69397",
+    "url": "http://aslbricks.org/New/ASL-Videos/maybe.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "mom",
+    "video_id": "69399",
+    "url": "http://aslbricks.org/New/ASL-Videos/mom.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "negative",
+    "video_id": "69406",
+    "url": "http://aslbricks.org/New/ASL-Videos/negative.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "pretty",
+    "video_id": "69437",
+    "url": "http://aslbricks.org/New/ASL-Videos/pretty.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "put",
+    "video_id": "69441",
+    "url": "http://aslbricks.org/New/ASL-Videos/put.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "see",
+    "video_id": "69460",
+    "url": "http://aslbricks.org/New/ASL-Videos/see.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "sky",
+    "video_id": "69477",
+    "url": "http://aslbricks.org/New/ASL-Videos/sky.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "special",
+    "video_id": "69486",
+    "url": "http://aslbricks.org/New/ASL-Videos/special.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "up",
+    "video_id": "69522",
+    "url": "http://aslbricks.org/New/ASL-Videos/up.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "away",
+    "video_id": "69216",
+    "url": "http://aslbricks.org/New/ASL-Videos/away.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "bet",
+    "video_id": "69230",
+    "url": "http://aslbricks.org/New/ASL-Videos/bet.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "carry",
+    "video_id": "69260",
+    "url": "http://aslbricks.org/New/ASL-Videos/carry.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "dad",
+    "video_id": "69289",
+    "url": "http://aslbricks.org/New/ASL-Videos/dad.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "describe",
+    "video_id": "69294",
+    "url": "http://aslbricks.org/New/ASL-Videos/describe.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "eight",
+    "video_id": "69309",
+    "url": "http://aslbricks.org/New/ASL-Videos/eight.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "grow",
+    "video_id": "69354",
+    "url": "http://aslbricks.org/New/ASL-Videos/grow.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "if",
+    "video_id": "69375",
+    "url": "http://aslbricks.org/New/ASL-Videos/if.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "land",
+    "video_id": "69382",
+    "url": "http://aslbricks.org/New/ASL-Videos/land.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "line",
+    "video_id": "69390",
+    "url": "http://aslbricks.org/New/ASL-Videos/line.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "ocean",
+    "video_id": "69416",
+    "url": "http://aslbricks.org/New/ASL-Videos/ocean.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "place",
+    "video_id": "69432",
+    "url": "http://aslbricks.org/New/ASL-Videos/place.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "print",
+    "video_id": "69438",
+    "url": "http://aslbricks.org/New/ASL-Videos/print.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "question",
+    "video_id": "69442",
+    "url": "http://aslbricks.org/New/ASL-Videos/question.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "say",
+    "video_id": "69454",
+    "url": "http://aslbricks.org/New/ASL-Videos/say.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "store",
+    "video_id": "69489",
+    "url": "http://aslbricks.org/New/ASL-Videos/store.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "suppose",
+    "video_id": "69497",
+    "url": "http://aslbricks.org/New/ASL-Videos/suppose.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "thing",
+    "video_id": "69504",
+    "url": "http://aslbricks.org/New/ASL-Videos/thing.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "three",
+    "video_id": "69508",
+    "url": "http://aslbricks.org/New/ASL-Videos/three.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "two",
+    "video_id": "69521",
+    "url": "http://aslbricks.org/New/ASL-Videos/two.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "we",
+    "video_id": "69527",
+    "url": "http://aslbricks.org/New/ASL-Videos/we.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "worm",
+    "video_id": "69541",
+    "url": "http://aslbricks.org/New/ASL-Videos/worm.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "coat",
+    "video_id": "69271",
+    "url": "http://aslbricks.org/New/ASL-Videos/coat.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "common",
+    "video_id": "69276",
+    "url": "http://aslbricks.org/New/ASL-Videos/common.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "drum",
+    "video_id": "69303",
+    "url": "http://aslbricks.org/New/ASL-Videos/drum.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "farm",
+    "video_id": "69317",
+    "url": "http://aslbricks.org/New/ASL-Videos/farm.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "fix",
+    "video_id": "69327",
+    "url": "http://aslbricks.org/New/ASL-Videos/fix.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "four",
+    "video_id": "69333",
+    "url": "http://aslbricks.org/New/ASL-Videos/four.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "fun",
+    "video_id": "69338",
+    "url": "http://aslbricks.org/New/ASL-Videos/fun.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "glass",
+    "video_id": "69344",
+    "url": "http://aslbricks.org/New/ASL-Videos/glass.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "leaf",
+    "video_id": "69384",
+    "url": "http://aslbricks.org/New/ASL-Videos/leaf.mp4",
+    "signer_id": 116,
+    "split": "train"
+  },
+  {
+    "gloss": "less",
+    "video_id": "69386",
+    "url": "http://aslbricks.org/New/ASL-Videos/less.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "on",
+    "video_id": "69420",
+    "url": "http://aslbricks.org/New/ASL-Videos/on.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "seven",
+    "video_id": "69463",
+    "url": "http://aslbricks.org/New/ASL-Videos/seven.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "she",
+    "video_id": "69466",
+    "url": "http://aslbricks.org/New/ASL-Videos/she.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "shelf",
+    "video_id": "69467",
+    "url": "http://aslbricks.org/New/ASL-Videos/shelf.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "six",
+    "video_id": "69474",
+    "url": "http://aslbricks.org/New/ASL-Videos/six.mp4",
+    "signer_id": 118,
+    "split": "train"
+  },
+  {
+    "gloss": "strawberry",
+    "video_id": "69492",
+    "url": "http://aslbricks.org/New/ASL-Videos/strawberry.mp4",
+    "signer_id": 117,
+    "split": "train"
+  },
+  {
+    "gloss": "wish",
+    "video_id": "69538",
+    "url": "http://aslbricks.org/New/ASL-Videos/wish.mp4",
+    "signer_id": 115,
+    "split": "train"
+  },
+  {
+    "gloss": "angle",
+    "video_id": "69210",
+    "url": "http://aslbricks.org/New/ASL-Videos/angle.mp4",
+    "signer_id": 116,
+    "split": "test"
+  },
+  {
+    "gloss": "chapter",
+    "video_id": "69266",
+    "url": "http://aslbricks.org/New/ASL-Videos/chapter.mp4",
+    "signer_id": 117,
+    "split": "test"
+  },
+  {
+    "gloss": "come",
+    "video_id": "69275",
+    "url": "http://aslbricks.org/New/ASL-Videos/come.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "crush",
+    "video_id": "69286",
+    "url": "http://aslbricks.org/New/ASL-Videos/crush.mp4",
+    "signer_id": 117,
+    "split": "test"
+  },
+  {
+    "gloss": "eye",
+    "video_id": "69314",
+    "url": "http://aslbricks.org/New/ASL-Videos/eye.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "grandma",
+    "video_id": "69349",
+    "url": "http://aslbricks.org/New/ASL-Videos/grandma.mp4",
+    "signer_id": 116,
+    "split": "val"
+  },
+  {
+    "gloss": "lift",
+    "video_id": "69387",
+    "url": "http://aslbricks.org/New/ASL-Videos/lift.mp4",
+    "signer_id": 115,
+    "split": "val"
+  },
+  {
+    "gloss": "lightning",
+    "video_id": "69388",
+    "url": "http://aslbricks.org/New/ASL-Videos/lightning.mp4",
+    "signer_id": 116,
+    "split": "test"
+  },
+  {
+    "gloss": "motor",
+    "video_id": "69403",
+    "url": "http://aslbricks.org/New/ASL-Videos/motor.mp4",
+    "signer_id": 115,
+    "split": "val"
+  },
+  {
+    "gloss": "octopus",
+    "video_id": "69417",
+    "url": "http://aslbricks.org/New/ASL-Videos/octopus.mp4",
+    "signer_id": 116,
+    "split": "val"
+  },
+  {
+    "gloss": "size",
+    "video_id": "69475",
+    "url": "http://aslbricks.org/New/ASL-Videos/size.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "skate",
+    "video_id": "69476",
+    "url": "http://aslbricks.org/New/ASL-Videos/skate.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "spell",
+    "video_id": "69487",
+    "url": "http://aslbricks.org/New/ASL-Videos/spell.mp4",
+    "signer_id": 117,
+    "split": "val"
+  },
+  {
+    "gloss": "them",
+    "video_id": "69503",
+    "url": "http://aslbricks.org/New/ASL-Videos/them.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "this",
+    "video_id": "69507",
+    "url": "http://aslbricks.org/New/ASL-Videos/this.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "whale",
+    "video_id": "69530",
+    "url": "http://aslbricks.org/New/ASL-Videos/whale.mp4",
+    "signer_id": 116,
+    "split": "val"
+  },
+  {
+    "gloss": "wrap",
+    "video_id": "69542",
+    "url": "http://aslbricks.org/New/ASL-Videos/wrap.mp4",
+    "signer_id": 117,
+    "split": "val"
+  },
+  {
+    "gloss": "done",
+    "video_id": "69300",
+    "url": "http://aslbricks.org/New/ASL-Videos/done.mp4",
+    "signer_id": 115,
+    "split": "test"
+  },
+  {
+    "gloss": "five",
+    "video_id": "69326",
+    "url": "http://aslbricks.org/New/ASL-Videos/five.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "sea",
+    "video_id": "69459",
+    "url": "http://aslbricks.org/New/ASL-Videos/sea.mp4",
+    "signer_id": 116,
+    "split": "test"
+  },
+  {
+    "gloss": "tv",
+    "video_id": "69520",
+    "url": "http://aslbricks.org/New/ASL-Videos/tv.mp4",
+    "signer_id": 118,
+    "split": "test"
+  },
+  {
+    "gloss": "very",
+    "video_id": "69523",
+    "url": "http://aslbricks.org/New/ASL-Videos/very.mp4",
+    "signer_id": 115,
+    "split": "test"
+  }
+]

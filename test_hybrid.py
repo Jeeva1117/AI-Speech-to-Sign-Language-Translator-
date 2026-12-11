@@ -3,11 +3,12 @@ Full validation test for both ASL grammar engine and hybrid service.
 Run from project root:
   venv\Scripts\python.exe test_hybrid.py
 """
-import sys, os
+import sys
+import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "backend"))
 
-from services.asl_grammar import english_to_asl_gloss, asl_gloss_string
+from services.asl_grammar import asl_gloss_string
 from services.hybrid_service import get_animations, get_asl_gloss, dataset_stats
 
 SEP = "=" * 60

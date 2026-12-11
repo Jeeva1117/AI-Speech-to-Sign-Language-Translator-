@@ -1,0 +1,12 @@
+{
+  "model_type": "SignTemporalClassifier (Conv1d + BiGRU)",
+  "feature_dim": 16,
+  "seq_len": 60,
+  "hidden_dim": 32,
+  "num_classes": 61,
+  "seed": 42,
+  "epochs": 25,
+  "batch_size": 4,
+  "lr": 0.002,
+  "purpose": "Sign classification from kinematics sequence (distinct from 3D animation generation)"
+}

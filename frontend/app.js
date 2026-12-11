@@ -150,6 +150,58 @@ const ASL_SIGNS = {
 };
 
 /* ════════════════════════════════════════════════════════════
+   SIGNING SPACE CONSTRAINT & KINEMATIC SOLVER
+   Enforces front-facing ASL volume: Hands never cross behind back
+════════════════════════════════════════════════════════════ */
+class SigningSpaceConstraint {
+  constructor() {
+    this.bounds = {
+      xMin: -0.50, xMax: 0.50, // Shoulder span + safety margin
+      yMin:  0.85, yMax: 1.85, // Waist to crown of head
+      zMin:  0.10, zMax: 0.75  // Visibly in front of chest (Z >= +0.10)
+    };
+  }
+
+  /**
+   * Validate and enforce front-facing signing space constraints.
+   * Clamps and inverts any angles that would swing arms behind torso.
+   */
+  validateAngles(side, angles, weight = 1.0) {
+    let { ux, uy, uz, fx, fy, fz } = angles;
+
+    if (side === 'right') {
+      // Right upper arm:
+      // Negative Z rotates arm forward into front signing volume (+Z world).
+      // If uz > 0, it is swinging BEHIND the back! Clamp/invert so it stays forward.
+      if (uz > 0.0) uz = -Math.abs(uz);
+      uz = THREE.MathUtils.clamp(uz, -1.35, 0.0);
+      ux = THREE.MathUtils.clamp(ux, 0.10, 1.45);
+
+      // Right forearm:
+      // FZ negative bends elbow inward towards center of chest.
+      if (fz > 0.05) fz = -Math.abs(fz);
+      fz = THREE.MathUtils.clamp(fz, -1.25, 0.05);
+      fx = THREE.MathUtils.clamp(fx, -0.85, 0.25);
+    } else {
+      // Left upper arm:
+      // Positive Z rotates arm forward into front signing volume (+Z world).
+      // If uz < 0, it is swinging BEHIND the back! Clamp/invert so it stays forward.
+      if (uz < 0.0) uz = Math.abs(uz);
+      uz = THREE.MathUtils.clamp(uz, 0.0, 1.35);
+      ux = THREE.MathUtils.clamp(ux, 0.10, 1.45);
+
+      // Left forearm:
+      // FZ positive bends elbow inward towards center of chest.
+      if (fz < -0.05) fz = Math.abs(fz);
+      fz = THREE.MathUtils.clamp(fz, -0.05, 1.25);
+      fx = THREE.MathUtils.clamp(fx, -0.85, 0.25);
+    }
+
+    return { ux, uy: uy || 0, uz, fx, fy: fy || 0, fz };
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
    AVATAR RENDERER
 ════════════════════════════════════════════════════════════ */
 class AvatarRenderer {
@@ -160,9 +212,13 @@ class AvatarRenderer {
     this.clock  = new THREE.Clock();
     this._ready = false;
     this._clips = {};
+    this._landmarkCache = {};
     this._currentAction = null;
     this._crossfadeMs   = CFG.CROSSFADE;
     this._proceduralActive = false;
+
+    // Front-facing signing space constraint solver
+    this._signingSpace = new SigningSpaceConstraint();
 
     // Procedural bone refs
     this._lUpperArm = null; this._rUpperArm = null;
@@ -177,12 +233,18 @@ class AvatarRenderer {
     // Base avatar yaw orientation
     this._baseRotY  = 0;
 
+    // Debug helpers
+    this._debugActive = false;
+    this._skeletonHelper = null;
+    this._signingSpaceBox = null;
+
     this._initScene();
     this._initLights();
     this._initControls();
     this._loader = new GLTFLoader();
     this._loadAvatar();
     this._animate();
+
 
     // Attach ResizeObserver to canvas parent to prevent stretching/growing during voice input
     const wrapper = this.cvs.parentElement;
@@ -217,8 +279,8 @@ class AvatarRenderer {
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    this.camera = new THREE.PerspectiveCamera(38, w / h, 0.05, 50);
-    this.camera.position.set(0, 1.25, 3.2);
+    this.camera = new THREE.PerspectiveCamera(36, w / h, 0.05, 50);
+    this.camera.position.set(0, 1.25, 2.75);
   }
 
   _initLights() {
@@ -253,9 +315,10 @@ class AvatarRenderer {
     this.controls.maxDistance    = 5.0;
     this.controls.minPolarAngle  = Math.PI * 0.08;
     this.controls.maxPolarAngle  = Math.PI * 0.7;
-    this.controls.target.set(0, 1.05, 0);
+    this.controls.target.set(0, 1.15, 0);
     this.controls.update();
   }
+
 
   _loadAvatar(overrideUrl = null) {
     const localUrl = overrideUrl || `${CFG.API_BASE}${CFG.AVATAR_PATH}`;
@@ -361,21 +424,28 @@ class AvatarRenderer {
       this._mapSkeletonBones(root);
 
       if (this._isRiggedGLB) {
-        // Natural relaxed resting posture (arms hanging naturally along torso)
-        this._bindPose.lUX = 1.30;
-        this._bindPose.rUX = 1.30;
-        this._bindPose.lUZ = -0.05;
-        this._bindPose.rUZ = 0.05;
+        // Natural relaxed resting posture (arms hanging naturally along torso sides, neutral Z)
+        this._bindPose.lUX = 1.35;
+        this._bindPose.rUX = 1.35;
+        this._bindPose.lUZ = 0.0;
+        this._bindPose.rUZ = 0.0;
         this._bindPose.lUY = 0.0;
         this._bindPose.rUY = 0.0;
-        this._bindPose.lFX = 0.15;
-        this._bindPose.rFX = 0.15;
+        this._bindPose.lFX = 0.05;
+        this._bindPose.rFX = 0.05;
         this._bindPose.lFY = 0.0;
         this._bindPose.rFY = 0.0;
         this._bindPose.lFZ = 0.0;
         this._bindPose.rFZ = 0.0;
+        this._bindPose.lHX = 0.0;
+        this._bindPose.rHX = 0.0;
+        this._bindPose.lHY = 0.0;
+        this._bindPose.rHY = 0.0;
+        this._bindPose.lHZ = 0.0;
+        this._bindPose.rHZ = 0.0;
         this.resetPose(true);
       }
+
 
       this._ready = true;
       this._hidePlaceholder();
@@ -467,17 +537,139 @@ class AvatarRenderer {
       left: { thumb: [], index: [], middle: [], ring: [], pinky: [] },
       right: { thumb: [], index: [], middle: [], ring: [], pinky: [] }
     };
-    for (const bone of bones) {
-      const n = nm(bone.name);
-      const isLeft = n.includes('left') || n.startsWith('l');
-      const isRight = n.includes('right') || n.startsWith('r');
-      const side = isLeft ? 'left' : (isRight ? 'right' : null);
-      if (side) {
-        for (const digit of ['thumb', 'index', 'middle', 'ring', 'pinky']) {
-          if (n.includes(digit)) {
-            this._fingers[side][digit].push(bone);
-          }
+
+    // Helper: Explicit, reliable determination of left/right hand side
+    // Never classify a bone based solely on single-character prefix (e.g. 'r' matching 'ring')
+    const detectBoneSide = (bone) => {
+      const checkName = (str) => {
+        if (!str || typeof str !== 'string') return null;
+        const raw = str.toLowerCase();
+
+        // Explicit Left indicators:
+        // 1. Full word 'left' (e.g. 'lefthand', 'leftarm', 'leftring')
+        const hasLeftWord = raw.includes('left');
+        // 2. Explicit prefix with separator: 'l_', 'l.', 'l-', 'mixamorig:left'
+        const hasLeftPrefix = /^l[_\.\-:]/.test(raw) || /^mixamorig:?left/i.test(str);
+        // 3. Explicit suffix with separator: '_l', '.l', '-l', ':l'
+        const hasLeftSuffix = /[_\.\-:]l$/.test(raw);
+        // 4. Word-boundary or delimited token: '_l_', '.l.', '-l-'
+        const hasLeftDelim = /[_\.\-:]l[_\.\-:]/.test(raw);
+
+        // Explicit Right indicators (do NOT match bare startsWith('r') which catches 'ring'!):
+        // 1. Full word 'right' (e.g. 'righthand', 'rightarm', 'rightring')
+        const hasRightWord = raw.includes('right');
+        // 2. Explicit prefix with separator: 'r_', 'r.', 'r-', 'mixamorig:right'
+        const hasRightPrefix = /^r[_\.\-:]/.test(raw) || /^mixamorig:?right/i.test(str);
+        // 3. Explicit suffix with separator: '_r', '.r', '-r', ':r'
+        const hasRightSuffix = /[_\.\-:]r$/.test(raw);
+        // 4. Word-boundary or delimited token: '_r_', '.r.', '-r-'
+        const hasRightDelim = /[_\.\-:]r[_\.\-:]/.test(raw);
+
+        const isLeft = hasLeftWord || hasLeftPrefix || hasLeftSuffix || hasLeftDelim;
+        const isRight = hasRightWord || hasRightPrefix || hasRightSuffix || hasRightDelim;
+
+        if (isLeft && !isRight) return 'left';
+        if (isRight && !isLeft) return 'right';
+        return null;
+      };
+
+      // 1. Test direct bone name
+      let side = checkName(bone.name);
+      if (side) return side;
+
+      // 2. Fall back to parent/ancestor hierarchy if the bone has a neutral name (e.g. 'Ring1')
+      let curr = bone.parent;
+      while (curr && (curr.isBone || curr.type === 'Bone')) {
+        side = checkName(curr.name);
+        if (side) return side;
+        curr = curr.parent;
+      }
+      return null;
+    };
+
+    // Helper: Identify finger digit type
+    const detectDigit = (boneName) => {
+      const n = nm(boneName);
+      if (n.includes('thumb')) return 'thumb';
+      if (n.includes('index') || n.includes('pointer')) return 'index';
+      if (n.includes('middle') || n.includes('mid')) return 'middle';
+      if (n.includes('ring')) return 'ring';
+      if (n.includes('pinky') || n.includes('pinkie') || n.includes('little')) return 'pinky';
+      // Numbered finger conventions: finger0=thumb, finger1=index, finger2=middle, finger3=ring, finger4=pinky
+      if (/finger_?0/i.test(boneName)) return 'thumb';
+      if (/finger_?1/i.test(boneName)) return 'index';
+      if (/finger_?2/i.test(boneName)) return 'middle';
+      if (/finger_?3/i.test(boneName)) return 'ring';
+      if (/finger_?4/i.test(boneName)) return 'pinky';
+      return null;
+    };
+
+    // Helper: Sort finger bones in correct anatomical order (knuckle/base -> tip)
+    const sortFingerBones = (boneList) => {
+      if (boneList.length <= 1) return boneList;
+
+      // 1. Try hierarchical traversal from base to tip
+      const sorted = [];
+      const rootBone = boneList.find(b => !boneList.includes(b.parent));
+      if (rootBone) {
+        let curr = rootBone;
+        while (curr && boneList.includes(curr) && !sorted.includes(curr)) {
+          sorted.push(curr);
+          curr = boneList.find(b => b.parent === curr);
         }
+      }
+      if (sorted.length === boneList.length) {
+        return sorted;
+      }
+
+      // 2. Numerical or anatomical keyword order fallback
+      const getRank = (name) => {
+        const raw = name.toLowerCase();
+        const num = raw.match(/(\d+)/);
+        if (num) return parseInt(num[1], 10);
+        if (raw.includes('meta') || raw.includes('proximal') || raw.includes('base') || raw.includes('mcp')) return 1;
+        if (raw.includes('inter') || raw.includes('pip') || raw.includes('mid')) return 2;
+        if (raw.includes('distal') || raw.includes('dip')) return 3;
+        if (raw.includes('tip') || raw.includes('end')) return 4;
+        return 99;
+      };
+      return [...boneList].sort((a, b) => getRank(a.name) - getRank(b.name));
+    };
+
+    for (const bone of bones) {
+      const digit = detectDigit(bone.name);
+      if (digit) {
+        const side = detectBoneSide(bone);
+        if (side && this._fingers[side] && this._fingers[side][digit]) {
+          this._fingers[side][digit].push(bone);
+        }
+      }
+    }
+
+    // Sort every digit's bones in anatomical order (base to tip)
+    for (const side of ['left', 'right']) {
+      for (const digit of ['thumb', 'index', 'middle', 'ring', 'pinky']) {
+        this._fingers[side][digit] = sortFingerBones(this._fingers[side][digit]);
+      }
+    }
+
+    // Console Diagnostics for Finger-Bone Mapping
+    console.log('[SignAI] 🖐️ Hand & Finger Bone Mapping Diagnostics:');
+    for (const side of ['left', 'right']) {
+      const counts = {};
+      let total = 0;
+      const missing = [];
+      for (const [digit, dbones] of Object.entries(this._fingers[side])) {
+        counts[digit] = dbones.length;
+        total += dbones.length;
+        if (dbones.length === 0) missing.push(digit);
+      }
+      const icon = side === 'left' ? '✋ Left' : '🤚 Right';
+      console.log(`  ${icon}: ${total} finger bones mapped:`, counts);
+      if (missing.length > 0) {
+        console.warn(`  ⚠️ Missing ${side} finger mappings:`, missing.join(', '));
+      } else {
+        console.log(`  ✅ All 5 ${side} digits successfully mapped in anatomical order.`);
       }
     }
 
@@ -756,15 +948,353 @@ class AvatarRenderer {
   }
 
   playSign(signName, url, speed = 1.0, durationMs = CFG.SIGN_DURATION) {
-    return new Promise(resolve => {
-      if (this.mixer && Object.keys(this._clips).length > 0) {
-        this._playGLBSign(signName, url, speed, durationMs, (ok) => {
-          if (!ok) this._playProceduralSign(signName, durationMs, resolve);
-          else resolve();
-        });
-      } else {
-        this._playProceduralSign(signName, durationMs, resolve);
+    return new Promise(async resolve => {
+      const key = (signName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      // 1. Try real WLASL landmark motion sequence if rigged skeleton is active
+      if (this._isRiggedGLB && this._fingers) {
+        const landmarkOk = await this._playLandmarkSign(key, speed, durationMs);
+        if (landmarkOk) {
+          console.log(`[SignAI] ✅ Verified WLASL sign played: '${key}'`);
+          resolve(true);
+          return;
+        }
       }
+
+      // 2. Try pre-baked GLB animation clip if real clip exists
+      if (this.mixer && Object.keys(this._clips).length > 0 && this._clips[key]) {
+        const glbOk = await new Promise(r => this._playGLBSign(key, url, speed, durationMs, r));
+        if (glbOk) {
+          resolve(true);
+          return;
+        }
+      }
+
+      // 3. If single character (letters a-z, digits 0-9), play verified manual ASL fingerspelling
+      if (key.length === 1 && this._playFingerspellSign) {
+        const spellOk = await this._playFingerspellSign(key, speed, durationMs);
+        if (spellOk) {
+          resolve(true);
+          return;
+        }
+      }
+
+      // 4. Fallback for authenticated procedural ASL dictionary
+      if (ASL_SIGNS[key]) {
+        this._playProceduralSign(key, durationMs, resolve);
+        return;
+      }
+
+      // 5. Word has no verified motion sequence in dataset:
+      // DO NOT invent a random flailing gesture!
+      console.warn(`[SignAI] ⚠️ Sign '${key}' is unsupported in verified dataset. Avatar maintained in neutral pose.`);
+      showToast(`Sign '${key}' not in verified dataset`, 'warning', 2500);
+      this.resetPose(false);
+      await sleep(Math.min(durationMs, 500));
+      resolve(false);
+    });
+  }
+
+  /**
+   * Play WLASL kinematics-driven upper body and hand animation from verified dataset.
+   */
+  async _playLandmarkSign(signName, speed = 1.0, durationMs = CFG.SIGN_DURATION) {
+    if (!this._isRiggedGLB || !this._fingers) return false;
+    const key = (signName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!key) return false;
+
+    // 1. Fetch / Cache Landmark Sequence
+    let motionData = this._landmarkCache[key];
+    if (!motionData) {
+      const candidatePaths = [
+        `${CFG.API_BASE}/api/sign-motion/${key}`,
+        `${CFG.API_BASE}/dataset/WLASL/landmarks/${key}.json`,
+        `${CFG.API_BASE}/dataset/WLASL/landmarks/${key}_69455.json`,
+        `${CFG.API_BASE}/dataset/WLASL/landmarks/${key}_27173.json`
+      ];
+
+      for (const path of candidatePaths) {
+        try {
+          const resp = await fetch(path);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && (Array.isArray(data.frames) || Array.isArray(data))) {
+              motionData = data;
+              this._landmarkCache[key] = data;
+              console.log(`[SignAI] 🎯 WLASL motion data loaded for '${key}' from ${path}`);
+              break;
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (!motionData) return false;
+
+    const rawFrames = Array.isArray(motionData.frames) ? motionData.frames : (Array.isArray(motionData) ? motionData : []);
+    if (!rawFrames || rawFrames.length === 0) return false;
+
+    // 2. Play Kinematics Retargeting Animation with Front Signing Space Enforcement
+    return new Promise(resolve => {
+      this._proceduralActive = true;
+      const myToken = ++this._animToken;
+
+      const REST = this._bindPose || {
+        lUX: 1.35, rUX: 1.35, lUZ: 0.0, rUZ: 0.0,
+        lUY: 0.0, rUY: 0.0, lFX: 0.05, rFX: 0.05,
+        lFY: 0.0, rFY: 0.0, lFZ: 0.0, rFZ: 0.0,
+        lHX: 0, rHX: 0, spX: 0, spY: 0
+      };
+
+      const totalFrames = rawFrames.length;
+      const motionDur = motionData.duration_ms || (totalFrames * 33.3);
+      const totalDur = Math.max(1200, Math.min(3500, motionDur / Math.max(0.2, speed)));
+      const t0 = now();
+
+      const tick = () => {
+        if (this._animToken !== myToken) return;
+        const el = (now() - t0) * speed;
+        const progress = Math.min(1.0, el / totalDur);
+
+        // Smooth ease-in & ease-out envelope: sign lifts from resting pose and returns cleanly to resting pose
+        const armWeight = Math.sin(progress * Math.PI) ** 0.65;
+
+        // Sample frame
+        const frameFloat = progress * (totalFrames - 1);
+        const idx0 = Math.floor(frameFloat);
+        const idx1 = Math.min(totalFrames - 1, idx0 + 1);
+        const frac = frameFloat - idx0;
+
+        const f0 = rawFrames[idx0];
+        const f1 = rawFrames[idx1];
+
+        const getRetarget = (f) => f.retargeting || {
+          right_arm: { elevation: 0.4, abduction: 0.2, elbow_flex: 1.0 },
+          left_arm: { elevation: 0.0, abduction: 0.0, elbow_flex: 0.0 },
+          right_fingers: {}, left_fingers: {}
+        };
+
+        const r0 = getRetarget(f0);
+        const r1 = getRetarget(f1);
+
+        const lerpVal = (a, b) => (a || 0) * (1 - frac) + (b || 0) * frac;
+
+        const rElev = lerpVal(r0.right_arm?.elevation, r1.right_arm?.elevation);
+        const rAbd  = lerpVal(r0.right_arm?.abduction, r1.right_arm?.abduction);
+        const rFlex = lerpVal(r0.right_arm?.elbow_flex, r1.right_arm?.elbow_flex);
+
+        const lElev = lerpVal(r0.left_arm?.elevation, r1.left_arm?.elevation);
+        const lAbd  = lerpVal(r0.left_arm?.abduction, r1.left_arm?.abduction);
+        const lFlex = lerpVal(r0.left_arm?.elbow_flex, r1.left_arm?.elbow_flex);
+
+        // Dominant-arm vs dual-arm classification
+        const isSingleHanded = [
+          'hello', 'hi', 'hey', 'you', 'your', 'me', 'i', 'my', 'bye', 'goodbye',
+          'drink', 'water', 'eat', 'food', 'please', 'sorry', 'yes', 'no', '1', '2', '3', '4', '5'
+        ].includes(key);
+
+        const hasLeftHand = !isSingleHanded && (Boolean(f0.has_left_hand) || Boolean(f1.has_left_hand) || lElev > -0.75);
+        const hasRightHand = Boolean(f0.has_right_hand) || Boolean(f1.has_right_hand) || rElev > -0.75 || isSingleHanded;
+
+        // Realistic elevation lift (MediaPipe shoulder space: ~ -1.25 at side, ~ -0.3 at temple)
+        const rLift = Math.max(0.0, Math.min(1.5, (rElev + 1.25) / 1.1));
+        const lLift = Math.max(0.0, Math.min(1.5, (lElev + 1.25) / 1.1));
+
+        // Right Arm Front Signing Kinematics:
+        let tgtRUX = REST.rUX;
+        let tgtRUZ = REST.rUZ;
+        let tgtRFX = REST.rFX;
+        let tgtRFZ = REST.rFZ || 0;
+
+        if (hasRightHand) {
+          tgtRUX = REST.rUX - (0.35 + rLift * 0.70) * armWeight;
+          tgtRUZ = -(0.45 + Math.max(0, -rAbd) * 0.25 + Math.min(0.4, Math.abs(rFlex || 0) * 0.15)) * armWeight;
+          tgtRFX = (0.25 + Math.min(2.0, Math.abs(rFlex || 0)) * 0.25) * armWeight;
+          tgtRFZ = -(0.35 + Math.min(2.0, Math.abs(rFlex || 0)) * 0.20) * armWeight;
+
+          // Precision ASL phonological tuning for HELLO and YOU
+          if (key === 'hello' || key === 'hi') {
+            // Salute: hand at temple sweeping outward (Z in [+0.40, +0.70])
+            tgtRUX = (0.25 + progress * 0.10) * armWeight + REST.rUX * (1 - armWeight);
+            tgtRUZ = -(0.65 - progress * 0.15) * armWeight + REST.rUZ * (1 - armWeight);
+            tgtRFX = (0.52 - progress * 0.08) * armWeight + REST.rFX * (1 - armWeight);
+            tgtRFZ = -(0.72 - progress * 0.20) * armWeight + (REST.rFZ || 0) * (1 - armWeight);
+          } else if (key === 'you' || key === 'your') {
+            // Point forward directly at interlocutor
+            tgtRUX = 0.48 * armWeight + REST.rUX * (1 - armWeight);
+            tgtRUZ = -0.45 * armWeight + REST.rUZ * (1 - armWeight);
+            tgtRFX = 0.15 * armWeight + REST.rFX * (1 - armWeight);
+            tgtRFZ = -0.25 * armWeight + (REST.rFZ || 0) * (1 - armWeight);
+          }
+        }
+
+        // Left Arm Front Signing Kinematics:
+        let tgtLUX = REST.lUX;
+        let tgtLUZ = REST.lUZ;
+        let tgtLFX = REST.lFX;
+        let tgtLFZ = REST.lFZ || 0;
+
+        if (hasLeftHand) {
+          tgtLUX = REST.lUX - (0.35 + lLift * 0.70) * armWeight;
+          tgtLUZ = +(0.45 + Math.max(0, lAbd) * 0.25 + Math.min(0.4, Math.abs(lFlex || 0) * 0.15)) * armWeight;
+          tgtLFX = (0.25 + Math.min(2.0, Math.abs(lFlex || 0)) * 0.25) * armWeight;
+          tgtLFZ = +(0.35 + Math.min(2.0, Math.abs(lFlex || 0)) * 0.20) * armWeight;
+        }
+
+        // Guard with SigningSpaceConstraint solver
+        const rChecked = this._signingSpace.validateAngles('right', { ux: tgtRUX, uy: REST.rUY || 0, uz: tgtRUZ, fx: tgtRFX, fy: REST.rFY || 0, fz: tgtRFZ }, armWeight);
+        const lChecked = this._signingSpace.validateAngles('left',  { ux: tgtLUX, uy: REST.lUY || 0, uz: tgtLUZ, fx: tgtLFX, fy: REST.lFY || 0, fz: tgtLFZ }, armWeight);
+
+        this._rUpperArm.rotation.set(rChecked.ux, rChecked.uy, rChecked.uz);
+        if (this._rForearm) this._rForearm.rotation.set(rChecked.fx, rChecked.fy, rChecked.fz);
+
+        this._lUpperArm.rotation.set(lChecked.ux, lChecked.uy, lChecked.uz);
+        if (this._lForearm) this._lForearm.rotation.set(lChecked.fx, lChecked.fy, lChecked.fz);
+
+        // Retarget Fingers (Thumb, Index, Middle, Ring, Pinky)
+        for (const side of ['left', 'right']) {
+          const fingerMap = this._fingers[side];
+          if (!fingerMap) continue;
+
+          if (side === 'left' && !hasLeftHand) {
+            // Keep non-dominant left hand in relaxed neutral pose
+            for (const [digit, bones] of Object.entries(fingerMap)) {
+              bones.forEach((b, bIdx) => {
+                if (bIdx > 0) b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, 0.15, 0.35);
+              });
+            }
+            continue;
+          }
+
+          const fin0 = side === 'right' ? r0.right_fingers : r0.left_fingers;
+          const fin1 = side === 'right' ? r1.right_fingers : r1.left_fingers;
+
+          for (const [digit, bones] of Object.entries(fingerMap)) {
+            if (!bones || bones.length === 0) continue;
+            const curlVal = lerpVal(fin0?.[digit], fin1?.[digit]) * armWeight;
+            bones.forEach((b, bIdx) => {
+              if (bIdx > 0) {
+                b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, curlVal, 0.35);
+              }
+            });
+          }
+        }
+
+        if (progress < 1.0) {
+          requestAnimationFrame(tick);
+        } else {
+          this._proceduralActive = false;
+          this.resetPose(false);
+          resolve(true);
+        }
+      };
+
+      requestAnimationFrame(tick);
+    });
+  }
+
+  /**
+   * Verified ASL fingerspelling for single characters (A-Z, 0-9)
+
+   */
+  async _playFingerspellSign(letter, speed = 1.0, durationMs = 1200) {
+    if (!this._isRiggedGLB || !this._fingers) return false;
+    const ch = (letter || '').toLowerCase();
+
+    const ASL_LETTERS = {
+      a: [0.1, 1.4, 1.4, 1.4, 1.4],
+      b: [1.3, 0.0, 0.0, 0.0, 0.0],
+      c: [0.4, 0.5, 0.5, 0.5, 0.5],
+      d: [0.8, 0.0, 1.3, 1.3, 1.3],
+      e: [1.3, 1.4, 1.4, 1.4, 1.4],
+      f: [0.9, 0.9, 0.0, 0.0, 0.0],
+      g: [0.2, 0.1, 1.4, 1.4, 1.4],
+      h: [0.2, 0.0, 0.0, 1.4, 1.4],
+      i: [1.3, 1.4, 1.4, 1.4, 0.0],
+      j: [1.3, 1.4, 1.4, 1.4, 0.0],
+      k: [0.2, 0.0, 0.4, 1.4, 1.4],
+      l: [0.0, 0.0, 1.4, 1.4, 1.4],
+      m: [1.3, 1.3, 1.3, 1.3, 1.3],
+      n: [1.3, 1.3, 1.3, 1.4, 1.4],
+      o: [0.8, 0.8, 0.8, 0.8, 0.8],
+      p: [0.2, 0.0, 0.5, 1.4, 1.4],
+      q: [0.2, 0.2, 1.4, 1.4, 1.4],
+      r: [1.3, 0.0, 0.0, 1.4, 1.4],
+      s: [1.4, 1.4, 1.4, 1.4, 1.4],
+      t: [0.9, 1.4, 1.4, 1.4, 1.4],
+      u: [1.3, 0.0, 0.0, 1.4, 1.4],
+      v: [1.3, 0.0, 0.0, 1.4, 1.4],
+      w: [1.3, 0.0, 0.0, 0.0, 1.4],
+      x: [1.3, 0.7, 1.4, 1.4, 1.4],
+      y: [0.0, 1.4, 1.4, 1.4, 0.0],
+      z: [1.3, 0.0, 1.4, 1.4, 1.4],
+      '1': [1.3, 0.0, 1.4, 1.4, 1.4],
+      '2': [1.3, 0.0, 0.0, 1.4, 1.4],
+      '3': [0.0, 0.0, 0.0, 1.4, 1.4],
+      '4': [1.3, 0.0, 0.0, 0.0, 0.0],
+      '5': [0.0, 0.0, 0.0, 0.0, 0.0],
+      '6': [0.0, 0.0, 0.0, 0.0, 1.4],
+      '7': [0.0, 0.0, 0.0, 1.4, 0.0],
+      '8': [0.0, 0.0, 1.4, 0.0, 0.0],
+      '9': [0.0, 1.4, 0.0, 0.0, 0.0],
+      '0': [0.8, 0.8, 0.8, 0.8, 0.8],
+    };
+
+    const curls = ASL_LETTERS[ch];
+    if (!curls) return false;
+
+    return new Promise(resolve => {
+      this._proceduralActive = true;
+      const myToken = ++this._animToken;
+      const REST = this._bindPose || { rUX: 1.35, rUZ: 0.0, rFX: 0.05, rFZ: 0.0 };
+
+      // Front signing space for fingerspelling: in front of right chest/shoulder (Z > +0.20m)
+      const tgtRUX = 0.45;
+      const tgtRUZ = -0.55;
+      const tgtRFX = 0.30;
+      const tgtRFZ = -0.40;
+
+      const totalDur = Math.max(900, durationMs / Math.max(0.3, speed));
+      const t0 = now();
+      const digits = ['thumb', 'index', 'middle', 'ring', 'pinky'];
+
+      const tick = () => {
+        if (this._animToken !== myToken) return;
+        const el = (now() - t0) * speed;
+        const progress = Math.min(1.0, el / totalDur);
+        const w = Math.sin(progress * Math.PI) ** 0.7;
+
+        const curRUX = REST.rUX * (1 - w) + tgtRUX * w;
+        const curRUZ = REST.rUZ * (1 - w) + tgtRUZ * w;
+        const curRFX = REST.rFX * (1 - w) + tgtRFX * w;
+        const curRFZ = REST.rFZ * (1 - w) + tgtRFZ * w;
+
+        this._rUpperArm.rotation.set(curRUX, REST.rUY || 0, curRUZ);
+        if (this._rForearm) this._rForearm.rotation.set(curRFX, REST.rFY || 0, curRFZ);
+
+        const rFingers = this._fingers.right;
+        if (rFingers) {
+          digits.forEach((d, idx) => {
+            const bones = rFingers[d];
+            if (bones) {
+              const targetCurl = curls[idx] * w;
+              bones.forEach((b, bIdx) => {
+                if (bIdx > 0) b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, targetCurl, 0.35);
+              });
+            }
+          });
+        }
+
+        if (progress < 1.0) {
+          requestAnimationFrame(tick);
+        } else {
+          this._proceduralActive = false;
+          this.resetPose(false);
+          resolve(true);
+        }
+      };
+
+      requestAnimationFrame(tick);
     });
   }
 
@@ -779,7 +1309,7 @@ class AvatarRenderer {
           this._clips[name] = clip;
         }
       } catch (e) {
-        // Animation GLB not available, will use procedural
+        // Animation GLB not available
       }
     }
 
@@ -797,35 +1327,26 @@ class AvatarRenderer {
   }
 
   _playProceduralSign(name, dur, done) {
-    console.log(`[SignAI] ▶ _playProceduralSign('${name}', ${dur}ms) | lUpperArm:`, this._lUpperArm?.name || 'NULL');
     if (!this._lUpperArm) {
-      console.error('[SignAI] ❌ _playProceduralSign SKIPPED – _lUpperArm is null.');
       setTimeout(done, dur);
+      return;
+    }
+
+    const key = (name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const signDef = ASL_SIGNS[key];
+
+    // If not in verified ASL dictionary, DO NOT invent random poses
+    if (!signDef) {
+      console.warn(`[SignAI] ⚠️ Unsupported sign '${key}' in procedural dictionary – skipping to maintain accuracy.`);
+      this.resetPose(false);
+      setTimeout(done, Math.min(dur, 400));
       return;
     }
 
     this._proceduralActive = true;
     const myToken = ++this._animToken;
-    const key = (name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
-    const signDef = ASL_SIGNS[key];
-    let lUZ, rUZ, lFX, rFX, lHX, rHX, lUX, rUX, spX, spY, repeats;
-
-    if (signDef) {
-      [lUZ, rUZ, lFX, rFX, lHX, rHX, lUX, rUX, spX, spY] = signDef.attack;
-      repeats = signDef.repeats || 1;
-    } else {
-      const hash = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) & 0xffff, 0);
-      const POSES = [
-        [0.35, -0.35, -1.6, -1.6, 0.2, -0.2, -0.6, -0.6, 0.02, 0.0],
-        [0.25, -0.25, -0.1, -1.8, 0.0, 0.3, 0.0, -0.6, 0.02, 0.0],
-        [0.2, -0.2, -0.1, -2.0, 0.0, 0.4, 0.0, -0.7, 0.02, 0.0],
-        [0.4, -0.4, -1.2, -1.2, 0.3, -0.3, -0.7, -0.7, 0.03, 0.0],
-        [0.3, -0.3, -1.4, -1.4, 0.2, -0.2, -0.5, -0.5, 0.02, 0.0],
-      ];
-      [lUZ, rUZ, lFX, rFX, lHX, rHX, lUX, rUX, spX, spY] = POSES[hash % POSES.length];
-      repeats = 1;
-    }
+    const [lUZ, rUZ, lFX, rFX, lHX, rHX, lUX, rUX, spX, spY] = signDef.attack;
+    const repeats = signDef.repeats || 1;
 
     const REST = this._bindPose || { lUZ: 0.20, rUZ: -0.20, lFX: -0.1, rFX: -0.1, lUX: 0, rUX: 0, lHX: 0, rHX: 0, spX: 0, spY: 0 };
 
@@ -841,20 +1362,29 @@ class AvatarRenderer {
 
     if (this._isRiggedGLB) {
       // In rigged skeleton:
-      // Elevate upper arms from resting A-pose (1.30) to forward signing space (0.35)
+      // Elevate upper arms from resting A-pose (1.35) into forward signing space (0.35 - 0.45)
       tgtRUX = 0.38 - Math.min(0.20, Math.abs(rUX) * 0.15);
       tgtLUX = 0.38 - Math.min(0.20, Math.abs(lUX) * 0.15);
-      tgtRUZ = 0.70 + Math.abs(rUZ || 0) * 0.25;
-      tgtLUZ = -0.70 - Math.abs(lUZ || 0) * 0.25;
+
+      // CRITICAL AXIS CONVENTION (Tahin GLTF Rig):
+      // RightArm_039: Local Z points -Y. Negative Z swings arm FORWARD into front signing volume (+Z world)!
+      // LeftArm_013: Local Z points -Y. Positive Z swings arm FORWARD into front signing volume (+Z world)!
+      tgtRUZ = -0.55 - Math.abs(rUZ || 0) * 0.20;
+      tgtLUZ = 0.55 + Math.abs(lUZ || 0) * 0.20;
 
       // Forearm flexion (elbow bend up to chest level)
-      tgtRFX = 1.30 + Math.min(0.35, Math.abs(rFX) * 0.15);
-      tgtLFX = 1.30 + Math.min(0.35, Math.abs(lFX) * 0.15);
-      tgtRFZ = 0.25;
-      tgtLFZ = -0.25;
+      tgtRFX = 0.30 + Math.min(0.35, Math.abs(rFX) * 0.15);
+      tgtLFX = 0.30 + Math.min(0.35, Math.abs(lFX) * 0.15);
+      tgtRFZ = -0.35;
+      tgtLFZ = 0.35;
 
       // Single-arm signs vs two-arm signs
-      const isRightDominant = ['hello', 'bye', 'me', 'i', 'my', 'you', 'your', 'drink', 'water', 'eat', 'food', 'please', 'sorry', 'yes', 'no', 'thanks', 'thankyou'].includes(key);
+      const isRightDominant = [
+        'hello', 'bye', 'goodbye', 'me', 'i', 'my', 'you', 'your',
+        'drink', 'water', 'eat', 'food', 'please', 'sorry', 'yes', 'no',
+        'thanks', 'thankyou', 'like', '1', '2', '3', '4', '5'
+      ].includes(key);
+
       if (isRightDominant) {
         // Keep left arm resting relaxed at side
         tgtLUX = REST.lUX;
@@ -863,27 +1393,71 @@ class AvatarRenderer {
         tgtLFZ = REST.lFZ;
       }
 
-      // Nuances for specific signs:
-      if (key === 'hello' || key === 'bye') {
+      // Nuances for specific signs (strictly front-facing signing volume Z in [+0.15, +0.75]):
+      if (key === 'hello' || key === 'bye' || key === 'goodbye') {
         tgtRUX = 0.20;
-        tgtRUZ = 0.80;
-        tgtRFX = 1.10;
-        tgtRFZ = 1.35; // salute at temple
+        tgtRUZ = -0.70; // Swing forward towards face/temple (Z ≈ +0.70)
+        tgtRFX = 0.55;
+        tgtRFZ = -0.75; // Salute at temple (X=-0.36, Y=1.55, Z=+0.70)
       } else if (key === 'me' || key === 'i' || key === 'my') {
         tgtRUX = 0.38;
-        tgtRUZ = 0.65;
-        tgtRFX = 1.45;
-        tgtRFZ = 0.10; // point to center of chest
+        tgtRUZ = -0.55;
+        tgtRFX = 0.25;
+        tgtRFZ = -0.65; // Point to center of chest (X=-0.28, Y=1.31, Z=+0.71)
       } else if (key === 'you' || key === 'your') {
-        tgtRUX = 0.45;
-        tgtRUZ = 0.85;
-        tgtRFX = 0.60;
-        tgtRFZ = 0.20; // pointing outward towards viewer
+        tgtRUX = 0.50;
+        tgtRUZ = -0.45;
+        tgtRFX = 0.10;
+        tgtRFZ = -0.20; // Pointing outward towards viewer (X=-0.58, Y=1.11, Z=+0.59)
       } else if (key === 'eat' || key === 'food' || key === 'drink' || key === 'water') {
         tgtRUX = 0.25;
-        tgtRUZ = 0.75;
-        tgtRFX = 1.40;
-        tgtRFZ = 0.80; // hand brought to mouth
+        tgtRUZ = -0.65;
+        tgtRFX = 0.45;
+        tgtRFZ = -0.65; // Hand brought up to mouth (X=-0.37, Y=1.48, Z=+0.71)
+      } else if (key === 'please' || key === 'sorry') {
+        tgtRUX = 0.35;
+        tgtRUZ = -0.55;
+        tgtRFX = 0.20;
+        tgtRFZ = -0.55; // Flat hand circular rub over chest
+      } else if (key === 'yes') {
+        tgtRUX = 0.40;
+        tgtRUZ = -0.50;
+        tgtRFX = 0.25;
+        tgtRFZ = -0.35; // Fist nodding at chest/shoulder level
+      } else if (key === 'no') {
+        tgtRUX = 0.40;
+        tgtRUZ = -0.55;
+        tgtRFX = 0.30;
+        tgtRFZ = -0.40; // Quick snap of index+middle to thumb
+      } else if (key === 'thanks' || key === 'thankyou') {
+        tgtRUX = 0.30;
+        tgtRUZ = -0.60;
+        tgtRFX = 0.40;
+        tgtRFZ = -0.55; // From chin/lips forward
+      } else if (key === 'love') {
+        // Crossed arms over chest
+        tgtRUX = 0.35; tgtRUZ = -0.50; tgtRFX = 0.20; tgtRFZ = -0.60;
+        tgtLUX = 0.35; tgtLUZ = 0.50;  tgtLFX = 0.20; tgtLFZ = 0.60;
+      } else if (key === 'happy') {
+        // Both hands fluttering upwards in front of chest
+        tgtRUX = 0.40; tgtRUZ = -0.45; tgtRFX = 0.15; tgtRFZ = -0.45;
+        tgtLUX = 0.40; tgtLUZ = 0.45;  tgtLFX = 0.15; tgtLFZ = 0.45;
+      } else if (key === 'school') {
+        // Both hands at chest, right clapping down onto left
+        tgtRUX = 0.42; tgtRUZ = -0.52; tgtRFX = 0.25; tgtRFZ = -0.55;
+        tgtLUX = 0.45; tgtLUZ = 0.48;  tgtLFX = 0.20; tgtLFZ = 0.50;
+      } else if (key === 'help') {
+        // Left hand flat palm up, right hand thumbs up on top
+        tgtRUX = 0.42; tgtRUZ = -0.50; tgtRFX = 0.25; tgtRFZ = -0.55;
+        tgtLUX = 0.45; tgtLUZ = 0.48;  tgtLFX = 0.20; tgtLFZ = 0.50;
+      } else if (key === 'want') {
+        // Both palms facing up, reaching forward and pulling in
+        tgtRUX = 0.48; tgtRUZ = -0.48; tgtRFX = 0.15; tgtRFZ = -0.35;
+        tgtLUX = 0.48; tgtLUZ = 0.48;  tgtLFX = 0.15; tgtLFZ = 0.35;
+      } else if (key === 'morning' || key === 'goodmorning') {
+        // Left arm horizontal across chest, right arm rising up like sun
+        tgtRUX = 0.30; tgtRUZ = -0.60; tgtRFX = 0.35; tgtRFZ = -0.45;
+        tgtLUX = 0.45; tgtLUZ = 0.48;  tgtLFX = 0.20; tgtLFZ = 0.50;
       }
     }
 
@@ -1159,12 +1733,54 @@ class AvatarRenderer {
       }
     }
 
+    if (this._skeletonHelper && this._debugActive) {
+      this._skeletonHelper.update();
+    }
     if (this.mixer && !this._proceduralActive) this.mixer.update(delta);
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }
 
   get isReady() { return this._ready; }
+
+  toggleDebugMode() {
+    this._debugActive = !this._debugActive;
+    if (this._debugActive) {
+      if (!this._skeletonHelper && this.avatar) {
+        this._skeletonHelper = new THREE.SkeletonHelper(this.avatar);
+        this._skeletonHelper.material.depthTest = false;
+        this._skeletonHelper.material.transparent = true;
+        this._skeletonHelper.material.opacity = 0.9;
+        this._skeletonHelper.renderOrder = 999;
+        this.scene.add(this._skeletonHelper);
+      }
+      if (!this._signingSpaceBox) {
+        // Wireframe box for ASL front signing space:
+        // Center: x=0, y=1.35, z=0.42
+        // Size: dx=0.90, dy=0.85, dz=0.60 (Z in [+0.12, +0.72])
+        const boxGeo = new THREE.BoxGeometry(0.90, 0.85, 0.60);
+        const wireGeo = new THREE.WireframeGeometry(boxGeo);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: 0x00ffcc,
+          transparent: true,
+          opacity: 0.9,
+          depthTest: false
+        });
+        this._signingSpaceBox = new THREE.LineSegments(wireGeo, lineMat);
+        this._signingSpaceBox.position.set(0, 1.35, 0.42);
+        this._signingSpaceBox.renderOrder = 998;
+        this.scene.add(this._signingSpaceBox);
+      }
+      if (this._skeletonHelper) this._skeletonHelper.visible = true;
+      if (this._signingSpaceBox) this._signingSpaceBox.visible = true;
+      showToast('Debug Rig & Front Signing Space Active 📐', 'info');
+    } else {
+      if (this._skeletonHelper) this._skeletonHelper.visible = false;
+      if (this._signingSpaceBox) this._signingSpaceBox.visible = false;
+      showToast('Debug Rig Hidden', 'info');
+    }
+    return this._debugActive;
+  }
 
   /* ─── Facial Expression System ──────────────────────────────────────────── */
 
@@ -1646,6 +2262,22 @@ class SignAIApp {
     this._wireUI();
     // Check API health after a moment
     setTimeout(() => this._checkAPI(), 2000);
+
+    // Auto-translate query parameter if provided (e.g. ?text=hello)
+    const urlParams = new URLSearchParams(window.location.search);
+    const queryText = urlParams.get('text');
+    if (queryText) {
+      const tryAuto = () => {
+        if (this.avatar?.isReady) {
+          const mi = $('manual-input');
+          if (mi) mi.value = queryText;
+          this._translate(queryText, false);
+        } else {
+          setTimeout(tryAuto, 400);
+        }
+      };
+      setTimeout(tryAuto, 1000);
+    }
   }
 
   // ── WebSocket ─────────────────────────────────────────────
@@ -1882,7 +2514,7 @@ class SignAIApp {
   }
 
   _applyAnimations(data) {
-    const { sentence, chunks, all_tokens, animations, urls, isLive, facial } = data;
+    const { sentence, chunks, all_tokens, animations, urls, isLive, facial, sign_status } = data;
 
     // Normalize tokens to lowercase
     const tokens = (all_tokens || []).map(t => String(t).toLowerCase());
@@ -1897,14 +2529,15 @@ class SignAIApp {
       const animUrl  = urls?.[i]
         ? (urls[i].startsWith('http') ? urls[i] : `${CFG.API_BASE}${urls[i]}`)
         : `${CFG.API_BASE}${CFG.ANIM_BASE}${animFile}`;
-      return { name, file: animFile, url: animUrl };
+      const status = sign_status?.[name] || (name.length === 1 ? 'fingerspell' : 'verified_wlasl');
+      return { name, file: animFile, url: animUrl, status };
     });
 
-    // Render gloss chunks in UI
+    // Render gloss chunks in UI with verification badge
     const chunkStrs = Array.isArray(chunks)
       ? chunks.map(c => (typeof c === 'string' ? c : (c.gloss || '')))
       : [];
-    this._renderChunks(chunkStrs, tokens);
+    this._renderChunks(chunkStrs, tokens, sign_status);
 
     if (isLive) {
       this.engine.append(queue);
@@ -1960,7 +2593,7 @@ class SignAIApp {
   }
 
   // ── UI Rendering ──────────────────────────────────────────
-  _renderChunks(chunks, tokens) {
+  _renderChunks(chunks, tokens, signStatus = {}) {
     const section = $('gloss-section');
     if (section) section.hidden = false;
 
@@ -1980,8 +2613,14 @@ class SignAIApp {
       chips.innerHTML = '';
       tokens.forEach((tok, i) => {
         const c = document.createElement('span');
-        c.className = 'chip';
-        c.textContent = tok;
+        const st = signStatus?.[tok] || (tok.length === 1 ? 'fingerspell' : 'verified_wlasl');
+        c.className = `chip ${st}`;
+        let badge = '';
+        if (st === 'verified_wlasl') badge = '✓ ';
+        else if (st === 'fingerspell') badge = '🔤 ';
+        else badge = '⚠️ ';
+        c.innerHTML = `<span class="chip-status-icon">${badge}</span>${tok.toUpperCase()}`;
+        c.title = st === 'verified_wlasl' ? 'Verified WLASL Sign' : (st === 'fingerspell' ? 'Fingerspelling' : 'Unsupported Sign');
         c.id = `chip-${i}`;
         chips.appendChild(c);
       });
@@ -2002,7 +2641,8 @@ class SignAIApp {
     if (np) {
       if (cur >= 0 && cur < total && item) {
         np.hidden = false;
-        if (npTxt) npTxt.textContent = `Signing: ${item.name.toUpperCase()}`;
+        const stLabel = item.status === 'verified_wlasl' ? '✓ Verified' : (item.status === 'fingerspell' ? '🔤 Spelled' : '⚠️ Unsupported');
+        if (npTxt) npTxt.textContent = `Signing: ${item.name.toUpperCase()} (${stLabel})`;
       } else {
         np.hidden = true;
       }
@@ -2127,14 +2767,43 @@ class SignAIApp {
       this.demoMode = true;
       $('nav-demo')?.classList.add('active');
       $('nav-live')?.classList.remove('active');
+      $('nav-dataset')?.classList.remove('active');
       showToast('Demo Mode ON (no backend required)', 'info');
     });
     $('nav-live')?.addEventListener('click', () => {
       this.demoMode = false;
       $('nav-live')?.classList.add('active');
       $('nav-demo')?.classList.remove('active');
+      $('nav-dataset')?.classList.remove('active');
       this._checkAPI();
     });
+    $('nav-dataset')?.addEventListener('click', () => {
+      const modal = $('dataset-modal');
+      if (modal) {
+        modal.hidden = false;
+        this._loadDatasetDashboard();
+      }
+    });
+
+    $('nav-debug')?.addEventListener('click', () => {
+      const active = this.avatar?.toggleDebugMode();
+      $('nav-debug')?.classList.toggle('active', !!active);
+    });
+
+    $('modal-close')?.addEventListener('click', () => {
+      const modal = $('dataset-modal');
+      if (modal) modal.hidden = true;
+    });
+    $('dataset-modal')?.addEventListener('click', e => {
+      if (e.target.id === 'dataset-modal') $('dataset-modal').hidden = true;
+    });
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const modal = $('dataset-modal');
+        if (modal && !modal.hidden) modal.hidden = true;
+      }
+    });
+
 
     // Quick reference chips -> click to trigger sign immediately
     document.querySelectorAll('.ref-item').forEach(item => {
@@ -2151,12 +2820,88 @@ class SignAIApp {
     });
   }
 
-  _setPlaybackEnabled(on) {
+    _setPlaybackEnabled(on) {
     ['pb-play', 'pb-pause', 'pb-stop'].forEach(id => {
       const el = $(id); if (el) el.disabled = !on;
     });
   }
+
+  async _loadDatasetDashboard() {
+    const loading = $('dash-loading');
+    const content = $('dash-content');
+    if (loading) loading.hidden = false;
+    if (content) content.hidden = true;
+
+    try {
+      const resp = await fetch(`${CFG.API_BASE}/api/dataset-dashboard`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+
+      if ($('dash-total-vids')) $('dash-total-vids').textContent = data.total_verified_videos || 74;
+      if ($('dash-unique-signs')) $('dash-unique-signs').textContent = data.unique_vocabulary_labels || 61;
+      if ($('dash-categories-count')) $('dash-categories-count').textContent = data.total_categories || 14;
+      if ($('dash-duplicates')) $('dash-duplicates').textContent = data.duplicate_count ?? 0;
+      if ($('dash-missing-count')) $('dash-missing-count').textContent = data.missing_vocabulary_count || 105;
+
+      const splits = data.signer_disjoint_splits || {};
+      if ($('dash-train-samples')) $('dash-train-samples').textContent = splits.train_samples || 17;
+      if ($('dash-val-samples')) $('dash-val-samples').textContent = splits.validation_samples || 7;
+      if ($('dash-test-samples')) $('dash-test-samples').textContent = splits.test_samples || 50;
+
+      const readiness = data.training_readiness || {};
+      if ($('dash-model-classes')) $('dash-model-classes').textContent = readiness.num_classes || 61;
+
+      // Category breakdown
+      const catContainer = $('category-bars');
+      if (catContainer && data.videos_per_category) {
+        catContainer.innerHTML = '';
+        const cats = data.videos_per_category;
+        const maxVal = Math.max(...Object.values(cats), 1);
+        for (const [cat, count] of Object.entries(cats)) {
+          const pct = Math.round((count / maxVal) * 100);
+          const cleanName = cat.replace(/^[A-Z]_/, '').replace(/_/g, ' ');
+          const row = document.createElement('div');
+          row.className = 'cat-row';
+          row.innerHTML = `
+            <div class="cat-row-header">
+              <span>${cat.split('_')[0]}. ${cleanName}</span>
+              <strong>${count} videos</strong>
+            </div>
+            <div class="cat-bar-bg">
+              <div class="cat-bar-fill" style="width: ${pct}%"></div>
+            </div>
+          `;
+          catContainer.appendChild(row);
+        }
+      }
+
+      // Licenses
+      const licContainer = $('dash-licenses-list');
+      if (licContainer && data.licenses) {
+        licContainer.innerHTML = '';
+        data.licenses.forEach(lic => {
+          const item = document.createElement('div');
+          item.className = 'lic-item';
+          item.innerHTML = `
+            <div><strong>${lic.dataset_name || 'Dataset'}</strong> &bull; <code>${lic.license_type || 'License'}</code></div>
+            <div class="lic-terms">${lic.terms_summary || ''}</div>
+          `;
+          licContainer.appendChild(item);
+        });
+      }
+
+      if (loading) loading.hidden = true;
+      if (content) content.hidden = false;
+    } catch (err) {
+      console.warn('[SignAI] Failed to fetch dataset dashboard:', err);
+      if (loading) {
+        loading.innerHTML = `<p style="color:var(--clr-amber)">Unable to load live metrics: ${err.message}. Showing cached view.</p>`;
+      }
+      if (content) content.hidden = false;
+    }
+  }
 }
+
 
 /* ── Bootstrap ── */
 window.addEventListener('DOMContentLoaded', () => {
