@@ -1,0 +1,65 @@
+{
+  "stage": 5,
+  "workflow": "Test 7 — Sign-to-Text (V2 BiLSTM Held-Out Evaluation, Video Upload & Webcam Loop)",
+  "active_model": {
+    "version": "v2",
+    "dir": "D:\\ISL_Experiments_V2\\BiLSTM_hands_pose",
+    "architecture": "BiLSTM",
+    "feature_set": "hands_pose (360-dim)",
+    "heldout_full_split_metrics": {
+      "test_samples": 862,
+      "test_top1_acc": 0.5963,
+      "test_top5_acc": 0.8295,
+      "macro_f1": 0.5463,
+      "signer_independence_claimed": false
+    }
+  },
+  "tests": [
+    {
+      "test_id": "T7-01",
+      "description": "Spot evaluation on 10 untouched held-out V2 test INCLUDE Parquet files via /api/isl/recognize",
+      "input": "10 diverse test takes (actor, bad, bird, brown, clean, dead, energy, female, goodmorning, happy) from isl_splits_v2.json",
+      "expected": "Top-1 ~60% consistent with held-out benchmark (~59.63%), top_5 ranked predictions, clean confidences.",
+      "actual": "Top-1 raw hit: 6/10 (60.0%: actor, bad, bird, brown, energy, happy); Top-5 raw hit: 8/10 (80.0%: includes dead rank #3 and goodmorning rank #2 behind good). Warm inference latency 60.5-105.8 ms (cold first 282.4 ms).",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T7-02",
+      "description": "MP4 video pipeline decoding smoke test & invalid video rejection",
+      "input": "hello_27173.mp4 (WLASL technical smoke ONLY, NOT ISL evidence) + corrupt.mp4",
+      "expected": "MP4 decodes through MediaPipe Hands+Pose+BiLSTM; corrupt.mp4 fails safely with UNKNOWN.",
+      "actual": "hello_27173.mp4 decoded in 10348.0 ms (MediaPipe extract 10324.15 ms + BiLSTM 8.56 ms) returning status='recognized'. corrupt.mp4 returned status='invalid_input', predicted_sign='UNKNOWN', is_uncertain=true in 472.2 ms cleanly.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T7-03",
+      "description": "Live WS /ws/isl-webcam 65-frame streaming loop, rolling 64-frame buffer, UNKNOWN threshold & reset",
+      "input": "65 sequential 320x240 JPEG frames over ws://127.0.0.1:8010/ws/isl-webcam + reset",
+      "expected": "Rolling 64-frame buffer fills cleanly, no crash on no-hand frames, UNKNOWN state maintained, reset clears session.",
+      "actual": "65 frames processed cleanly at avg 87.42 ms/frame (p95=92.81 ms), effective 11.43 FPS, buffer_frames=64, stabilized_sign='UNKNOWN', reset returned reset_ack.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T7-04",
+      "description": "Browser webcam permission/timeout error handling in #recognizer-modal",
+      "input": "Click #btn-webcam-start in Chrome without physical webcam device",
+      "expected": "Explicit Camera Timed Out / Permission Denied / No Camera Found notice without hanging or overwriting with Camera OFF.",
+      "actual": "Initially hung in 'Starting Camera...'; fixed with 6s getUserMedia TimeoutError race (5a6af88). Re-test confirmed #rec-webcam-status cleanly updated to 'Camera Timed Out' with error toast.",
+      "status": "PASS",
+      "bug_ref": "S5-BUG-08 (camera hang fixed in 5a6af88)",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\328\\media_0.png"
+    },
+    {
+      "test_id": "T7-05",
+      "description": "Live volunteer webcam signing ISL with physical camera & browser #rec-file-input upload",
+      "input": "Physical webcam volunteer ISL gestures + Chrome OS file picker upload of MVI_0029.parquet",
+      "expected": "Real-time webcam transcript accumulation and Sign-to-Text UI recognition result.",
+      "actual": "Headless browser environment has no physical webcam or live signing volunteer, and DevTools MCP upload_file denied workspace path access to MVI_0029.parquet.",
+      "status": "BLOCKED",
+      "evidence": "Requires manual browser verification with physical webcam + volunteer signer."
+    }
+  ]
+}

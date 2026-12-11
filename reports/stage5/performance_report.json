@@ -1,0 +1,45 @@
+{
+  "stage": 5,
+  "hardware_baseline": "CPU-only Windows workstation (no fabricated GPU metrics)",
+  "startup_and_memory": {
+    "backend_cold_import_ms": 10324.9,
+    "server_working_set_rss_kb": 1024220,
+    "server_working_set_mb": 1000.2,
+    "health_favicon_status_bundle_ms": 34.8
+  },
+  "speech_to_text_cpu_ms": {
+    "short_wav_range": [1463.7, 1503.1],
+    "long_with_pauses_wav": 1683.3,
+    "noisy_wav": 1658.8,
+    "silence_2s_wav": 1573.1,
+    "compressed_mp3": 1669.6,
+    "compressed_m4a": 2822.5,
+    "compressed_webm": 2779.3,
+    "compressed_ogg": 2128.0,
+    "compressed_flac": 2075.3,
+    "unsupported_ext_reject": 2.6,
+    "corrupt_mp3_reject": 59.2
+  },
+  "text_to_isl_translation_ms": {
+    "short_api": [5.05, 5.41],
+    "corpus_api": 7.39,
+    "long_multi_clause_api": 17.85,
+    "browser_ws_roundtrip": [15, 42]
+  },
+  "isl_motion_fetch_ms": {
+    "cold_parquet_to_holistic_v2_range": [90.83, 136.03]
+  },
+  "sign_to_text_cpu_performance": {
+    "v2_bilstm_single_sample_model_ms": 7.073,
+    "heldout_parquet_recognize_endpoint_ms_warm": [60.5, 105.8],
+    "heldout_parquet_recognize_endpoint_ms_cold_first": 282.4,
+    "mp4_upload_end_to_end_ms": 10348.0,
+    "webcam_ws_65frames_avg_frame_ms": 87.42,
+    "webcam_ws_65frames_p95_frame_ms": 92.81,
+    "webcam_ws_effective_fps": 11.43
+  },
+  "e2e_speech_to_motion_server_ms": {
+    "runs": [1637.7, 1586.9, 1639.8],
+    "mean_ms": 1621.5
+  }
+}

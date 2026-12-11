@@ -1,0 +1,61 @@
+{
+  "stage": 5,
+  "workflow": "Test 3 — Text-to-ISL Gloss Translation & Vocabulary Honesty",
+  "notes": "Corpus data/isl_dataset.json contains 121 sentence pairs (175 unique gloss tokens, 54/175 covered in INCLUDE 262-word dataset). Free-form sentence coverage is incomplete; unsupported words are explicitly surfaced and two-handed ISL fingerspelled, never silently substituted.",
+  "tests": [
+    {
+      "test_id": "T3-01",
+      "description": "Short verified ISL word ('Hello')",
+      "input": "Hello",
+      "expected": "Direct INCLUDE sign HELLO with 0 unsupported words.",
+      "actual": "gloss_tokens=['hello'], play_tokens=['hello'], unsupported=[], latency=5.05 ms (25 ms in browser WS). Validated INCLUDE ISL sign.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T3-02",
+      "description": "Compound greeting normalization ('Good morning')",
+      "input": "Good morning",
+      "expected": "Coalesces to verified INCLUDE class GOODMORNING without misordering MORNING before GOOD.",
+      "actual": "gloss_tokens=['goodmorning'], play_tokens=['goodmorning'], rule='Normalized INCLUDE compound good morning -> GOODMORNING', latency=5.41 ms. Validated INCLUDE ISL sign.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T3-03",
+      "description": "Parallel corpus match with partial INCLUDE coverage ('I am going to school')",
+      "input": "I am going to school",
+      "expected": "Matches corpus grammar 'I GO SCHOOL'; plays I & SCHOOL as INCLUDE signs; flags GO as unsupported + 2-handed fingerspelled.",
+      "actual": "gloss_tokens=['i','go','school'], play_tokens=['i','fs:g','fs:o','school'], unsupported=['go'], fingerspelled=['go'], latency=7.39 ms.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T3-04",
+      "description": "WH-question & negation grammar reordering on OOV vocabulary",
+      "input": "'What is your name?' / 'I do not want food'",
+      "expected": "Clause-final WH ('YOUR NAME WHAT') and SOV + clause-final negation ('I FOOD WANT NOT'); honest unsupported warnings.",
+      "actual": "WHAT IS YOUR NAME? -> ['your','name','what'] (0/3 in INCLUDE -> 12 fs chars, 16.02 ms); I DO NOT WANT FOOD -> ['i','food','want','not'] (1/4 in INCLUDE: 'i'; unsupported: ['food','want','not'], 15.73 ms).",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T3-05",
+      "description": "Longer multi-clause sentence in browser & API",
+      "input": "Today I am going to school with my friend and I feel happy",
+      "expected": "Time-first + SOV ordering ('TODAY I SCHOOL MY FRIEND I FEEL HAPPY GO'); 6/9 INCLUDE signs + honest OOV fingerspelling.",
+      "actual": "gloss_tokens=['today','i','school','my','friend','i','feel','happy','go'], play_tokens=['today','i','school','fs:m','fs:y','friend','i','fs:f','fs:e','fs:e','fs:l','happy','fs:g','fs:o'], unsupported=['my','feel','go']. Chrome UI showed #unsupported-warning and HAPPY expression badge (42 ms).",
+      "status": "PASS",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\141\\media_0.png"
+    },
+    {
+      "test_id": "T3-06",
+      "description": "Empty and punctuation-only input",
+      "input": "'' and '!!! ???'",
+      "expected": "Empty gloss/play lists without crash; UI shows warning toast.",
+      "actual": "API returned HTTP 200 with play_tokens=[]; browser displayed toast 'Type or speak something first' with 0 console errors.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    }
+  ]
+}

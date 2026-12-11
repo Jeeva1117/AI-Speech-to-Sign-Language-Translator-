@@ -1,0 +1,36 @@
+{
+  "stage": 5,
+  "workflow": "Test 1 — Backend & Frontend Startup, Console, Network & Three.js",
+  "target_url": "http://127.0.0.1:8010",
+  "tests": [
+    {
+      "test_id": "T1-01",
+      "description": "Backend cold import & FastAPI Uvicorn startup on port 8010",
+      "input": ".\\venv\\Scripts\\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8010",
+      "expected": "Application startup complete, /health returns HTTP 200 without errors.",
+      "actual": "Cold module import 10324.9 ms; Uvicorn started cleanly; GET /health HTTP 200; bundle probe (/health, /favicon.ico, /api/speech-providers, /api/isl/status) 34.8 ms.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T1-02",
+      "description": "Zero 404 favicon & browser network errors on initial load",
+      "input": "Open http://127.0.0.1:8010 in Chrome (1280x800)",
+      "expected": "32+ initial assets load cleanly with zero 404s; WebSocket connects.",
+      "actual": "Initially observed /favicon.ico 404 in Stage 4; fixed in commit bb55274 (@app.get('/favicon.ico') -> HTTP 204 + <link rel='icon' href='data:,'>). Verified 32/32 HTTP 200 on initial load, 49/49 OK post-reload, WebSocket Live connected.",
+      "status": "PASS",
+      "bug_ref": "S5-BUG-01 (favicon 404 fixed in bb55274)",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\29\\media_0.png"
+    },
+    {
+      "test_id": "T1-03",
+      "description": "Three.js scene, OrbitControls, and Tahin GLTF skeletal rig init",
+      "input": "Wait for AvatarRenderer GLTF load & Debug Rig toggle",
+      "expected": "#avatar-placeholder hides, 74 bones & 40 finger joints map, Debug Rig renders cleanly.",
+      "actual": "Initial Debug Rig click threw 'Uncaught TypeError: this._skeletonHelper.update is not a function' (474x). Fixed in 5a6af88 using updateMatrixWorld(true). Re-verification confirmed 0 console errors and visible green/cyan 74-bone skeleton + front signing space wireframe.",
+      "status": "PASS",
+      "bug_ref": "S5-BUG-02 (SkeletonHelper.update crash fixed in 5a6af88)",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\275\\media_0.png"
+    }
+  ]
+}

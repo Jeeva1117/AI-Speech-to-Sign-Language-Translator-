@@ -1,0 +1,49 @@
+{
+  "stage": 5,
+  "workflow": "Test 8 — Full End-to-End Workflows (A: Speech-to-Sign, B: Text-to-Sign, C: Sign-to-Text)",
+  "tests": [
+    {
+      "test_id": "T8-A1",
+      "description": "Workflow A (API Audio -> Whisper -> TrueText -> ISL Gloss -> isl_holistic_v2 Motion Sequence, 3 repeated runs)",
+      "input": "good_morning.wav",
+      "expected": "Consistent repeated execution < 2s on CPU producing 'goodmorning' motion sequence.",
+      "actual": "Run 1: 1637.7 ms (STT 1562.0 + Trans 4.1 + Motion 71.6); Run 2: 1586.9 ms; Run 3: 1639.8 ms. Transcript 'Good morning.', play_tokens=['goodmorning']. Automated E2E verified in test_stage5_realworld_e2e.py::test_05.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T8-A2",
+      "description": "Workflow A Live Microphone Voice -> 3D Avatar end-to-end",
+      "input": "Spoken live microphone voice via #btn-mic in Chrome",
+      "expected": "Web Speech / Whisper transcribes live mic voice and triggers avatar signing.",
+      "actual": "Blocked by lack of physical microphone & live human voice in headless environment; mic cancellation/timeout error handling passed in Chrome.",
+      "status": "BLOCKED"
+    },
+    {
+      "test_id": "T8-B1",
+      "description": "Workflow B (Browser Text Input -> WS /process-text -> ISL Gloss -> Tahin 3D Avatar Signed Output + Recovery)",
+      "input": "Short ('Hello', 'Thank you'), multi-word ('Good morning hello thank you'), long + OOV ('Today I am going to school with my friend and I feel happy'), empty '', rapid clicks",
+      "expected": "Ordered glosses, coordinated 3D avatar arm/wrist/finger/torso movement, OOV fingerspelling warnings, rapid recovery.",
+      "actual": "All browser E2E checks passed with 0 console errors and 49/49 OK network requests.",
+      "status": "PASS",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\recording_2.mp4"
+    },
+    {
+      "test_id": "T8-C1",
+      "description": "Workflow C (Dataset Parquet / MP4 / Invalid Video / WS 65-frame Stream -> V2 BiLSTM -> Transcript)",
+      "input": "10 V2 INCLUDE test Parquets + WLASL smoke MP4 + corrupt.mp4 + 65 WS frames",
+      "expected": "V2 BiLSTM predicts held-out takes (~60% top-1), handles corrupt streams safely, streams WS ~10+ FPS.",
+      "actual": "6/10 Top-1, 8/10 Top-5 on unseen Parquets; 11.43 FPS on WS; corrupt video handled safely as UNKNOWN.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T8-C2",
+      "description": "Workflow C Live Volunteer Webcam ISL Signing -> Transcript",
+      "input": "Live human signing in front of Chrome #btn-webcam-start",
+      "expected": "Recognized gloss accumulates into #rec-sign-transcript and transfers to avatar.",
+      "actual": "Blocked by lack of physical webcam hardware and human volunteer signer in automated environment.",
+      "status": "BLOCKED"
+    }
+  ]
+}

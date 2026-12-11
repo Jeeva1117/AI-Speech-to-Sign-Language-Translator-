@@ -1,0 +1,70 @@
+{
+  "stage": 5,
+  "workflow": "Test 2 — Speech-to-Text (Audio Fixtures, Noise, Pauses, Codecs, Mic UI)",
+  "tests": [
+    {
+      "test_id": "T2-01",
+      "description": "Clear single/short English speech WAV transcription",
+      "input": "hello.wav (56466 B), good_morning.wav (66828 B), thank_you.wav (61094 B), hello_and_you.wav (72560 B)",
+      "expected": "Accurate Whisper transcripts and TrueText cleaning without duplicate submissions.",
+      "actual": "Transcribed: 'Hello.' (1503.1 ms), 'Good morning.' (1477.0 ms), 'Thank you.' (1463.7 ms), 'Hello and you.' (1482.0 ms). All HTTP 200.",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T2-02",
+      "description": "Longer sentence with 1.0s internal pauses",
+      "input": "long_pauses.wav (hello + 1s silence + thank_you + 1s silence + good_morning, 197776 B)",
+      "expected": "Full multi-phrase transcription preserved cleanly.",
+      "actual": "HTTP 200 in 1683.3 ms -> text: 'Hello. Thank you. Good morning.' (TrueText cleaned: 'Hello Thank you Good morning').",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T2-03",
+      "description": "Speech mixed with continuous background white noise",
+      "input": "noisy.wav (hello_and_you.wav mixed with FFmpeg anoisesrc a=0.03, 52696 B)",
+      "expected": "Robust speech recognition despite background noise floor.",
+      "actual": "HTTP 200 in 1658.8 ms -> text: 'Hello and you.'. Guarded in tests/test_stage5_realworld_e2e.py.",
+      "status": "PASS",
+      "evidence": "tests/test_stage5_realworld_e2e.py::test_02_speech_pauses_noise_and_silence"
+    },
+    {
+      "test_id": "T2-04",
+      "description": "Empty 2.0s zero-amplitude WAV",
+      "input": "silence.wav (64078 B)",
+      "expected": "Graceful empty string response without crash.",
+      "actual": "HTTP 200 in 1573.1 ms -> text: '' (cleaned_text: '').",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T2-05",
+      "description": "Compressed audio formats (.mp3, .m4a, .webm, .ogg, .flac) & invalid/corrupt handling",
+      "input": "sample.mp3, sample.m4a, sample.webm, sample.ogg, sample.flac, bad.xyz, corrupt.mp3",
+      "expected": "All 5 compressed codecs decode via imageio-ffmpeg and transcribe 'Hello and you.'; .xyz returns 400; corrupt stream returns 422.",
+      "actual": "All 5 compressed codecs returned HTTP 200 with exact transcript 'Hello and you.' (1669.6-2822.5 ms). bad.xyz returned HTTP 400 (2.6 ms); corrupt.mp3 returned HTTP 422 (59.2 ms).",
+      "status": "PASS",
+      "evidence": "D:\\ISL_Experiments_V2\\_tmp\\stage5_probe_results.json"
+    },
+    {
+      "test_id": "T2-06",
+      "description": "Microphone permission denied/unavailable/cancel handling in Chrome UI",
+      "input": "Click #btn-mic -> click again / wait timeout in headless Chrome",
+      "expected": "No silent hang or permanently stuck red recording button; clear toast/label recovery.",
+      "actual": "Bug initially reproduced: #btn-mic stayed stuck red on pending getUserMedia and Web Speech + Whisper could duplicate submissions. Fixed in b800a99 & 5a6af88 (6s getUserMedia TimeoutError race, _startCancelled cancel on toggle, _webSpeechHeard deduplication). Re-test confirmed #btn-mic recovered cleanly to blue with 'Mic unavailable' notice.",
+      "status": "PASS",
+      "bug_ref": "S5-BUG-03 & S5-BUG-04 (mic hang & duplicate submit fixed in b800a99, 5a6af88)",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\292\\media_0.png"
+    },
+    {
+      "test_id": "T2-07",
+      "description": "Browser UI file chooser upload (#audio-file-input) & live human voice via physical mic",
+      "input": "Upload good_morning.wav via OS file picker / speak live into physical microphone",
+      "expected": "Recognized speech populates UI and drives avatar automatically.",
+      "actual": "DevTools MCP upload_file denied workspace path access and headless session has no physical microphone hardware/voice. Server /speech-to-text endpoint & JS FormData wiring verified independently via tests/test_stage4_avatar_and_speech.py.",
+      "status": "BLOCKED",
+      "evidence": "Requires manual browser verification with local file picker & microphone hardware."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "stage": 5,
+  "workflow": "Test 5 — Real ISL Animation Quality & Fingerspelling Audit",
+  "schema": "isl_holistic_v2",
+  "honest_validation_note": "Word signs originate from genuine INCLUDE Holistic 3D landmark recordings (262 classes, 4,284 Parquet takes) retargeted cleanly onto the Tahin rig. Two-handed ISL fingerspelling (BANZSL-aligned A-Z, 0-9) uses calibrated forward kinematics rather than IK fingertip-to-palm collision solving, and Tahin has 0 facial morph targets so facial cues use head/neck/eye orientation + Expression HUD.",
+  "verified_isl_gloss_measurements": [
+    {
+      "gloss": "hello",
+      "frames": 53,
+      "duration_ms": 1767,
+      "transition_ms": 220,
+      "right_arm_elev_range": [-0.925, -0.484],
+      "left_arm_elev_range": [-0.95, -0.855],
+      "right_index_curl_range": [0.034, 0.42],
+      "right_wrist_pitch_range": [-0.9, 0.9],
+      "spine_pitch_range": [0.206, 0.25],
+      "head_yaw_range": [-0.032, 0.028],
+      "browser_visual_check": "Both forearms raised cleanly in front of torso; right hand edge-on with straight fingers, left angled inward; zero ASL salute confusion.",
+      "status": "PASS",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\111\\media_0.png"
+    },
+    {
+      "gloss": "goodmorning",
+      "frames": 56,
+      "duration_ms": 1867,
+      "transition_ms": 220,
+      "right_arm_elev_range": [-0.918, -0.696],
+      "left_arm_elev_range": [-0.959, -0.812],
+      "right_index_curl_range": [0.046, 0.927],
+      "right_wrist_pitch_range": [-0.9, 0.9],
+      "spine_pitch_range": [0.25, 0.25],
+      "head_yaw_range": [-0.026, 0.012],
+      "browser_visual_check": "Coordinated chest/torso two-handed motion observed across repeated Play/Replay.",
+      "status": "PASS"
+    },
+    {
+      "gloss": "thankyou",
+      "frames": 62,
+      "duration_ms": 2067,
+      "transition_ms": 220,
+      "right_arm_elev_range": [-0.97, -0.781],
+      "left_arm_elev_range": [-0.918, -0.754],
+      "right_index_curl_range": [0.032, 1.0],
+      "right_wrist_pitch_range": [-0.9, 0.9],
+      "spine_pitch_range": [0.25, 0.25],
+      "head_yaw_range": [-0.058, 0.062],
+      "browser_visual_check": "Left arm bent forward near lower chest/abdomen with extended fingers, right arm lowered cleanly.",
+      "status": "PASS",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\130\\media_0.png"
+    },
+    {
+      "gloss": "school",
+      "frames": 55,
+      "duration_ms": 1833,
+      "transition_ms": 220,
+      "right_arm_elev_range": [-0.898, -0.696],
+      "left_arm_elev_range": [-0.903, -0.734],
+      "right_index_curl_range": [0.029, 0.673],
+      "status": "PASS"
+    },
+    {
+      "gloss": "friend",
+      "frames": 46,
+      "duration_ms": 1533,
+      "transition_ms": 220,
+      "right_arm_elev_range": [-0.872, -0.689],
+      "left_arm_elev_range": [-0.876, -0.794],
+      "right_index_curl_range": [0.034, 0.908],
+      "status": "PASS"
+    },
+    {
+      "gloss": "happy",
+      "frames": 50,
+      "duration_ms": 1667,
+      "transition_ms": 220,
+      "right_arm_elev_range": [-0.872, -0.588],
+      "left_arm_elev_range": [-0.901, -0.637],
+      "right_index_curl_range": [0.026, 1.0],
+      "head_yaw_range": [0.004, 0.096],
+      "status": "PASS"
+    },
+    {
+      "gloss": "two_handed_fingerspelling (a, e, i, c)",
+      "frames": 18,
+      "requires_both_hands_a_e_i": true,
+      "requires_both_hands_c": false,
+      "standard": "Two-handed ISL manual alphabet (BANZSL-aligned)",
+      "classification": "EXPERIMENTAL_FK_VERIFIED",
+      "status": "PASS"
+    }
+  ]
+}

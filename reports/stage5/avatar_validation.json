@@ -1,0 +1,45 @@
+{
+  "stage": 5,
+  "workflow": "Test 4 & Test 6 — Realistic 3D Avatar, Controls & Sequencing",
+  "avatar_asset": "assets/tahin_avatar/scene.gltf (93 nodes, 1 skin, 74 joints, 40 finger joints, 14 skinned meshes, 0 morph targets, CC-BY-4.0)",
+  "tests": [
+    {
+      "test_id": "T4-01",
+      "description": "Tahin human avatar loading, skinning, hands & 40 finger joints",
+      "input": "Initial Chrome load + Skeleton scan",
+      "expected": "Avatar renders upper/full body with visible hands and mapped left/right fingers; no placeholder GLB treated as genuine motion.",
+      "actual": "Verified in Chrome console: 74 bones mapped, Left 20 + Right 20 finger bones mapped, clavicles/forearms/wrists/spine/neck/head/eyes mapped. 192 legacy GLBs (124-132 B) confirmed skipped for ISL.",
+      "status": "PASS",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\29\\media_0.png"
+    },
+    {
+      "test_id": "T6-01",
+      "description": "Play, Pause, Resume, Replay, and Stop controls on multi-sign sequence",
+      "input": "Sentence 'Good morning hello thank you' (3 signs)",
+      "expected": "Pause freezes pose & updates badge; Play resumes cleanly; Replay restarts 1/3; Stop resets pose & hides #now-playing without false unsupported warnings.",
+      "actual": "Reproduced two bugs during testing: (1) interrupting 'goodmorning' emitted a false 'not in verified ISL dataset' toast, and (2) #pb-stop left #now-playing visible because CSS .now-playing { display: flex } overrode [hidden]. Both fixed in 5a6af88 and verified in Chrome re-run.",
+      "status": "PASS",
+      "bug_ref": "S5-BUG-05 & S5-BUG-06 (false interrupt toast & [hidden] override fixed in 5a6af88)",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\174\\media_0.png"
+    },
+    {
+      "test_id": "T6-02",
+      "description": "Rapid repeated button clicks stress test",
+      "input": "Translate 'Good morning hello' then rapidly click Pause, Play, Replay, Translate x2",
+      "expected": "No animation overlap, no frozen loop, 0 JS errors.",
+      "actual": "RealtimeEngine _runToken + Promise 'preempted' cancellation handled rapid interrupts cleanly; completed at 2/2 with 0 console errors.",
+      "status": "PASS",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\207\\media_0.png"
+    },
+    {
+      "test_id": "T6-03",
+      "description": "Viewport resize (1280x800 -> 800x600 -> 1280x800) & modal navigation return",
+      "input": "Resize window to 800x600; open/close Dataset, Telemetry, and Sign Recognizer modals",
+      "expected": "Responsive stacking without horizontal clipping or WebGL context loss.",
+      "actual": "800x600 initially clipped right panel; fixed @media (max-width: 900px) in style.css (5a6af88). Re-verified clean vertical stacking at 800x600 with 0 console errors.",
+      "status": "PASS",
+      "bug_ref": "S5-BUG-07 (800x600 overflow fixed in 5a6af88)",
+      "evidence": "C:\\Users\\acer\\.gemini\\antigravity\\brain\\725e8994-3144-4fc3-b971-2088cb6cca2c\\.system_generated\\steps\\309\\media_0.png"
+    }
+  ]
+}
