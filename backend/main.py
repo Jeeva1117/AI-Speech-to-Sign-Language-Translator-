@@ -93,6 +93,12 @@ class ISLWebcamFrameRequest(BaseModel):
 async def health_check():
     return {"status": "ok", "stats": dataset_stats()}
 
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    from fastapi.responses import Response
+    return Response(status_code=204)
+
 @app.get("/api/dataset-registry")
 async def get_dataset_registry():
     reg_path = PROJECT_ROOT / "dataset" / "dataset_registry.json"
