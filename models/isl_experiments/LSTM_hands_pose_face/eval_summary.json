@@ -1,0 +1,126 @@
+{
+  "experiment": "LSTM_hands_pose_face",
+  "architecture": "LSTM",
+  "feature_set": "hands_pose_face",
+  "input_dim": 426,
+  "num_classes": 262,
+  "train_samples": 3052,
+  "val_samples": 616,
+  "test_samples": 616,
+  "best_val_acc": 0.8506,
+  "test_top1_acc": 0.8474,
+  "test_top5_acc": 0.9627,
+  "macro_precision": 0.8558,
+  "macro_recall": 0.867,
+  "macro_f1": 0.8468,
+  "weighted_precision": 0.8444,
+  "weighted_recall": 0.8474,
+  "weighted_f1": 0.831,
+  "mean_correct_confidence": 0.8249,
+  "mean_wrong_confidence": 0.4627,
+  "single_sample_latency_ms": 4.007,
+  "model_size_mb": 1.489,
+  "train_time_sec": 333.9,
+  "top_confused_pairs": [
+    {
+      "true": "black",
+      "pred": "man",
+      "count": 3
+    },
+    {
+      "true": "clothing",
+      "pred": "dress",
+      "count": 3
+    },
+    {
+      "true": "mouse",
+      "pred": "child",
+      "count": 3
+    },
+    {
+      "true": "we",
+      "pred": "thankyou",
+      "count": 3
+    },
+    {
+      "true": "wide",
+      "pred": "biglarge",
+      "count": 3
+    },
+    {
+      "true": "you",
+      "pred": "i",
+      "count": 3
+    },
+    {
+      "true": "baby",
+      "pred": "gift",
+      "count": 2
+    },
+    {
+      "true": "bad",
+      "pred": "good",
+      "count": 2
+    },
+    {
+      "true": "dress",
+      "pred": "clothing",
+      "count": 2
+    },
+    {
+      "true": "girl",
+      "pred": "boy",
+      "count": 2
+    },
+    {
+      "true": "lawyer",
+      "pred": "tshirt",
+      "count": 2
+    },
+    {
+      "true": "loud",
+      "pred": "smalllittle",
+      "count": 2
+    },
+    {
+      "true": "storeorshop",
+      "pred": "narrow",
+      "count": 2
+    },
+    {
+      "true": "today",
+      "pred": "tomorrow",
+      "count": 2
+    },
+    {
+      "true": "tshirt",
+      "pred": "lawyer",
+      "count": 2
+    },
+    {
+      "true": "warm",
+      "pred": "goodafternoon",
+      "count": 2
+    },
+    {
+      "true": "alright",
+      "pred": "friend",
+      "count": 1
+    },
+    {
+      "true": "biglarge",
+      "pred": "narrow",
+      "count": 1
+    },
+    {
+      "true": "book",
+      "pred": "winter",
+      "count": 1
+    },
+    {
+      "true": "brother",
+      "pred": "sister",
+      "count": 1
+    }
+  ]
+}

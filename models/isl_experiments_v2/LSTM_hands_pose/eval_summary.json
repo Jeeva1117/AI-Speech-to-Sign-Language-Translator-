@@ -1,0 +1,129 @@
+{
+  "split_version": "v2",
+  "experiment": "LSTM_hands_pose",
+  "architecture": "LSTM",
+  "feature_set": "hands_pose",
+  "input_dim": 360,
+  "num_classes": 262,
+  "evaluated_classes_in_test": 244,
+  "train_samples": 2576,
+  "val_samples": 846,
+  "test_samples": 862,
+  "epochs_run": 45,
+  "best_val_acc": 0.5934,
+  "test_top1_acc": 0.5174,
+  "test_top5_acc": 0.761,
+  "macro_precision": 0.4711,
+  "macro_recall": 0.5224,
+  "macro_f1": 0.4685,
+  "weighted_precision": 0.4719,
+  "weighted_recall": 0.5174,
+  "weighted_f1": 0.4676,
+  "mean_correct_confidence": 0.6563,
+  "mean_wrong_confidence": 0.4339,
+  "single_sample_latency_ms": 2.484,
+  "model_size_mb": 1.456,
+  "train_time_sec": 289.36,
+  "top_confused_pairs": [
+    {
+      "true": "bag",
+      "pred": "chair",
+      "count": 4
+    },
+    {
+      "true": "blind",
+      "pred": "white",
+      "count": 4
+    },
+    {
+      "true": "deep",
+      "pred": "paint",
+      "count": 4
+    },
+    {
+      "true": "goodnight",
+      "pred": "goodmorning",
+      "count": 4
+    },
+    {
+      "true": "lamp",
+      "pred": "afternoon",
+      "count": 4
+    },
+    {
+      "true": "male",
+      "pred": "man",
+      "count": 4
+    },
+    {
+      "true": "monday",
+      "pred": "tuesday",
+      "count": 4
+    },
+    {
+      "true": "sad",
+      "pred": "pleased",
+      "count": 4
+    },
+    {
+      "true": "spring",
+      "pred": "student",
+      "count": 4
+    },
+    {
+      "true": "storeorshop",
+      "pred": "market",
+      "count": 4
+    },
+    {
+      "true": "summer",
+      "pred": "job",
+      "count": 4
+    },
+    {
+      "true": "thick",
+      "pred": "man",
+      "count": 4
+    },
+    {
+      "true": "war",
+      "pred": "cat",
+      "count": 4
+    },
+    {
+      "true": "afternoon",
+      "pred": "warm",
+      "count": 3
+    },
+    {
+      "true": "alright",
+      "pred": "horse",
+      "count": 3
+    },
+    {
+      "true": "bed",
+      "pred": "bedroom",
+      "count": 3
+    },
+    {
+      "true": "biglarge",
+      "pred": "loud",
+      "count": 3
+    },
+    {
+      "true": "blue",
+      "pred": "yellow",
+      "count": 3
+    },
+    {
+      "true": "box",
+      "pred": "election",
+      "count": 3
+    },
+    {
+      "true": "dead",
+      "pred": "colour",
+      "count": 3
+    }
+  ]
+}

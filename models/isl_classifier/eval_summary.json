@@ -1,0 +1,126 @@
+{
+  "experiment": "CNN_LSTM_hands_pose_face",
+  "architecture": "CNN_LSTM",
+  "feature_set": "hands_pose_face",
+  "input_dim": 426,
+  "num_classes": 262,
+  "train_samples": 3052,
+  "val_samples": 616,
+  "test_samples": 616,
+  "best_val_acc": 0.8669,
+  "test_top1_acc": 0.8782,
+  "test_top5_acc": 0.9659,
+  "macro_precision": 0.8833,
+  "macro_recall": 0.8893,
+  "macro_f1": 0.8715,
+  "weighted_precision": 0.8778,
+  "weighted_recall": 0.8782,
+  "weighted_f1": 0.8629,
+  "mean_correct_confidence": 0.824,
+  "mean_wrong_confidence": 0.4512,
+  "single_sample_latency_ms": 29.233,
+  "model_size_mb": 4.283,
+  "train_time_sec": 966.39,
+  "top_confused_pairs": [
+    {
+      "true": "clothing",
+      "pred": "dress",
+      "count": 3
+    },
+    {
+      "true": "warm",
+      "pred": "goodafternoon",
+      "count": 3
+    },
+    {
+      "true": "you",
+      "pred": "i",
+      "count": 3
+    },
+    {
+      "true": "key",
+      "pred": "today",
+      "count": 2
+    },
+    {
+      "true": "location",
+      "pred": "bank",
+      "count": 2
+    },
+    {
+      "true": "loud",
+      "pred": "biglarge",
+      "count": 2
+    },
+    {
+      "true": "narrow",
+      "pred": "wide",
+      "count": 2
+    },
+    {
+      "true": "pink",
+      "pred": "red",
+      "count": 2
+    },
+    {
+      "true": "ring",
+      "pred": "president",
+      "count": 2
+    },
+    {
+      "true": "storeorshop",
+      "pred": "narrow",
+      "count": 2
+    },
+    {
+      "true": "tshirt",
+      "pred": "cat",
+      "count": 2
+    },
+    {
+      "true": "wide",
+      "pred": "biglarge",
+      "count": 2
+    },
+    {
+      "true": "alright",
+      "pred": "president",
+      "count": 1
+    },
+    {
+      "true": "animal",
+      "pred": "tool",
+      "count": 1
+    },
+    {
+      "true": "bag",
+      "pred": "chair",
+      "count": 1
+    },
+    {
+      "true": "book",
+      "pred": "energy",
+      "count": 1
+    },
+    {
+      "true": "brother",
+      "pred": "sister",
+      "count": 1
+    },
+    {
+      "true": "brown",
+      "pred": "time",
+      "count": 1
+    },
+    {
+      "true": "car",
+      "pred": "cold",
+      "count": 1
+    },
+    {
+      "true": "card",
+      "pred": "gift",
+      "count": 1
+    }
+  ]
+}

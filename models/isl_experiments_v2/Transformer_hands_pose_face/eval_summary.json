@@ -1,0 +1,132 @@
+{
+  "split_version": "v2",
+  "experiment": "Transformer_hands_pose_face",
+  "architecture": "Transformer",
+  "feature_set": "hands_pose_face",
+  "input_dim": 426,
+  "num_classes": 262,
+  "evaluated_classes_in_test": 244,
+  "train_samples": 2576,
+  "val_samples": 846,
+  "test_samples": 862,
+  "epochs_run": 40,
+  "best_val_acc": 0.5804,
+  "test_top1_acc": 0.5592,
+  "test_top5_acc": 0.8121,
+  "macro_precision": 0.4906,
+  "macro_recall": 0.5703,
+  "macro_f1": 0.5038,
+  "weighted_precision": 0.4932,
+  "weighted_recall": 0.5592,
+  "weighted_f1": 0.5008,
+  "mean_correct_confidence": 0.6957,
+  "mean_wrong_confidence": 0.5,
+  "single_sample_latency_ms": 1.762,
+  "model_size_mb": 1.53,
+  "train_time_sec": 28056.52,
+  "top_confused_pairs": [
+    {
+      "true": "alive",
+      "pred": "pleased",
+      "count": 4
+    },
+    {
+      "true": "blind",
+      "pred": "white",
+      "count": 4
+    },
+    {
+      "true": "dead",
+      "pred": "colour",
+      "count": 4
+    },
+    {
+      "true": "energy",
+      "pred": "alright",
+      "count": 4
+    },
+    {
+      "true": "female",
+      "pred": "woman",
+      "count": 4
+    },
+    {
+      "true": "gift",
+      "pred": "baby",
+      "count": 4
+    },
+    {
+      "true": "god",
+      "pred": "car",
+      "count": 4
+    },
+    {
+      "true": "india",
+      "pred": "hat",
+      "count": 4
+    },
+    {
+      "true": "lamp",
+      "pred": "afternoon",
+      "count": 4
+    },
+    {
+      "true": "loose",
+      "pred": "paper",
+      "count": 4
+    },
+    {
+      "true": "male",
+      "pred": "man",
+      "count": 4
+    },
+    {
+      "true": "office",
+      "pred": "blue",
+      "count": 4
+    },
+    {
+      "true": "paint",
+      "pred": "pocket",
+      "count": 4
+    },
+    {
+      "true": "poor",
+      "pred": "soldier",
+      "count": 4
+    },
+    {
+      "true": "screen",
+      "pred": "brother",
+      "count": 4
+    },
+    {
+      "true": "she",
+      "pred": "he",
+      "count": 4
+    },
+    {
+      "true": "soft",
+      "pred": "truck",
+      "count": 4
+    },
+    {
+      "true": "storeorshop",
+      "pred": "market",
+      "count": 4
+    },
+    {
+      "true": "wednesday",
+      "pred": "week",
+      "count": 4
+    },
+    {
+      "true": "afternoon",
+      "pred": "lamp",
+      "count": 3
+    }
+  ],
+  "video_mode_no_face_top1_acc": 0.5197,
+  "video_mode_no_face_top5_acc": 0.7923,
+  "video_mode_no_face_macro_f1": 0.4663
+}

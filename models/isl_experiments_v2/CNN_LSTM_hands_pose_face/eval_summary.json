@@ -1,0 +1,132 @@
+{
+  "split_version": "v2",
+  "experiment": "CNN_LSTM_hands_pose_face",
+  "architecture": "CNN_LSTM",
+  "feature_set": "hands_pose_face",
+  "input_dim": 426,
+  "num_classes": 262,
+  "evaluated_classes_in_test": 244,
+  "train_samples": 2576,
+  "val_samples": 846,
+  "test_samples": 862,
+  "epochs_run": 45,
+  "best_val_acc": 0.5686,
+  "test_top1_acc": 0.5754,
+  "test_top5_acc": 0.8028,
+  "macro_precision": 0.5429,
+  "macro_recall": 0.5781,
+  "macro_f1": 0.5284,
+  "weighted_precision": 0.5491,
+  "weighted_recall": 0.5754,
+  "weighted_f1": 0.5314,
+  "mean_correct_confidence": 0.6086,
+  "mean_wrong_confidence": 0.375,
+  "single_sample_latency_ms": 9.995,
+  "model_size_mb": 4.283,
+  "train_time_sec": 1014.23,
+  "top_confused_pairs": [
+    {
+      "true": "bag",
+      "pred": "chair",
+      "count": 4
+    },
+    {
+      "true": "blind",
+      "pred": "white",
+      "count": 4
+    },
+    {
+      "true": "clean",
+      "pred": "bank",
+      "count": 4
+    },
+    {
+      "true": "dead",
+      "pred": "colour",
+      "count": 4
+    },
+    {
+      "true": "deep",
+      "pred": "paint",
+      "count": 4
+    },
+    {
+      "true": "female",
+      "pred": "woman",
+      "count": 4
+    },
+    {
+      "true": "gift",
+      "pred": "baby",
+      "count": 4
+    },
+    {
+      "true": "lamp",
+      "pred": "afternoon",
+      "count": 4
+    },
+    {
+      "true": "male",
+      "pred": "man",
+      "count": 4
+    },
+    {
+      "true": "month",
+      "pred": "soldier",
+      "count": 4
+    },
+    {
+      "true": "office",
+      "pred": "blue",
+      "count": 4
+    },
+    {
+      "true": "screen",
+      "pred": "year",
+      "count": 4
+    },
+    {
+      "true": "second",
+      "pred": "restaurant",
+      "count": 4
+    },
+    {
+      "true": "soft",
+      "pred": "loud",
+      "count": 4
+    },
+    {
+      "true": "spring",
+      "pred": "student",
+      "count": 4
+    },
+    {
+      "true": "streetorroad",
+      "pred": "storeorshop",
+      "count": 4
+    },
+    {
+      "true": "alive",
+      "pred": "pleased",
+      "count": 3
+    },
+    {
+      "true": "artist",
+      "pred": "she",
+      "count": 3
+    },
+    {
+      "true": "bed",
+      "pred": "bedroom",
+      "count": 3
+    },
+    {
+      "true": "biglarge",
+      "pred": "loud",
+      "count": 3
+    }
+  ],
+  "video_mode_no_face_top1_acc": 0.5429,
+  "video_mode_no_face_top5_acc": 0.7993,
+  "video_mode_no_face_macro_f1": 0.502
+}

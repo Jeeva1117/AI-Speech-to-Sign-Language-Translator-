@@ -1,0 +1,132 @@
+{
+  "split_version": "v2",
+  "experiment": "BiLSTM_hands_pose_face",
+  "architecture": "BiLSTM",
+  "feature_set": "hands_pose_face",
+  "input_dim": 426,
+  "num_classes": 262,
+  "evaluated_classes_in_test": 244,
+  "train_samples": 2576,
+  "val_samples": 846,
+  "test_samples": 862,
+  "epochs_run": 45,
+  "best_val_acc": 0.5307,
+  "test_top1_acc": 0.536,
+  "test_top5_acc": 0.7784,
+  "macro_precision": 0.4918,
+  "macro_recall": 0.539,
+  "macro_f1": 0.4832,
+  "weighted_precision": 0.4997,
+  "weighted_recall": 0.536,
+  "weighted_f1": 0.4863,
+  "mean_correct_confidence": 0.5503,
+  "mean_wrong_confidence": 0.3485,
+  "single_sample_latency_ms": 7.827,
+  "model_size_mb": 3.258,
+  "train_time_sec": 917.47,
+  "top_confused_pairs": [
+    {
+      "true": "bag",
+      "pred": "chair",
+      "count": 4
+    },
+    {
+      "true": "blind",
+      "pred": "white",
+      "count": 4
+    },
+    {
+      "true": "god",
+      "pred": "car",
+      "count": 4
+    },
+    {
+      "true": "goodmorning",
+      "pred": "goodafternoon",
+      "count": 4
+    },
+    {
+      "true": "goodnight",
+      "pred": "goodmorning",
+      "count": 4
+    },
+    {
+      "true": "male",
+      "pred": "man",
+      "count": 4
+    },
+    {
+      "true": "office",
+      "pred": "blue",
+      "count": 4
+    },
+    {
+      "true": "sad",
+      "pred": "pleased",
+      "count": 4
+    },
+    {
+      "true": "storeorshop",
+      "pred": "market",
+      "count": 4
+    },
+    {
+      "true": "streetorroad",
+      "pred": "storeorshop",
+      "count": 4
+    },
+    {
+      "true": "teacher",
+      "pred": "brown",
+      "count": 4
+    },
+    {
+      "true": "time",
+      "pred": "brown",
+      "count": 4
+    },
+    {
+      "true": "afternoon",
+      "pred": "lamp",
+      "count": 3
+    },
+    {
+      "true": "artist",
+      "pred": "she",
+      "count": 3
+    },
+    {
+      "true": "bank",
+      "pred": "doctor",
+      "count": 3
+    },
+    {
+      "true": "biglarge",
+      "pred": "loud",
+      "count": 3
+    },
+    {
+      "true": "blue",
+      "pred": "yellow",
+      "count": 3
+    },
+    {
+      "true": "boy",
+      "pred": "man",
+      "count": 3
+    },
+    {
+      "true": "court",
+      "pred": "trainstation",
+      "count": 3
+    },
+    {
+      "true": "dress",
+      "pred": "clothing",
+      "count": 3
+    }
+  ],
+  "video_mode_no_face_top1_acc": 0.5325,
+  "video_mode_no_face_top5_acc": 0.7865,
+  "video_mode_no_face_macro_f1": 0.4876
+}

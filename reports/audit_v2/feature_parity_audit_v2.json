@@ -1,0 +1,87 @@
+{
+  "v2_npz_checks": {
+    "hands_pose": {
+      "train": {
+        "shape": [
+          2576,
+          64,
+          360
+        ],
+        "nan_count": 0,
+        "inf_count": 0,
+        "label_match": true
+      },
+      "val": {
+        "shape": [
+          846,
+          64,
+          360
+        ],
+        "nan_count": 0,
+        "inf_count": 0,
+        "label_match": true
+      },
+      "test": {
+        "shape": [
+          862,
+          64,
+          360
+        ],
+        "nan_count": 0,
+        "inf_count": 0,
+        "label_match": true
+      }
+    },
+    "hands_pose_face": {
+      "train": {
+        "shape": [
+          2576,
+          64,
+          426
+        ],
+        "nan_count": 0,
+        "inf_count": 0,
+        "label_match": true
+      },
+      "val": {
+        "shape": [
+          846,
+          64,
+          426
+        ],
+        "nan_count": 0,
+        "inf_count": 0,
+        "label_match": true
+      },
+      "test": {
+        "shape": [
+          862,
+          64,
+          426
+        ],
+        "nan_count": 0,
+        "inf_count": 0,
+        "label_match": true
+      }
+    }
+  },
+  "video_vs_training_parity": {
+    "feature_ordering": {
+      "hands_pose_360": "exact_match ([lh_norm(63), rh_norm(63), lh_curls(5), rh_curls(5), lh_pres(1), rh_pres(1), pose_flat(27), lw_rel_sh(3), rw_rel_sh(3), lw_rel_nose(3), rw_rel_nose(3), inter_hand(3)] = 180 static + 180 first-order velocity = 360)",
+      "hands_pose_face_426": "mismatch_at_inference (video path omits face_landmarker.task and overwrites dims [180:213] and [393:426] with training mean)"
+    },
+    "normalization": {
+      "aspect_scaling": "exact_match (y * h/w isotropic width scaling in both Parquet and video)",
+      "pose_scale": "exact_match (shoulder midpoint origin, inter-shoulder xy width clipped [0.08, 1.5])",
+      "hand_scale": "exact_match (wrist[0] origin, palm xy span 0->9 clipped [0.02, 0.8])",
+      "zscore": "exact_match (train-only mean/std saved inside checkpoint.pt)"
+    },
+    "missing_landmark_handling": {
+      "interpolation": "exact_match (_interpolate_nans max_gap=5 hands, max_gap=8 pose; persistent NaN -> 0.0 + explicit lh_present/rh_present mask)"
+    },
+    "handedness_convention": {
+      "parquet_training": "anatomical (left_hand -> pose[15] dist=0.0088, right_hand -> pose[16] dist=0.0090)",
+      "video_inference_current": "uses MediaPipe raw HandLandmarker handedness string; on non-mirrored hello_27173.mp4 matched pose[16] for 29 right frames, but 2 frames labeled left were actually closer to pose[16] (0.1119 vs 0.8224). Pose-wrist disambiguation recommended for Stage 2B."
+    }
+  }
+}

@@ -1,0 +1,1046 @@
+[
+  {
+    "split_version": "v2",
+    "experiment": "BiLSTM_hands_pose",
+    "architecture": "BiLSTM",
+    "feature_set": "hands_pose",
+    "input_dim": 360,
+    "num_classes": 262,
+    "evaluated_classes_in_test": 244,
+    "train_samples": 2576,
+    "val_samples": 846,
+    "test_samples": 862,
+    "epochs_run": 45,
+    "best_val_acc": 0.6277,
+    "test_top1_acc": 0.5963,
+    "test_top5_acc": 0.8295,
+    "macro_precision": 0.5576,
+    "macro_recall": 0.6001,
+    "macro_f1": 0.5463,
+    "weighted_precision": 0.5617,
+    "weighted_recall": 0.5963,
+    "weighted_f1": 0.5477,
+    "mean_correct_confidence": 0.6308,
+    "mean_wrong_confidence": 0.3796,
+    "single_sample_latency_ms": 4.872,
+    "model_size_mb": 3.225,
+    "train_time_sec": 545.75,
+    "top_confused_pairs": [
+      {
+        "true": "alive",
+        "pred": "pleased",
+        "count": 4
+      },
+      {
+        "true": "bag",
+        "pred": "chair",
+        "count": 4
+      },
+      {
+        "true": "blind",
+        "pred": "white",
+        "count": 4
+      },
+      {
+        "true": "blue",
+        "pred": "yellow",
+        "count": 4
+      },
+      {
+        "true": "deep",
+        "pred": "paint",
+        "count": 4
+      },
+      {
+        "true": "friday",
+        "pred": "cellphone",
+        "count": 4
+      },
+      {
+        "true": "gift",
+        "pred": "baby",
+        "count": 4
+      },
+      {
+        "true": "lamp",
+        "pred": "afternoon",
+        "count": 4
+      },
+      {
+        "true": "male",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "month",
+        "pred": "soldier",
+        "count": 4
+      },
+      {
+        "true": "office",
+        "pred": "blue",
+        "count": 4
+      },
+      {
+        "true": "sad",
+        "pred": "pleased",
+        "count": 4
+      },
+      {
+        "true": "streetorroad",
+        "pred": "narrow",
+        "count": 4
+      },
+      {
+        "true": "tuesday",
+        "pred": "teacher",
+        "count": 4
+      },
+      {
+        "true": "bed",
+        "pred": "table",
+        "count": 3
+      },
+      {
+        "true": "biglarge",
+        "pred": "loud",
+        "count": 3
+      },
+      {
+        "true": "child",
+        "pred": "bad",
+        "count": 3
+      },
+      {
+        "true": "dead",
+        "pred": "colour",
+        "count": 3
+      },
+      {
+        "true": "dress",
+        "pred": "clothing",
+        "count": 3
+      },
+      {
+        "true": "election",
+        "pred": "family",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "split_version": "v2",
+    "experiment": "BiLSTM_hands_pose_face",
+    "architecture": "BiLSTM",
+    "feature_set": "hands_pose_face",
+    "input_dim": 426,
+    "num_classes": 262,
+    "evaluated_classes_in_test": 244,
+    "train_samples": 2576,
+    "val_samples": 846,
+    "test_samples": 862,
+    "epochs_run": 45,
+    "best_val_acc": 0.5307,
+    "test_top1_acc": 0.536,
+    "test_top5_acc": 0.7784,
+    "macro_precision": 0.4918,
+    "macro_recall": 0.539,
+    "macro_f1": 0.4832,
+    "weighted_precision": 0.4997,
+    "weighted_recall": 0.536,
+    "weighted_f1": 0.4863,
+    "mean_correct_confidence": 0.5503,
+    "mean_wrong_confidence": 0.3485,
+    "single_sample_latency_ms": 7.827,
+    "model_size_mb": 3.258,
+    "train_time_sec": 917.47,
+    "top_confused_pairs": [
+      {
+        "true": "bag",
+        "pred": "chair",
+        "count": 4
+      },
+      {
+        "true": "blind",
+        "pred": "white",
+        "count": 4
+      },
+      {
+        "true": "god",
+        "pred": "car",
+        "count": 4
+      },
+      {
+        "true": "goodmorning",
+        "pred": "goodafternoon",
+        "count": 4
+      },
+      {
+        "true": "goodnight",
+        "pred": "goodmorning",
+        "count": 4
+      },
+      {
+        "true": "male",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "office",
+        "pred": "blue",
+        "count": 4
+      },
+      {
+        "true": "sad",
+        "pred": "pleased",
+        "count": 4
+      },
+      {
+        "true": "storeorshop",
+        "pred": "market",
+        "count": 4
+      },
+      {
+        "true": "streetorroad",
+        "pred": "storeorshop",
+        "count": 4
+      },
+      {
+        "true": "teacher",
+        "pred": "brown",
+        "count": 4
+      },
+      {
+        "true": "time",
+        "pred": "brown",
+        "count": 4
+      },
+      {
+        "true": "afternoon",
+        "pred": "lamp",
+        "count": 3
+      },
+      {
+        "true": "artist",
+        "pred": "she",
+        "count": 3
+      },
+      {
+        "true": "bank",
+        "pred": "doctor",
+        "count": 3
+      },
+      {
+        "true": "biglarge",
+        "pred": "loud",
+        "count": 3
+      },
+      {
+        "true": "blue",
+        "pred": "yellow",
+        "count": 3
+      },
+      {
+        "true": "boy",
+        "pred": "man",
+        "count": 3
+      },
+      {
+        "true": "court",
+        "pred": "trainstation",
+        "count": 3
+      },
+      {
+        "true": "dress",
+        "pred": "clothing",
+        "count": 3
+      }
+    ],
+    "video_mode_no_face_top1_acc": 0.5325,
+    "video_mode_no_face_top5_acc": 0.7865,
+    "video_mode_no_face_macro_f1": 0.4876
+  },
+  {
+    "split_version": "v2",
+    "experiment": "CNN_LSTM_hands_pose",
+    "architecture": "CNN_LSTM",
+    "feature_set": "hands_pose",
+    "input_dim": 360,
+    "num_classes": 262,
+    "evaluated_classes_in_test": 244,
+    "train_samples": 2576,
+    "val_samples": 846,
+    "test_samples": 862,
+    "epochs_run": 45,
+    "best_val_acc": 0.5969,
+    "test_top1_acc": 0.5986,
+    "test_top5_acc": 0.8283,
+    "macro_precision": 0.563,
+    "macro_recall": 0.6027,
+    "macro_f1": 0.5534,
+    "weighted_precision": 0.5675,
+    "weighted_recall": 0.5986,
+    "weighted_f1": 0.5543,
+    "mean_correct_confidence": 0.6273,
+    "mean_wrong_confidence": 0.3911,
+    "single_sample_latency_ms": 6.301,
+    "model_size_mb": 4.12,
+    "train_time_sec": 655.2,
+    "top_confused_pairs": [
+      {
+        "true": "blind",
+        "pred": "white",
+        "count": 4
+      },
+      {
+        "true": "blue",
+        "pred": "yellow",
+        "count": 4
+      },
+      {
+        "true": "female",
+        "pred": "woman",
+        "count": 4
+      },
+      {
+        "true": "friday",
+        "pred": "cellphone",
+        "count": 4
+      },
+      {
+        "true": "male",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "month",
+        "pred": "soldier",
+        "count": 4
+      },
+      {
+        "true": "sad",
+        "pred": "pleased",
+        "count": 4
+      },
+      {
+        "true": "spring",
+        "pred": "student",
+        "count": 4
+      },
+      {
+        "true": "thick",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "time",
+        "pred": "doctor",
+        "count": 4
+      },
+      {
+        "true": "ugly",
+        "pred": "pleased",
+        "count": 4
+      },
+      {
+        "true": "you",
+        "pred": "woman",
+        "count": 4
+      },
+      {
+        "true": "afternoon",
+        "pred": "warm",
+        "count": 3
+      },
+      {
+        "true": "bag",
+        "pred": "chair",
+        "count": 3
+      },
+      {
+        "true": "biglarge",
+        "pred": "loud",
+        "count": 3
+      },
+      {
+        "true": "book",
+        "pred": "page",
+        "count": 3
+      },
+      {
+        "true": "child",
+        "pred": "mean",
+        "count": 3
+      },
+      {
+        "true": "court",
+        "pred": "trainstation",
+        "count": 3
+      },
+      {
+        "true": "daughter",
+        "pred": "son",
+        "count": 3
+      },
+      {
+        "true": "dead",
+        "pred": "colour",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "split_version": "v2",
+    "experiment": "CNN_LSTM_hands_pose_face",
+    "architecture": "CNN_LSTM",
+    "feature_set": "hands_pose_face",
+    "input_dim": 426,
+    "num_classes": 262,
+    "evaluated_classes_in_test": 244,
+    "train_samples": 2576,
+    "val_samples": 846,
+    "test_samples": 862,
+    "epochs_run": 45,
+    "best_val_acc": 0.5686,
+    "test_top1_acc": 0.5754,
+    "test_top5_acc": 0.8028,
+    "macro_precision": 0.5429,
+    "macro_recall": 0.5781,
+    "macro_f1": 0.5284,
+    "weighted_precision": 0.5491,
+    "weighted_recall": 0.5754,
+    "weighted_f1": 0.5314,
+    "mean_correct_confidence": 0.6086,
+    "mean_wrong_confidence": 0.375,
+    "single_sample_latency_ms": 9.995,
+    "model_size_mb": 4.283,
+    "train_time_sec": 1014.23,
+    "top_confused_pairs": [
+      {
+        "true": "bag",
+        "pred": "chair",
+        "count": 4
+      },
+      {
+        "true": "blind",
+        "pred": "white",
+        "count": 4
+      },
+      {
+        "true": "clean",
+        "pred": "bank",
+        "count": 4
+      },
+      {
+        "true": "dead",
+        "pred": "colour",
+        "count": 4
+      },
+      {
+        "true": "deep",
+        "pred": "paint",
+        "count": 4
+      },
+      {
+        "true": "female",
+        "pred": "woman",
+        "count": 4
+      },
+      {
+        "true": "gift",
+        "pred": "baby",
+        "count": 4
+      },
+      {
+        "true": "lamp",
+        "pred": "afternoon",
+        "count": 4
+      },
+      {
+        "true": "male",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "month",
+        "pred": "soldier",
+        "count": 4
+      },
+      {
+        "true": "office",
+        "pred": "blue",
+        "count": 4
+      },
+      {
+        "true": "screen",
+        "pred": "year",
+        "count": 4
+      },
+      {
+        "true": "second",
+        "pred": "restaurant",
+        "count": 4
+      },
+      {
+        "true": "soft",
+        "pred": "loud",
+        "count": 4
+      },
+      {
+        "true": "spring",
+        "pred": "student",
+        "count": 4
+      },
+      {
+        "true": "streetorroad",
+        "pred": "storeorshop",
+        "count": 4
+      },
+      {
+        "true": "alive",
+        "pred": "pleased",
+        "count": 3
+      },
+      {
+        "true": "artist",
+        "pred": "she",
+        "count": 3
+      },
+      {
+        "true": "bed",
+        "pred": "bedroom",
+        "count": 3
+      },
+      {
+        "true": "biglarge",
+        "pred": "loud",
+        "count": 3
+      }
+    ],
+    "video_mode_no_face_top1_acc": 0.5429,
+    "video_mode_no_face_top5_acc": 0.7993,
+    "video_mode_no_face_macro_f1": 0.502
+  },
+  {
+    "split_version": "v2",
+    "experiment": "LSTM_hands_pose",
+    "architecture": "LSTM",
+    "feature_set": "hands_pose",
+    "input_dim": 360,
+    "num_classes": 262,
+    "evaluated_classes_in_test": 244,
+    "train_samples": 2576,
+    "val_samples": 846,
+    "test_samples": 862,
+    "epochs_run": 45,
+    "best_val_acc": 0.5934,
+    "test_top1_acc": 0.5174,
+    "test_top5_acc": 0.761,
+    "macro_precision": 0.4711,
+    "macro_recall": 0.5224,
+    "macro_f1": 0.4685,
+    "weighted_precision": 0.4719,
+    "weighted_recall": 0.5174,
+    "weighted_f1": 0.4676,
+    "mean_correct_confidence": 0.6563,
+    "mean_wrong_confidence": 0.4339,
+    "single_sample_latency_ms": 2.484,
+    "model_size_mb": 1.456,
+    "train_time_sec": 289.36,
+    "top_confused_pairs": [
+      {
+        "true": "bag",
+        "pred": "chair",
+        "count": 4
+      },
+      {
+        "true": "blind",
+        "pred": "white",
+        "count": 4
+      },
+      {
+        "true": "deep",
+        "pred": "paint",
+        "count": 4
+      },
+      {
+        "true": "goodnight",
+        "pred": "goodmorning",
+        "count": 4
+      },
+      {
+        "true": "lamp",
+        "pred": "afternoon",
+        "count": 4
+      },
+      {
+        "true": "male",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "monday",
+        "pred": "tuesday",
+        "count": 4
+      },
+      {
+        "true": "sad",
+        "pred": "pleased",
+        "count": 4
+      },
+      {
+        "true": "spring",
+        "pred": "student",
+        "count": 4
+      },
+      {
+        "true": "storeorshop",
+        "pred": "market",
+        "count": 4
+      },
+      {
+        "true": "summer",
+        "pred": "job",
+        "count": 4
+      },
+      {
+        "true": "thick",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "war",
+        "pred": "cat",
+        "count": 4
+      },
+      {
+        "true": "afternoon",
+        "pred": "warm",
+        "count": 3
+      },
+      {
+        "true": "alright",
+        "pred": "horse",
+        "count": 3
+      },
+      {
+        "true": "bed",
+        "pred": "bedroom",
+        "count": 3
+      },
+      {
+        "true": "biglarge",
+        "pred": "loud",
+        "count": 3
+      },
+      {
+        "true": "blue",
+        "pred": "yellow",
+        "count": 3
+      },
+      {
+        "true": "box",
+        "pred": "election",
+        "count": 3
+      },
+      {
+        "true": "dead",
+        "pred": "colour",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "split_version": "v2",
+    "experiment": "LSTM_hands_pose_face",
+    "architecture": "LSTM",
+    "feature_set": "hands_pose_face",
+    "input_dim": 426,
+    "num_classes": 262,
+    "evaluated_classes_in_test": 244,
+    "train_samples": 2576,
+    "val_samples": 846,
+    "test_samples": 862,
+    "epochs_run": 45,
+    "best_val_acc": 0.539,
+    "test_top1_acc": 0.5186,
+    "test_top5_acc": 0.761,
+    "macro_precision": 0.4755,
+    "macro_recall": 0.5274,
+    "macro_f1": 0.4693,
+    "weighted_precision": 0.4779,
+    "weighted_recall": 0.5186,
+    "weighted_f1": 0.4676,
+    "mean_correct_confidence": 0.6112,
+    "mean_wrong_confidence": 0.431,
+    "single_sample_latency_ms": 2.457,
+    "model_size_mb": 1.489,
+    "train_time_sec": 259.37,
+    "top_confused_pairs": [
+      {
+        "true": "bag",
+        "pred": "chair",
+        "count": 4
+      },
+      {
+        "true": "blind",
+        "pred": "white",
+        "count": 4
+      },
+      {
+        "true": "deep",
+        "pred": "paint",
+        "count": 4
+      },
+      {
+        "true": "energy",
+        "pred": "bathroom",
+        "count": 4
+      },
+      {
+        "true": "female",
+        "pred": "woman",
+        "count": 4
+      },
+      {
+        "true": "gift",
+        "pred": "baby",
+        "count": 4
+      },
+      {
+        "true": "goodnight",
+        "pred": "goodmorning",
+        "count": 4
+      },
+      {
+        "true": "hello",
+        "pred": "queen",
+        "count": 4
+      },
+      {
+        "true": "job",
+        "pred": "summer",
+        "count": 4
+      },
+      {
+        "true": "location",
+        "pred": "boat",
+        "count": 4
+      },
+      {
+        "true": "night",
+        "pred": "pencil",
+        "count": 4
+      },
+      {
+        "true": "office",
+        "pred": "blue",
+        "count": 4
+      },
+      {
+        "true": "poor",
+        "pred": "soldier",
+        "count": 4
+      },
+      {
+        "true": "sad",
+        "pred": "pleased",
+        "count": 4
+      },
+      {
+        "true": "soft",
+        "pred": "loud",
+        "count": 4
+      },
+      {
+        "true": "spring",
+        "pred": "student",
+        "count": 4
+      },
+      {
+        "true": "storeorshop",
+        "pred": "market",
+        "count": 4
+      },
+      {
+        "true": "streetorroad",
+        "pred": "storeorshop",
+        "count": 4
+      },
+      {
+        "true": "artist",
+        "pred": "she",
+        "count": 3
+      },
+      {
+        "true": "attack",
+        "pred": "parent",
+        "count": 3
+      }
+    ],
+    "video_mode_no_face_top1_acc": 0.4977,
+    "video_mode_no_face_top5_acc": 0.7425,
+    "video_mode_no_face_macro_f1": 0.4368
+  },
+  {
+    "split_version": "v2",
+    "experiment": "Transformer_hands_pose",
+    "architecture": "Transformer",
+    "feature_set": "hands_pose",
+    "input_dim": 360,
+    "num_classes": 262,
+    "evaluated_classes_in_test": 244,
+    "train_samples": 2576,
+    "val_samples": 846,
+    "test_samples": 862,
+    "epochs_run": 45,
+    "best_val_acc": 0.6087,
+    "test_top1_acc": 0.5464,
+    "test_top5_acc": 0.8248,
+    "macro_precision": 0.4958,
+    "macro_recall": 0.5539,
+    "macro_f1": 0.4941,
+    "weighted_precision": 0.4974,
+    "weighted_recall": 0.5464,
+    "weighted_f1": 0.4925,
+    "mean_correct_confidence": 0.6918,
+    "mean_wrong_confidence": 0.4995,
+    "single_sample_latency_ms": 3.116,
+    "model_size_mb": 1.497,
+    "train_time_sec": 614.71,
+    "top_confused_pairs": [
+      {
+        "true": "goodmorning",
+        "pred": "goodnight",
+        "count": 5
+      },
+      {
+        "true": "alive",
+        "pred": "colour",
+        "count": 4
+      },
+      {
+        "true": "blind",
+        "pred": "white",
+        "count": 4
+      },
+      {
+        "true": "dead",
+        "pred": "colour",
+        "count": 4
+      },
+      {
+        "true": "deep",
+        "pred": "paint",
+        "count": 4
+      },
+      {
+        "true": "fan",
+        "pred": "black",
+        "count": 4
+      },
+      {
+        "true": "friday",
+        "pred": "cellphone",
+        "count": 4
+      },
+      {
+        "true": "gift",
+        "pred": "baby",
+        "count": 4
+      },
+      {
+        "true": "goodnight",
+        "pred": "goodmorning",
+        "count": 4
+      },
+      {
+        "true": "lamp",
+        "pred": "afternoon",
+        "count": 4
+      },
+      {
+        "true": "male",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "month",
+        "pred": "soldier",
+        "count": 4
+      },
+      {
+        "true": "office",
+        "pred": "blue",
+        "count": 4
+      },
+      {
+        "true": "poor",
+        "pred": "soldier",
+        "count": 4
+      },
+      {
+        "true": "reporter",
+        "pred": "radio",
+        "count": 4
+      },
+      {
+        "true": "sign",
+        "pred": "key",
+        "count": 4
+      },
+      {
+        "true": "storeorshop",
+        "pred": "market",
+        "count": 4
+      },
+      {
+        "true": "technology",
+        "pred": "page",
+        "count": 4
+      },
+      {
+        "true": "thick",
+        "pred": "woman",
+        "count": 4
+      },
+      {
+        "true": "tuesday",
+        "pred": "horse",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "split_version": "v2",
+    "experiment": "Transformer_hands_pose_face",
+    "architecture": "Transformer",
+    "feature_set": "hands_pose_face",
+    "input_dim": 426,
+    "num_classes": 262,
+    "evaluated_classes_in_test": 244,
+    "train_samples": 2576,
+    "val_samples": 846,
+    "test_samples": 862,
+    "epochs_run": 40,
+    "best_val_acc": 0.5804,
+    "test_top1_acc": 0.5592,
+    "test_top5_acc": 0.8121,
+    "macro_precision": 0.4906,
+    "macro_recall": 0.5703,
+    "macro_f1": 0.5038,
+    "weighted_precision": 0.4932,
+    "weighted_recall": 0.5592,
+    "weighted_f1": 0.5008,
+    "mean_correct_confidence": 0.6957,
+    "mean_wrong_confidence": 0.5,
+    "single_sample_latency_ms": 1.762,
+    "model_size_mb": 1.53,
+    "train_time_sec": 28056.52,
+    "top_confused_pairs": [
+      {
+        "true": "alive",
+        "pred": "pleased",
+        "count": 4
+      },
+      {
+        "true": "blind",
+        "pred": "white",
+        "count": 4
+      },
+      {
+        "true": "dead",
+        "pred": "colour",
+        "count": 4
+      },
+      {
+        "true": "energy",
+        "pred": "alright",
+        "count": 4
+      },
+      {
+        "true": "female",
+        "pred": "woman",
+        "count": 4
+      },
+      {
+        "true": "gift",
+        "pred": "baby",
+        "count": 4
+      },
+      {
+        "true": "god",
+        "pred": "car",
+        "count": 4
+      },
+      {
+        "true": "india",
+        "pred": "hat",
+        "count": 4
+      },
+      {
+        "true": "lamp",
+        "pred": "afternoon",
+        "count": 4
+      },
+      {
+        "true": "loose",
+        "pred": "paper",
+        "count": 4
+      },
+      {
+        "true": "male",
+        "pred": "man",
+        "count": 4
+      },
+      {
+        "true": "office",
+        "pred": "blue",
+        "count": 4
+      },
+      {
+        "true": "paint",
+        "pred": "pocket",
+        "count": 4
+      },
+      {
+        "true": "poor",
+        "pred": "soldier",
+        "count": 4
+      },
+      {
+        "true": "screen",
+        "pred": "brother",
+        "count": 4
+      },
+      {
+        "true": "she",
+        "pred": "he",
+        "count": 4
+      },
+      {
+        "true": "soft",
+        "pred": "truck",
+        "count": 4
+      },
+      {
+        "true": "storeorshop",
+        "pred": "market",
+        "count": 4
+      },
+      {
+        "true": "wednesday",
+        "pred": "week",
+        "count": 4
+      },
+      {
+        "true": "afternoon",
+        "pred": "lamp",
+        "count": 3
+      }
+    ],
+    "video_mode_no_face_top1_acc": 0.5197,
+    "video_mode_no_face_top5_acc": 0.7923,
+    "video_mode_no_face_macro_f1": 0.4663
+  }
+]

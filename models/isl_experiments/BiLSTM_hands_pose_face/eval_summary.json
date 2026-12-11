@@ -1,0 +1,126 @@
+{
+  "experiment": "BiLSTM_hands_pose_face",
+  "architecture": "BiLSTM",
+  "feature_set": "hands_pose_face",
+  "input_dim": 426,
+  "num_classes": 262,
+  "train_samples": 3052,
+  "val_samples": 616,
+  "test_samples": 616,
+  "best_val_acc": 0.8539,
+  "test_top1_acc": 0.8685,
+  "test_top5_acc": 0.9692,
+  "macro_precision": 0.8828,
+  "macro_recall": 0.8849,
+  "macro_f1": 0.8667,
+  "weighted_precision": 0.8767,
+  "weighted_recall": 0.8685,
+  "weighted_f1": 0.8543,
+  "mean_correct_confidence": 0.808,
+  "mean_wrong_confidence": 0.4552,
+  "single_sample_latency_ms": 4.485,
+  "model_size_mb": 3.258,
+  "train_time_sec": 552.77,
+  "top_confused_pairs": [
+    {
+      "true": "bad",
+      "pred": "good",
+      "count": 3
+    },
+    {
+      "true": "clothing",
+      "pred": "dress",
+      "count": 3
+    },
+    {
+      "true": "family",
+      "pred": "shoes",
+      "count": 3
+    },
+    {
+      "true": "storeorshop",
+      "pred": "narrow",
+      "count": 3
+    },
+    {
+      "true": "wide",
+      "pred": "biglarge",
+      "count": 3
+    },
+    {
+      "true": "you",
+      "pred": "i",
+      "count": 3
+    },
+    {
+      "true": "fall",
+      "pred": "fan",
+      "count": 2
+    },
+    {
+      "true": "girl",
+      "pred": "goodevening",
+      "count": 2
+    },
+    {
+      "true": "good",
+      "pred": "goodmorning",
+      "count": 2
+    },
+    {
+      "true": "key",
+      "pred": "today",
+      "count": 2
+    },
+    {
+      "true": "narrow",
+      "pred": "wide",
+      "count": 2
+    },
+    {
+      "true": "pink",
+      "pred": "red",
+      "count": 2
+    },
+    {
+      "true": "ring",
+      "pred": "shoes",
+      "count": 2
+    },
+    {
+      "true": "tshirt",
+      "pred": "cat",
+      "count": 2
+    },
+    {
+      "true": "alright",
+      "pred": "horse",
+      "count": 1
+    },
+    {
+      "true": "baby",
+      "pred": "monday",
+      "count": 1
+    },
+    {
+      "true": "bill",
+      "pred": "animal",
+      "count": 1
+    },
+    {
+      "true": "blue",
+      "pred": "office",
+      "count": 1
+    },
+    {
+      "true": "book",
+      "pred": "spring",
+      "count": 1
+    },
+    {
+      "true": "brother",
+      "pred": "sister",
+      "count": 1
+    }
+  ]
+}

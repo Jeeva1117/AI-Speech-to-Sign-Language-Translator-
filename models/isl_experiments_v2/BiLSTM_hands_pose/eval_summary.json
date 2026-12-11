@@ -1,0 +1,129 @@
+{
+  "split_version": "v2",
+  "experiment": "BiLSTM_hands_pose",
+  "architecture": "BiLSTM",
+  "feature_set": "hands_pose",
+  "input_dim": 360,
+  "num_classes": 262,
+  "evaluated_classes_in_test": 244,
+  "train_samples": 2576,
+  "val_samples": 846,
+  "test_samples": 862,
+  "epochs_run": 45,
+  "best_val_acc": 0.6277,
+  "test_top1_acc": 0.5963,
+  "test_top5_acc": 0.8295,
+  "macro_precision": 0.5576,
+  "macro_recall": 0.6001,
+  "macro_f1": 0.5463,
+  "weighted_precision": 0.5617,
+  "weighted_recall": 0.5963,
+  "weighted_f1": 0.5477,
+  "mean_correct_confidence": 0.6308,
+  "mean_wrong_confidence": 0.3796,
+  "single_sample_latency_ms": 4.872,
+  "model_size_mb": 3.225,
+  "train_time_sec": 545.75,
+  "top_confused_pairs": [
+    {
+      "true": "alive",
+      "pred": "pleased",
+      "count": 4
+    },
+    {
+      "true": "bag",
+      "pred": "chair",
+      "count": 4
+    },
+    {
+      "true": "blind",
+      "pred": "white",
+      "count": 4
+    },
+    {
+      "true": "blue",
+      "pred": "yellow",
+      "count": 4
+    },
+    {
+      "true": "deep",
+      "pred": "paint",
+      "count": 4
+    },
+    {
+      "true": "friday",
+      "pred": "cellphone",
+      "count": 4
+    },
+    {
+      "true": "gift",
+      "pred": "baby",
+      "count": 4
+    },
+    {
+      "true": "lamp",
+      "pred": "afternoon",
+      "count": 4
+    },
+    {
+      "true": "male",
+      "pred": "man",
+      "count": 4
+    },
+    {
+      "true": "month",
+      "pred": "soldier",
+      "count": 4
+    },
+    {
+      "true": "office",
+      "pred": "blue",
+      "count": 4
+    },
+    {
+      "true": "sad",
+      "pred": "pleased",
+      "count": 4
+    },
+    {
+      "true": "streetorroad",
+      "pred": "narrow",
+      "count": 4
+    },
+    {
+      "true": "tuesday",
+      "pred": "teacher",
+      "count": 4
+    },
+    {
+      "true": "bed",
+      "pred": "table",
+      "count": 3
+    },
+    {
+      "true": "biglarge",
+      "pred": "loud",
+      "count": 3
+    },
+    {
+      "true": "child",
+      "pred": "bad",
+      "count": 3
+    },
+    {
+      "true": "dead",
+      "pred": "colour",
+      "count": 3
+    },
+    {
+      "true": "dress",
+      "pred": "clothing",
+      "count": 3
+    },
+    {
+      "true": "election",
+      "pred": "family",
+      "count": 3
+    }
+  ]
+}

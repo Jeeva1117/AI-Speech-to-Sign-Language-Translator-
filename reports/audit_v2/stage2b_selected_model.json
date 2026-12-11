@@ -1,0 +1,66 @@
+{
+  "selection_criterion": "Validation accuracy ONLY (tie-break: lowest validation loss). Test set NOT used for selection or threshold tuning.",
+  "selected_experiment": "BiLSTM_hands_pose",
+  "selected_architecture": "BiLSTM",
+  "selected_checkpoint": "D:\\ISL_Experiments_V2\\BiLSTM_hands_pose\\checkpoint.pt",
+  "selected_best_val_acc": 0.6277,
+  "selected_best_val_loss": 2.207,
+  "validation_ranking": [
+    {
+      "experiment": "BiLSTM_hands_pose",
+      "architecture": "BiLSTM",
+      "feature_set": "hands_pose",
+      "input_dim": 360,
+      "num_classes": 262,
+      "best_epoch": 42,
+      "epochs_run": 45,
+      "best_val_acc": 0.6277,
+      "best_val_loss": 2.207,
+      "model_size_mb": 3.225,
+      "train_time_sec": 1664.83,
+      "checkpoint_path": "D:\\ISL_Experiments_V2\\BiLSTM_hands_pose\\checkpoint.pt"
+    },
+    {
+      "experiment": "Transformer_hands_pose",
+      "architecture": "Transformer",
+      "feature_set": "hands_pose",
+      "input_dim": 360,
+      "num_classes": 262,
+      "best_epoch": 45,
+      "epochs_run": 45,
+      "best_val_acc": 0.6087,
+      "best_val_loss": 2.1852,
+      "model_size_mb": 1.497,
+      "train_time_sec": 2253.59,
+      "checkpoint_path": "D:\\ISL_Experiments_V2\\Transformer_hands_pose\\checkpoint.pt"
+    },
+    {
+      "experiment": "CNN_LSTM_hands_pose",
+      "architecture": "CNN_LSTM",
+      "feature_set": "hands_pose",
+      "input_dim": 360,
+      "num_classes": 262,
+      "best_epoch": 43,
+      "epochs_run": 45,
+      "best_val_acc": 0.5969,
+      "best_val_loss": 2.2478,
+      "model_size_mb": 4.12,
+      "train_time_sec": 671.49,
+      "checkpoint_path": "D:\\ISL_Experiments_V2\\CNN_LSTM_hands_pose\\checkpoint.pt"
+    },
+    {
+      "experiment": "LSTM_hands_pose",
+      "architecture": "LSTM",
+      "feature_set": "hands_pose",
+      "input_dim": 360,
+      "num_classes": 262,
+      "best_epoch": 39,
+      "epochs_run": 45,
+      "best_val_acc": 0.5934,
+      "best_val_loss": 2.475,
+      "model_size_mb": 1.456,
+      "train_time_sec": 281.29,
+      "checkpoint_path": "D:\\ISL_Experiments_V2\\LSTM_hands_pose\\checkpoint.pt"
+    }
+  ]
+}

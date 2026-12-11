@@ -1,0 +1,126 @@
+{
+  "experiment": "BiLSTM_hands_pose",
+  "architecture": "BiLSTM",
+  "feature_set": "hands_pose",
+  "input_dim": 360,
+  "num_classes": 262,
+  "train_samples": 3052,
+  "val_samples": 616,
+  "test_samples": 616,
+  "best_val_acc": 0.8425,
+  "test_top1_acc": 0.8506,
+  "test_top5_acc": 0.9627,
+  "macro_precision": 0.8592,
+  "macro_recall": 0.8702,
+  "macro_f1": 0.8485,
+  "weighted_precision": 0.8498,
+  "weighted_recall": 0.8506,
+  "weighted_f1": 0.833,
+  "mean_correct_confidence": 0.8081,
+  "mean_wrong_confidence": 0.4675,
+  "single_sample_latency_ms": 4.684,
+  "model_size_mb": 3.225,
+  "train_time_sec": 45150.33,
+  "top_confused_pairs": [
+    {
+      "true": "good",
+      "pred": "office",
+      "count": 3
+    },
+    {
+      "true": "new",
+      "pred": "waiter",
+      "count": 3
+    },
+    {
+      "true": "pink",
+      "pred": "red",
+      "count": 3
+    },
+    {
+      "true": "storeorshop",
+      "pred": "narrow",
+      "count": 3
+    },
+    {
+      "true": "wide",
+      "pred": "biglarge",
+      "count": 3
+    },
+    {
+      "true": "you",
+      "pred": "i",
+      "count": 3
+    },
+    {
+      "true": "brother",
+      "pred": "sister",
+      "count": 2
+    },
+    {
+      "true": "clothing",
+      "pred": "dress",
+      "count": 2
+    },
+    {
+      "true": "fall",
+      "pred": "india",
+      "count": 2
+    },
+    {
+      "true": "fast",
+      "pred": "minute",
+      "count": 2
+    },
+    {
+      "true": "loud",
+      "pred": "biglarge",
+      "count": 2
+    },
+    {
+      "true": "tshirt",
+      "pred": "war",
+      "count": 2
+    },
+    {
+      "true": "university",
+      "pred": "waiter",
+      "count": 2
+    },
+    {
+      "true": "young",
+      "pred": "colour",
+      "count": 2
+    },
+    {
+      "true": "alright",
+      "pred": "sport",
+      "count": 1
+    },
+    {
+      "true": "baby",
+      "pred": "gift",
+      "count": 1
+    },
+    {
+      "true": "bad",
+      "pred": "mean",
+      "count": 1
+    },
+    {
+      "true": "blue",
+      "pred": "green",
+      "count": 1
+    },
+    {
+      "true": "book",
+      "pred": "ground",
+      "count": 1
+    },
+    {
+      "true": "bus",
+      "pred": "park",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,2879 @@
+{
+  "version": "v2",
+  "total_parquet_scanned": 4284,
+  "valid_samples": 4284,
+  "active_classes": 262,
+  "duplicates_removed": 0,
+  "corrupted_removed": 0,
+  "burst_gap_threshold": 10,
+  "sample_counts": {
+    "train": 2576,
+    "val": 846,
+    "test": 862
+  },
+  "burst_counts": {
+    "train": 817,
+    "val": 244,
+    "test": 267
+  },
+  "same_burst_overlap_train_val": 0,
+  "same_burst_overlap_train_test": 0,
+  "same_burst_overlap_val_test": 0,
+  "md5_overlap_across_splits": 0,
+  "min_within_class_take_gap_train_vs_eval": 20,
+  "array_hash_overlap": {
+    "hands_pose": {
+      "feature_dim": 360,
+      "seq_len": 64,
+      "train_val_overlap": 0,
+      "train_test_overlap": 0,
+      "val_test_overlap": 0
+    },
+    "hands_pose_face": {
+      "feature_dim": 426,
+      "seq_len": 64,
+      "train_val_overlap": 0,
+      "train_test_overlap": 0,
+      "val_test_overlap": 0
+    }
+  },
+  "classes_in_train": 262,
+  "classes_in_val": 244,
+  "classes_in_test": 244,
+  "insufficient_burst_classes": {
+    "one_burst_train_only": [
+      {
+        "word": "nice",
+        "samples": 4,
+        "bursts": 1,
+        "reason": "Only 1 recording burst exists; cannot split without burst leakage."
+      },
+      {
+        "word": "thin",
+        "samples": 4,
+        "bursts": 1,
+        "reason": "Only 1 recording burst exists; cannot split without burst leakage."
+      }
+    ],
+    "two_burst_train_and_test_only": [
+      {
+        "word": "alive",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "blind",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "clean",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "dead",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "deep",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "expensive",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "female",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "hard",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "high",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "loose",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "male",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "poor",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "sad",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "soft",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "thick",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      },
+      {
+        "word": "ugly",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+test (0 val)."
+      }
+    ],
+    "two_burst_train_and_val_only": [
+      {
+        "word": "beautiful",
+        "samples": 9,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "cheap",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "curved",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "deaf",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "dirty",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "famous",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "flat",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "heavy",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "light",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "low",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "mean",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "rich",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "shallow",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "strong",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "tight",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      },
+      {
+        "word": "weak",
+        "samples": 8,
+        "bursts": 2,
+        "reason": "Only 2 recording bursts exist; assigned to train+val (0 test)."
+      }
+    ]
+  },
+  "per_class_distribution": {
+    "actor": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "adult": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "afternoon": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "alive": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "alright": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 11,
+      "val_samples": 7,
+      "test_samples": 3,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "animal": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 2,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "artist": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "attack": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 5,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "author": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "baby": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bad": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bag": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "ball": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bank": {
+      "total_samples": 22,
+      "total_bursts": 5,
+      "train_samples": 14,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bathroom": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "beautiful": {
+      "total_samples": 9,
+      "total_bursts": 2,
+      "train_samples": 5,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "bed": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bedroom": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bicycle": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "biglarge": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bill": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bird": {
+      "total_samples": 25,
+      "total_bursts": 7,
+      "train_samples": 17,
+      "val_samples": 3,
+      "test_samples": 5,
+      "train_bursts": 4,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "black": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "blind": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "blue": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "boat": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "book": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "box": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "boy": {
+      "total_samples": 21,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 5,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "brother": {
+      "total_samples": 21,
+      "total_bursts": 8,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "brown": {
+      "total_samples": 21,
+      "total_bursts": 8,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "bus": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "camera": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "car": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 2,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "card": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "cat": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 2,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "cellphone": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "chair": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "cheap": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "child": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "city": {
+      "total_samples": 20,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "clean": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "clock": {
+      "total_samples": 13,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 2,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "clothing": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "cold": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "colour": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "computer": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "cool": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "court": {
+      "total_samples": 23,
+      "total_bursts": 5,
+      "train_samples": 15,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "cow": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 16,
+      "val_samples": 3,
+      "test_samples": 2,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "crowd": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "curved": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "daughter": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "dead": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "deaf": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "death": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "deep": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "dirty": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "doctor": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "dog": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "door": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "dream": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "dress": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "dry": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "election": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "energy": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "evening": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "exercise": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "exmonsoon": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "expensive": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "fall": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 8,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "family": {
+      "total_samples": 17,
+      "total_bursts": 7,
+      "train_samples": 11,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "famous": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "fan": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 8,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "fast": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "father": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "female": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "fish": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 2,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "flat": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "friday": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "friend": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "gift": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "girl": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "god": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "good": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "goodafternoon": {
+      "total_samples": 22,
+      "total_bursts": 6,
+      "train_samples": 13,
+      "val_samples": 6,
+      "test_samples": 3,
+      "train_bursts": 4,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "goodevening": {
+      "total_samples": 21,
+      "total_bursts": 6,
+      "train_samples": 15,
+      "val_samples": 4,
+      "test_samples": 2,
+      "train_bursts": 4,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "goodmorning": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 11,
+      "val_samples": 3,
+      "test_samples": 7,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "goodnight": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "grandfather": {
+      "total_samples": 17,
+      "total_bursts": 7,
+      "train_samples": 10,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 4,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "grandmother": {
+      "total_samples": 17,
+      "total_bursts": 7,
+      "train_samples": 10,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 4,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "green": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "grey": {
+      "total_samples": 21,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "ground": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 13,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "gun": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "happy": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "hard": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "hat": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "he": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 13,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "healthy": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "heavy": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "hello": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "high": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "horse": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 2,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "hospital": {
+      "total_samples": 20,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "hot": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "hour": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "house": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 13,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "howareyou": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 13,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "husband": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "i": {
+      "total_samples": 21,
+      "total_bursts": 6,
+      "train_samples": 13,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "india": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 13,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "it": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 11,
+      "val_samples": 3,
+      "test_samples": 7,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "job": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "key": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "king": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "kitchen": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "lamp": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "laptop": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "lawyer": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "letter": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "library": {
+      "total_samples": 20,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "light": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "location": {
+      "total_samples": 22,
+      "total_bursts": 5,
+      "train_samples": 14,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "lock": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "long": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "loose": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "loud": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "low": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "male": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "man": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "manager": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "market": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 13,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "marriage": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "mean": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "medicine": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "minute": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "monday": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "money": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "month": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "morning": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "mother": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "mouse": {
+      "total_samples": 20,
+      "total_bursts": 7,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "narrow": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "neighbour": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "new": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "newspaper": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "nice": {
+      "total_samples": 4,
+      "total_bursts": 1,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 0
+    },
+    "night": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "office": {
+      "total_samples": 20,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "old": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "orange": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "page": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "paint": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 5,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "pant": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "paper": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "parent": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "park": {
+      "total_samples": 22,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 5,
+      "test_samples": 5,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "patient": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "peace": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "pen": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "pencil": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "photograph": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "pink": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "plane": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "player": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "pleased": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 11,
+      "val_samples": 7,
+      "test_samples": 3,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "pocket": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "police": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "poor": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "president": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "price": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "priest": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 8,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "queen": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "quiet": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "raceethnicity": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "radio": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "red": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "religion": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "reporter": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "restaurant": {
+      "total_samples": 20,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "rich": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "ring": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "sad": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "saturday": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "school": {
+      "total_samples": 20,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "science": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "screen": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "season": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "second": {
+      "total_samples": 15,
+      "total_bursts": 3,
+      "train_samples": 3,
+      "val_samples": 3,
+      "test_samples": 9,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "secretary": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "shallow": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "she": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 11,
+      "val_samples": 3,
+      "test_samples": 7,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "shirt": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "shoes": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "short": {
+      "total_samples": 22,
+      "total_bursts": 7,
+      "train_samples": 16,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "sick": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "sign": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "sister": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "skirt": {
+      "total_samples": 19,
+      "total_bursts": 8,
+      "train_samples": 12,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "slow": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "smalllittle": {
+      "total_samples": 22,
+      "total_bursts": 7,
+      "train_samples": 16,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "soap": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "soft": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "soldier": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "son": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "sport": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "spring": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "storeorshop": {
+      "total_samples": 22,
+      "total_bursts": 5,
+      "train_samples": 14,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "streetorroad": {
+      "total_samples": 20,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "strong": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "student": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "suit": {
+      "total_samples": 19,
+      "total_bursts": 8,
+      "train_samples": 12,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "summer": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "sunday": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "table": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "tall": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "teacher": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "team": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "technology": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "telephone": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "television": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "temple": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 12,
+      "val_samples": 5,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "thankyou": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "they": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 11,
+      "val_samples": 7,
+      "test_samples": 3,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "thick": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "thin": {
+      "total_samples": 4,
+      "total_bursts": 1,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 0
+    },
+    "thursday": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "tight": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "time": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 8,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "today": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "tomorrow": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "tool": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "train": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 14,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "trainstation": {
+      "total_samples": 22,
+      "total_bursts": 5,
+      "train_samples": 13,
+      "val_samples": 5,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "trainticket": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "transportation": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 16,
+      "val_samples": 2,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "truck": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 14,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "tshirt": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "tuesday": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "ugly": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 0,
+      "test_samples": 4,
+      "train_bursts": 1,
+      "val_bursts": 0,
+      "test_bursts": 1
+    },
+    "university": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 13,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "waiter": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "war": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "warm": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "we": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 14,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "weak": {
+      "total_samples": 8,
+      "total_bursts": 2,
+      "train_samples": 4,
+      "val_samples": 4,
+      "test_samples": 0,
+      "train_bursts": 1,
+      "val_bursts": 1,
+      "test_bursts": 0
+    },
+    "wednesday": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "week": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "wet": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "white": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "wide": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "wife": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "window": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "winter": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "woman": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 13,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 2
+    },
+    "year": {
+      "total_samples": 15,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 4,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "yellow": {
+      "total_samples": 20,
+      "total_bursts": 8,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 6,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "yesterday": {
+      "total_samples": 14,
+      "total_bursts": 4,
+      "train_samples": 7,
+      "val_samples": 4,
+      "test_samples": 3,
+      "train_bursts": 2,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "you": {
+      "total_samples": 21,
+      "total_bursts": 6,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 4,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "young": {
+      "total_samples": 21,
+      "total_bursts": 7,
+      "train_samples": 15,
+      "val_samples": 3,
+      "test_samples": 3,
+      "train_bursts": 5,
+      "val_bursts": 1,
+      "test_bursts": 1
+    },
+    "youplural": {
+      "total_samples": 21,
+      "total_bursts": 5,
+      "train_samples": 14,
+      "val_samples": 3,
+      "test_samples": 4,
+      "train_bursts": 3,
+      "val_bursts": 1,
+      "test_bursts": 1
+    }
+  },
+  "signer_independence_claimed": false,
+  "signer_note": "Kaggle INCLUDE Parquet files lack signer_id; whole-burst grouping removes take-burst leakage but does not guarantee unseen-signer splits."
+}

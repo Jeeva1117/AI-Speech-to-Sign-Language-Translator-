@@ -1,0 +1,646 @@
+{
+  "stage": "2B",
+  "split_file": "C:\\Users\\acer\\Desktop\\aisignlanguagetranslator2026\\dataset\\isl\\processed_v2\\isl_splits_v2.json",
+  "feature_set": "hands_pose",
+  "output_root": "D:\\ISL_Experiments_V2",
+  "selection_by_validation": {
+    "selection_criterion": "Validation accuracy ONLY (tie-break: lowest validation loss). Test set NOT used for selection or threshold tuning.",
+    "selected_experiment": "BiLSTM_hands_pose",
+    "selected_architecture": "BiLSTM",
+    "selected_checkpoint": "D:\\ISL_Experiments_V2\\BiLSTM_hands_pose\\checkpoint.pt",
+    "selected_best_val_acc": 0.6277,
+    "selected_best_val_loss": 2.207,
+    "validation_ranking": [
+      {
+        "experiment": "BiLSTM_hands_pose",
+        "architecture": "BiLSTM",
+        "feature_set": "hands_pose",
+        "input_dim": 360,
+        "num_classes": 262,
+        "best_epoch": 42,
+        "epochs_run": 45,
+        "best_val_acc": 0.6277,
+        "best_val_loss": 2.207,
+        "model_size_mb": 3.225,
+        "train_time_sec": 1664.83,
+        "checkpoint_path": "D:\\ISL_Experiments_V2\\BiLSTM_hands_pose\\checkpoint.pt"
+      },
+      {
+        "experiment": "Transformer_hands_pose",
+        "architecture": "Transformer",
+        "feature_set": "hands_pose",
+        "input_dim": 360,
+        "num_classes": 262,
+        "best_epoch": 45,
+        "epochs_run": 45,
+        "best_val_acc": 0.6087,
+        "best_val_loss": 2.1852,
+        "model_size_mb": 1.497,
+        "train_time_sec": 2253.59,
+        "checkpoint_path": "D:\\ISL_Experiments_V2\\Transformer_hands_pose\\checkpoint.pt"
+      },
+      {
+        "experiment": "CNN_LSTM_hands_pose",
+        "architecture": "CNN_LSTM",
+        "feature_set": "hands_pose",
+        "input_dim": 360,
+        "num_classes": 262,
+        "best_epoch": 43,
+        "epochs_run": 45,
+        "best_val_acc": 0.5969,
+        "best_val_loss": 2.2478,
+        "model_size_mb": 4.12,
+        "train_time_sec": 671.49,
+        "checkpoint_path": "D:\\ISL_Experiments_V2\\CNN_LSTM_hands_pose\\checkpoint.pt"
+      },
+      {
+        "experiment": "LSTM_hands_pose",
+        "architecture": "LSTM",
+        "feature_set": "hands_pose",
+        "input_dim": 360,
+        "num_classes": 262,
+        "best_epoch": 39,
+        "epochs_run": 45,
+        "best_val_acc": 0.5934,
+        "best_val_loss": 2.475,
+        "model_size_mb": 1.456,
+        "train_time_sec": 281.29,
+        "checkpoint_path": "D:\\ISL_Experiments_V2\\LSTM_hands_pose\\checkpoint.pt"
+      }
+    ]
+  },
+  "models": [
+    {
+      "experiment": "CNN_LSTM_hands_pose",
+      "architecture": "CNN_LSTM",
+      "feature_set": "hands_pose",
+      "input_dim": 360,
+      "num_classes": 262,
+      "best_epoch": 43,
+      "epochs_run": 45,
+      "best_val_acc": 0.5969,
+      "best_val_loss": 2.2478,
+      "model_size_mb": 4.12,
+      "train_time_sec": 671.49,
+      "checkpoint_path": "D:\\ISL_Experiments_V2\\CNN_LSTM_hands_pose\\checkpoint.pt",
+      "selected_by_validation": false,
+      "test_samples": 862,
+      "class_coverage": {
+        "total_output_vocabulary": 262,
+        "test_supported_classes": 244,
+        "common_train_val_test_classes": 228,
+        "classes_without_test_support": 18,
+        "classes_without_val_support": 18,
+        "one_burst_train_only_classes": [
+          "nice",
+          "thin"
+        ]
+      },
+      "test_top1_acc": 0.5986,
+      "test_top5_acc": 0.8283,
+      "macro_precision": 0.563,
+      "macro_recall": 0.6027,
+      "macro_f1": 0.5534,
+      "weighted_precision": 0.5675,
+      "weighted_recall": 0.5986,
+      "weighted_f1": 0.5543,
+      "common_228_macro_f1": 0.5797,
+      "all_262_macro_f1_incl_zero_support": 0.5154,
+      "mean_correct_confidence": 0.6273,
+      "mean_wrong_confidence": 0.3911,
+      "single_sample_latency_ms": 5.037,
+      "top_confused_pairs": [
+        {
+          "true": "blind",
+          "pred": "white",
+          "count": 4
+        },
+        {
+          "true": "blue",
+          "pred": "yellow",
+          "count": 4
+        },
+        {
+          "true": "female",
+          "pred": "woman",
+          "count": 4
+        },
+        {
+          "true": "friday",
+          "pred": "cellphone",
+          "count": 4
+        },
+        {
+          "true": "male",
+          "pred": "man",
+          "count": 4
+        },
+        {
+          "true": "month",
+          "pred": "soldier",
+          "count": 4
+        },
+        {
+          "true": "sad",
+          "pred": "pleased",
+          "count": 4
+        },
+        {
+          "true": "spring",
+          "pred": "student",
+          "count": 4
+        },
+        {
+          "true": "thick",
+          "pred": "man",
+          "count": 4
+        },
+        {
+          "true": "time",
+          "pred": "doctor",
+          "count": 4
+        },
+        {
+          "true": "ugly",
+          "pred": "pleased",
+          "count": 4
+        },
+        {
+          "true": "you",
+          "pred": "woman",
+          "count": 4
+        },
+        {
+          "true": "afternoon",
+          "pred": "warm",
+          "count": 3
+        },
+        {
+          "true": "bag",
+          "pred": "chair",
+          "count": 3
+        },
+        {
+          "true": "biglarge",
+          "pred": "loud",
+          "count": 3
+        },
+        {
+          "true": "book",
+          "pred": "page",
+          "count": 3
+        },
+        {
+          "true": "child",
+          "pred": "mean",
+          "count": 3
+        },
+        {
+          "true": "court",
+          "pred": "trainstation",
+          "count": 3
+        },
+        {
+          "true": "daughter",
+          "pred": "son",
+          "count": 3
+        },
+        {
+          "true": "dead",
+          "pred": "colour",
+          "count": 3
+        }
+      ],
+      "signer_independence_claimed": false
+    },
+    {
+      "experiment": "BiLSTM_hands_pose",
+      "architecture": "BiLSTM",
+      "feature_set": "hands_pose",
+      "input_dim": 360,
+      "num_classes": 262,
+      "best_epoch": 42,
+      "epochs_run": 45,
+      "best_val_acc": 0.6277,
+      "best_val_loss": 2.207,
+      "model_size_mb": 3.225,
+      "train_time_sec": 1664.83,
+      "checkpoint_path": "D:\\ISL_Experiments_V2\\BiLSTM_hands_pose\\checkpoint.pt",
+      "selected_by_validation": true,
+      "test_samples": 862,
+      "class_coverage": {
+        "total_output_vocabulary": 262,
+        "test_supported_classes": 244,
+        "common_train_val_test_classes": 228,
+        "classes_without_test_support": 18,
+        "classes_without_val_support": 18,
+        "one_burst_train_only_classes": [
+          "nice",
+          "thin"
+        ]
+      },
+      "test_top1_acc": 0.5963,
+      "test_top5_acc": 0.8295,
+      "macro_precision": 0.5576,
+      "macro_recall": 0.6001,
+      "macro_f1": 0.5463,
+      "weighted_precision": 0.5617,
+      "weighted_recall": 0.5963,
+      "weighted_f1": 0.5477,
+      "common_228_macro_f1": 0.5716,
+      "all_262_macro_f1_incl_zero_support": 0.5087,
+      "mean_correct_confidence": 0.6308,
+      "mean_wrong_confidence": 0.3796,
+      "single_sample_latency_ms": 7.073,
+      "top_confused_pairs": [
+        {
+          "true": "alive",
+          "pred": "pleased",
+          "count": 4
+        },
+        {
+          "true": "bag",
+          "pred": "chair",
+          "count": 4
+        },
+        {
+          "true": "blind",
+          "pred": "white",
+          "count": 4
+        },
+        {
+          "true": "blue",
+          "pred": "yellow",
+          "count": 4
+        },
+        {
+          "true": "deep",
+          "pred": "paint",
+          "count": 4
+        },
+        {
+          "true": "friday",
+          "pred": "cellphone",
+          "count": 4
+        },
+        {
+          "true": "gift",
+          "pred": "baby",
+          "count": 4
+        },
+        {
+          "true": "lamp",
+          "pred": "afternoon",
+          "count": 4
+        },
+        {
+          "true": "male",
+          "pred": "man",
+          "count": 4
+        },
+        {
+          "true": "month",
+          "pred": "soldier",
+          "count": 4
+        },
+        {
+          "true": "office",
+          "pred": "blue",
+          "count": 4
+        },
+        {
+          "true": "sad",
+          "pred": "pleased",
+          "count": 4
+        },
+        {
+          "true": "streetorroad",
+          "pred": "narrow",
+          "count": 4
+        },
+        {
+          "true": "tuesday",
+          "pred": "teacher",
+          "count": 4
+        },
+        {
+          "true": "bed",
+          "pred": "table",
+          "count": 3
+        },
+        {
+          "true": "biglarge",
+          "pred": "loud",
+          "count": 3
+        },
+        {
+          "true": "child",
+          "pred": "bad",
+          "count": 3
+        },
+        {
+          "true": "dead",
+          "pred": "colour",
+          "count": 3
+        },
+        {
+          "true": "dress",
+          "pred": "clothing",
+          "count": 3
+        },
+        {
+          "true": "election",
+          "pred": "family",
+          "count": 3
+        }
+      ],
+      "signer_independence_claimed": false
+    },
+    {
+      "experiment": "LSTM_hands_pose",
+      "architecture": "LSTM",
+      "feature_set": "hands_pose",
+      "input_dim": 360,
+      "num_classes": 262,
+      "best_epoch": 39,
+      "epochs_run": 45,
+      "best_val_acc": 0.5934,
+      "best_val_loss": 2.475,
+      "model_size_mb": 1.456,
+      "train_time_sec": 281.29,
+      "checkpoint_path": "D:\\ISL_Experiments_V2\\LSTM_hands_pose\\checkpoint.pt",
+      "selected_by_validation": false,
+      "test_samples": 862,
+      "class_coverage": {
+        "total_output_vocabulary": 262,
+        "test_supported_classes": 244,
+        "common_train_val_test_classes": 228,
+        "classes_without_test_support": 18,
+        "classes_without_val_support": 18,
+        "one_burst_train_only_classes": [
+          "nice",
+          "thin"
+        ]
+      },
+      "test_top1_acc": 0.5174,
+      "test_top5_acc": 0.761,
+      "macro_precision": 0.4711,
+      "macro_recall": 0.5224,
+      "macro_f1": 0.4685,
+      "weighted_precision": 0.4719,
+      "weighted_recall": 0.5174,
+      "weighted_f1": 0.4676,
+      "common_228_macro_f1": 0.4931,
+      "all_262_macro_f1_incl_zero_support": 0.4363,
+      "mean_correct_confidence": 0.6563,
+      "mean_wrong_confidence": 0.4339,
+      "single_sample_latency_ms": 3.473,
+      "top_confused_pairs": [
+        {
+          "true": "bag",
+          "pred": "chair",
+          "count": 4
+        },
+        {
+          "true": "blind",
+          "pred": "white",
+          "count": 4
+        },
+        {
+          "true": "deep",
+          "pred": "paint",
+          "count": 4
+        },
+        {
+          "true": "goodnight",
+          "pred": "goodmorning",
+          "count": 4
+        },
+        {
+          "true": "lamp",
+          "pred": "afternoon",
+          "count": 4
+        },
+        {
+          "true": "male",
+          "pred": "man",
+          "count": 4
+        },
+        {
+          "true": "monday",
+          "pred": "tuesday",
+          "count": 4
+        },
+        {
+          "true": "sad",
+          "pred": "pleased",
+          "count": 4
+        },
+        {
+          "true": "spring",
+          "pred": "student",
+          "count": 4
+        },
+        {
+          "true": "storeorshop",
+          "pred": "market",
+          "count": 4
+        },
+        {
+          "true": "summer",
+          "pred": "job",
+          "count": 4
+        },
+        {
+          "true": "thick",
+          "pred": "man",
+          "count": 4
+        },
+        {
+          "true": "war",
+          "pred": "cat",
+          "count": 4
+        },
+        {
+          "true": "afternoon",
+          "pred": "warm",
+          "count": 3
+        },
+        {
+          "true": "alright",
+          "pred": "horse",
+          "count": 3
+        },
+        {
+          "true": "bed",
+          "pred": "bedroom",
+          "count": 3
+        },
+        {
+          "true": "biglarge",
+          "pred": "loud",
+          "count": 3
+        },
+        {
+          "true": "blue",
+          "pred": "yellow",
+          "count": 3
+        },
+        {
+          "true": "box",
+          "pred": "election",
+          "count": 3
+        },
+        {
+          "true": "dead",
+          "pred": "colour",
+          "count": 3
+        }
+      ],
+      "signer_independence_claimed": false
+    },
+    {
+      "experiment": "Transformer_hands_pose",
+      "architecture": "Transformer",
+      "feature_set": "hands_pose",
+      "input_dim": 360,
+      "num_classes": 262,
+      "best_epoch": 45,
+      "epochs_run": 45,
+      "best_val_acc": 0.6087,
+      "best_val_loss": 2.1852,
+      "model_size_mb": 1.497,
+      "train_time_sec": 2253.59,
+      "checkpoint_path": "D:\\ISL_Experiments_V2\\Transformer_hands_pose\\checkpoint.pt",
+      "selected_by_validation": false,
+      "test_samples": 862,
+      "class_coverage": {
+        "total_output_vocabulary": 262,
+        "test_supported_classes": 244,
+        "common_train_val_test_classes": 228,
+        "classes_without_test_support": 18,
+        "classes_without_val_support": 18,
+        "one_burst_train_only_classes": [
+          "nice",
+          "thin"
+        ]
+      },
+      "test_top1_acc": 0.5464,
+      "test_top5_acc": 0.8248,
+      "macro_precision": 0.4958,
+      "macro_recall": 0.5539,
+      "macro_f1": 0.4941,
+      "weighted_precision": 0.4974,
+      "weighted_recall": 0.5464,
+      "weighted_f1": 0.4925,
+      "common_228_macro_f1": 0.5253,
+      "all_262_macro_f1_incl_zero_support": 0.4602,
+      "mean_correct_confidence": 0.6918,
+      "mean_wrong_confidence": 0.4995,
+      "single_sample_latency_ms": 1.676,
+      "top_confused_pairs": [
+        {
+          "true": "goodmorning",
+          "pred": "goodnight",
+          "count": 5
+        },
+        {
+          "true": "alive",
+          "pred": "colour",
+          "count": 4
+        },
+        {
+          "true": "blind",
+          "pred": "white",
+          "count": 4
+        },
+        {
+          "true": "dead",
+          "pred": "colour",
+          "count": 4
+        },
+        {
+          "true": "deep",
+          "pred": "paint",
+          "count": 4
+        },
+        {
+          "true": "fan",
+          "pred": "black",
+          "count": 4
+        },
+        {
+          "true": "friday",
+          "pred": "cellphone",
+          "count": 4
+        },
+        {
+          "true": "gift",
+          "pred": "baby",
+          "count": 4
+        },
+        {
+          "true": "goodnight",
+          "pred": "goodmorning",
+          "count": 4
+        },
+        {
+          "true": "lamp",
+          "pred": "afternoon",
+          "count": 4
+        },
+        {
+          "true": "male",
+          "pred": "man",
+          "count": 4
+        },
+        {
+          "true": "month",
+          "pred": "soldier",
+          "count": 4
+        },
+        {
+          "true": "office",
+          "pred": "blue",
+          "count": 4
+        },
+        {
+          "true": "poor",
+          "pred": "soldier",
+          "count": 4
+        },
+        {
+          "true": "reporter",
+          "pred": "radio",
+          "count": 4
+        },
+        {
+          "true": "sign",
+          "pred": "key",
+          "count": 4
+        },
+        {
+          "true": "storeorshop",
+          "pred": "market",
+          "count": 4
+        },
+        {
+          "true": "technology",
+          "pred": "page",
+          "count": 4
+        },
+        {
+          "true": "thick",
+          "pred": "woman",
+          "count": 4
+        },
+        {
+          "true": "tuesday",
+          "pred": "horse",
+          "count": 4
+        }
+      ],
+      "signer_independence_claimed": false
+    }
+  ]
+}

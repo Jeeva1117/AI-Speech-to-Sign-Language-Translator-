@@ -1,0 +1,126 @@
+{
+  "active_model": {
+    "active_version": "v2",
+    "active_dir": "D:\\ISL_Experiments_V2\\BiLSTM_hands_pose",
+    "available_models": {
+      "v2": {
+        "dir": "D:\\ISL_Experiments_V2\\BiLSTM_hands_pose",
+        "ready": true,
+        "arch": "BiLSTM",
+        "feature_set": "hands_pose",
+        "input_dim": 360
+      },
+      "v1": {
+        "dir": "C:\\Users\\acer\\Desktop\\aisignlanguagetranslator2026\\models\\isl_classifier",
+        "ready": true,
+        "arch": "CNN_LSTM",
+        "feature_set": "hands_pose_face",
+        "input_dim": 426
+      }
+    }
+  },
+  "feature_parity_max_abs_diff": 0.0,
+  "genuine_isl_parquet_sample_checks": {
+    "count": 10,
+    "correct_raw_top1": 9,
+    "samples": [
+      {
+        "true": "actor",
+        "predicted": "actor",
+        "raw_top": "actor",
+        "confidence": 0.7644,
+        "model_ms": 23.31,
+        "total_ms": 127.78
+      },
+      {
+        "true": "actor",
+        "predicted": "actor",
+        "raw_top": "actor",
+        "confidence": 0.7357,
+        "model_ms": 11.31,
+        "total_ms": 106.97
+      },
+      {
+        "true": "actor",
+        "predicted": "actor",
+        "raw_top": "actor",
+        "confidence": 0.7016,
+        "model_ms": 8.3,
+        "total_ms": 81.76
+      },
+      {
+        "true": "adult",
+        "predicted": "adult",
+        "raw_top": "adult",
+        "confidence": 0.8967,
+        "model_ms": 13.38,
+        "total_ms": 95.6
+      },
+      {
+        "true": "adult",
+        "predicted": "adult",
+        "raw_top": "adult",
+        "confidence": 0.8627,
+        "model_ms": 12.9,
+        "total_ms": 89.98
+      },
+      {
+        "true": "adult",
+        "predicted": "adult",
+        "raw_top": "adult",
+        "confidence": 0.8397,
+        "model_ms": 9.75,
+        "total_ms": 87.82
+      },
+      {
+        "true": "afternoon",
+        "predicted": "afternoon",
+        "raw_top": "afternoon",
+        "confidence": 0.7317,
+        "model_ms": 7.49,
+        "total_ms": 58.73
+      },
+      {
+        "true": "afternoon",
+        "predicted": "afternoon",
+        "raw_top": "afternoon",
+        "confidence": 0.6179,
+        "model_ms": 8.02,
+        "total_ms": 52.72
+      },
+      {
+        "true": "afternoon",
+        "predicted": "afternoon",
+        "raw_top": "afternoon",
+        "confidence": 0.6551,
+        "model_ms": 9.66,
+        "total_ms": 63.23
+      },
+      {
+        "true": "alive",
+        "predicted": "UNKNOWN",
+        "raw_top": "pleased",
+        "confidence": 0.1354,
+        "model_ms": 8.24,
+        "total_ms": 62.54
+      }
+    ]
+  },
+  "cpu_webcam_320x240_benchmark": {
+    "measured_steady_frames": 18,
+    "mean_mediapipe_extract_ms": 187.07,
+    "mean_bilstm_model_only_ms": 14.4,
+    "mean_end_to_end_pipeline_ms": 223.57,
+    "achievable_cpu_webcam_fps": 4.47
+  },
+  "video_upload_smoke_test_wlasl_not_isl_accuracy": {
+    "file": "dataset/WLASL/raw_videos/hello_27173.mp4",
+    "status": "recognized",
+    "predicted_sign": "warm",
+    "raw_top_sign": "warm",
+    "confidence": 0.5232,
+    "extract_latency_ms": 11905.31,
+    "model_latency_ms": 855.0,
+    "total_latency_ms": 12762.79
+  }
+}

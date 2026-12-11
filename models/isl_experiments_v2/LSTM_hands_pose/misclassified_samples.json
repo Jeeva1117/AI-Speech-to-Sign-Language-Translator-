@@ -1,0 +1,2498 @@
+[
+  {
+    "test_idx": 5,
+    "true": "adult",
+    "pred": "child",
+    "confidence": 0.1563
+  },
+  {
+    "test_idx": 6,
+    "true": "afternoon",
+    "pred": "warm",
+    "confidence": 0.7949
+  },
+  {
+    "test_idx": 7,
+    "true": "afternoon",
+    "pred": "warm",
+    "confidence": 0.9198
+  },
+  {
+    "test_idx": 8,
+    "true": "afternoon",
+    "pred": "warm",
+    "confidence": 0.8748
+  },
+  {
+    "test_idx": 9,
+    "true": "alive",
+    "pred": "pleased",
+    "confidence": 0.3828
+  },
+  {
+    "test_idx": 10,
+    "true": "alive",
+    "pred": "i",
+    "confidence": 0.3853
+  },
+  {
+    "test_idx": 11,
+    "true": "alive",
+    "pred": "pleased",
+    "confidence": 0.6413
+  },
+  {
+    "test_idx": 12,
+    "true": "alive",
+    "pred": "i",
+    "confidence": 0.396
+  },
+  {
+    "test_idx": 13,
+    "true": "alright",
+    "pred": "horse",
+    "confidence": 0.4888
+  },
+  {
+    "test_idx": 14,
+    "true": "alright",
+    "pred": "horse",
+    "confidence": 0.2056
+  },
+  {
+    "test_idx": 15,
+    "true": "alright",
+    "pred": "horse",
+    "confidence": 0.4273
+  },
+  {
+    "test_idx": 19,
+    "true": "artist",
+    "pred": "he",
+    "confidence": 0.0944
+  },
+  {
+    "test_idx": 20,
+    "true": "artist",
+    "pred": "he",
+    "confidence": 0.2756
+  },
+  {
+    "test_idx": 21,
+    "true": "artist",
+    "pred": "sign",
+    "confidence": 0.1264
+  },
+  {
+    "test_idx": 22,
+    "true": "attack",
+    "pred": "priest",
+    "confidence": 0.2418
+  },
+  {
+    "test_idx": 23,
+    "true": "attack",
+    "pred": "warm",
+    "confidence": 0.2818
+  },
+  {
+    "test_idx": 24,
+    "true": "attack",
+    "pred": "black",
+    "confidence": 0.1634
+  },
+  {
+    "test_idx": 25,
+    "true": "attack",
+    "pred": "warm",
+    "confidence": 0.1487
+  },
+  {
+    "test_idx": 26,
+    "true": "attack",
+    "pred": "youplural",
+    "confidence": 0.3789
+  },
+  {
+    "test_idx": 31,
+    "true": "baby",
+    "pred": "bank",
+    "confidence": 0.2146
+  },
+  {
+    "test_idx": 32,
+    "true": "baby",
+    "pred": "sick",
+    "confidence": 0.1526
+  },
+  {
+    "test_idx": 36,
+    "true": "bag",
+    "pred": "chair",
+    "confidence": 0.4431
+  },
+  {
+    "test_idx": 37,
+    "true": "bag",
+    "pred": "chair",
+    "confidence": 0.54
+  },
+  {
+    "test_idx": 38,
+    "true": "bag",
+    "pred": "chair",
+    "confidence": 0.2147
+  },
+  {
+    "test_idx": 39,
+    "true": "bag",
+    "pred": "chair",
+    "confidence": 0.9146
+  },
+  {
+    "test_idx": 42,
+    "true": "ball",
+    "pred": "gun",
+    "confidence": 0.2743
+  },
+  {
+    "test_idx": 43,
+    "true": "ball",
+    "pred": "gun",
+    "confidence": 0.1583
+  },
+  {
+    "test_idx": 44,
+    "true": "bank",
+    "pred": "baby",
+    "confidence": 0.1752
+  },
+  {
+    "test_idx": 46,
+    "true": "bank",
+    "pred": "location",
+    "confidence": 0.2028
+  },
+  {
+    "test_idx": 47,
+    "true": "bank",
+    "pred": "horse",
+    "confidence": 0.1174
+  },
+  {
+    "test_idx": 48,
+    "true": "bathroom",
+    "pred": "kitchen",
+    "confidence": 0.5303
+  },
+  {
+    "test_idx": 49,
+    "true": "bathroom",
+    "pred": "kitchen",
+    "confidence": 0.7405
+  },
+  {
+    "test_idx": 50,
+    "true": "bathroom",
+    "pred": "minute",
+    "confidence": 0.3069
+  },
+  {
+    "test_idx": 51,
+    "true": "bed",
+    "pred": "bedroom",
+    "confidence": 0.6121
+  },
+  {
+    "test_idx": 52,
+    "true": "bed",
+    "pred": "bedroom",
+    "confidence": 0.4975
+  },
+  {
+    "test_idx": 53,
+    "true": "bed",
+    "pred": "bedroom",
+    "confidence": 0.6114
+  },
+  {
+    "test_idx": 61,
+    "true": "biglarge",
+    "pred": "loud",
+    "confidence": 0.9028
+  },
+  {
+    "test_idx": 62,
+    "true": "biglarge",
+    "pred": "loud",
+    "confidence": 0.8616
+  },
+  {
+    "test_idx": 63,
+    "true": "biglarge",
+    "pred": "loud",
+    "confidence": 0.815
+  },
+  {
+    "test_idx": 64,
+    "true": "bill",
+    "pred": "wednesday",
+    "confidence": 0.3616
+  },
+  {
+    "test_idx": 75,
+    "true": "blind",
+    "pred": "white",
+    "confidence": 0.9512
+  },
+  {
+    "test_idx": 76,
+    "true": "blind",
+    "pred": "white",
+    "confidence": 0.9596
+  },
+  {
+    "test_idx": 77,
+    "true": "blind",
+    "pred": "white",
+    "confidence": 0.9507
+  },
+  {
+    "test_idx": 78,
+    "true": "blind",
+    "pred": "white",
+    "confidence": 0.9704
+  },
+  {
+    "test_idx": 79,
+    "true": "blue",
+    "pred": "yellow",
+    "confidence": 0.9163
+  },
+  {
+    "test_idx": 80,
+    "true": "blue",
+    "pred": "yellow",
+    "confidence": 0.9176
+  },
+  {
+    "test_idx": 81,
+    "true": "blue",
+    "pred": "yellow",
+    "confidence": 0.3224
+  },
+  {
+    "test_idx": 82,
+    "true": "blue",
+    "pred": "bad",
+    "confidence": 0.5206
+  },
+  {
+    "test_idx": 86,
+    "true": "book",
+    "pred": "page",
+    "confidence": 0.178
+  },
+  {
+    "test_idx": 87,
+    "true": "book",
+    "pred": "spring",
+    "confidence": 0.1415
+  },
+  {
+    "test_idx": 88,
+    "true": "book",
+    "pred": "page",
+    "confidence": 0.8964
+  },
+  {
+    "test_idx": 89,
+    "true": "box",
+    "pred": "election",
+    "confidence": 0.3271
+  },
+  {
+    "test_idx": 90,
+    "true": "box",
+    "pred": "election",
+    "confidence": 0.4237
+  },
+  {
+    "test_idx": 91,
+    "true": "box",
+    "pred": "election",
+    "confidence": 0.2986
+  },
+  {
+    "test_idx": 103,
+    "true": "brown",
+    "pred": "long",
+    "confidence": 0.442
+  },
+  {
+    "test_idx": 113,
+    "true": "card",
+    "pred": "ground",
+    "confidence": 0.1506
+  },
+  {
+    "test_idx": 114,
+    "true": "card",
+    "pred": "ground",
+    "confidence": 0.1157
+  },
+  {
+    "test_idx": 115,
+    "true": "card",
+    "pred": "wednesday",
+    "confidence": 0.22
+  },
+  {
+    "test_idx": 121,
+    "true": "chair",
+    "pred": "bag",
+    "confidence": 0.3755
+  },
+  {
+    "test_idx": 122,
+    "true": "chair",
+    "pred": "narrow",
+    "confidence": 0.2957
+  },
+  {
+    "test_idx": 123,
+    "true": "chair",
+    "pred": "narrow",
+    "confidence": 0.2253
+  },
+  {
+    "test_idx": 124,
+    "true": "chair",
+    "pred": "bag",
+    "confidence": 0.3656
+  },
+  {
+    "test_idx": 125,
+    "true": "child",
+    "pred": "mouse",
+    "confidence": 0.4003
+  },
+  {
+    "test_idx": 126,
+    "true": "child",
+    "pred": "mean",
+    "confidence": 0.2964
+  },
+  {
+    "test_idx": 127,
+    "true": "child",
+    "pred": "mouse",
+    "confidence": 0.5589
+  },
+  {
+    "test_idx": 128,
+    "true": "child",
+    "pred": "mean",
+    "confidence": 0.3204
+  },
+  {
+    "test_idx": 133,
+    "true": "clean",
+    "pred": "soldier",
+    "confidence": 0.2106
+  },
+  {
+    "test_idx": 134,
+    "true": "clean",
+    "pred": "soldier",
+    "confidence": 0.4683
+  },
+  {
+    "test_idx": 135,
+    "true": "clean",
+    "pred": "bill",
+    "confidence": 0.0898
+  },
+  {
+    "test_idx": 136,
+    "true": "clean",
+    "pred": "gift",
+    "confidence": 0.2427
+  },
+  {
+    "test_idx": 137,
+    "true": "clock",
+    "pred": "tool",
+    "confidence": 0.8807
+  },
+  {
+    "test_idx": 138,
+    "true": "clock",
+    "pred": "tool",
+    "confidence": 0.8671
+  },
+  {
+    "test_idx": 139,
+    "true": "clothing",
+    "pred": "dress",
+    "confidence": 0.9832
+  },
+  {
+    "test_idx": 148,
+    "true": "colour",
+    "pred": "dress",
+    "confidence": 0.4476
+  },
+  {
+    "test_idx": 150,
+    "true": "computer",
+    "pred": "card",
+    "confidence": 0.1713
+  },
+  {
+    "test_idx": 155,
+    "true": "court",
+    "pred": "trainstation",
+    "confidence": 0.1165
+  },
+  {
+    "test_idx": 156,
+    "true": "court",
+    "pred": "new",
+    "confidence": 0.1853
+  },
+  {
+    "test_idx": 157,
+    "true": "court",
+    "pred": "telephone",
+    "confidence": 0.1862
+  },
+  {
+    "test_idx": 158,
+    "true": "court",
+    "pred": "trainstation",
+    "confidence": 0.083
+  },
+  {
+    "test_idx": 161,
+    "true": "crowd",
+    "pred": "narrow",
+    "confidence": 0.1135
+  },
+  {
+    "test_idx": 162,
+    "true": "crowd",
+    "pred": "tight",
+    "confidence": 0.1338
+  },
+  {
+    "test_idx": 163,
+    "true": "crowd",
+    "pred": "narrow",
+    "confidence": 0.3205
+  },
+  {
+    "test_idx": 164,
+    "true": "daughter",
+    "pred": "girl",
+    "confidence": 0.5692
+  },
+  {
+    "test_idx": 165,
+    "true": "daughter",
+    "pred": "girl",
+    "confidence": 0.3629
+  },
+  {
+    "test_idx": 168,
+    "true": "dead",
+    "pred": "colour",
+    "confidence": 0.6863
+  },
+  {
+    "test_idx": 169,
+    "true": "dead",
+    "pred": "colour",
+    "confidence": 0.4365
+  },
+  {
+    "test_idx": 170,
+    "true": "dead",
+    "pred": "pleased",
+    "confidence": 0.3997
+  },
+  {
+    "test_idx": 171,
+    "true": "dead",
+    "pred": "colour",
+    "confidence": 0.9041
+  },
+  {
+    "test_idx": 174,
+    "true": "death",
+    "pred": "streetorroad",
+    "confidence": 0.1368
+  },
+  {
+    "test_idx": 176,
+    "true": "deep",
+    "pred": "paint",
+    "confidence": 0.8111
+  },
+  {
+    "test_idx": 177,
+    "true": "deep",
+    "pred": "paint",
+    "confidence": 0.7673
+  },
+  {
+    "test_idx": 178,
+    "true": "deep",
+    "pred": "paint",
+    "confidence": 0.6601
+  },
+  {
+    "test_idx": 179,
+    "true": "deep",
+    "pred": "paint",
+    "confidence": 0.6807
+  },
+  {
+    "test_idx": 180,
+    "true": "doctor",
+    "pred": "brown",
+    "confidence": 0.7233
+  },
+  {
+    "test_idx": 181,
+    "true": "doctor",
+    "pred": "father",
+    "confidence": 0.323
+  },
+  {
+    "test_idx": 182,
+    "true": "doctor",
+    "pred": "brown",
+    "confidence": 0.7159
+  },
+  {
+    "test_idx": 188,
+    "true": "door",
+    "pred": "you",
+    "confidence": 0.2032
+  },
+  {
+    "test_idx": 193,
+    "true": "dress",
+    "pred": "clothing",
+    "confidence": 0.8518
+  },
+  {
+    "test_idx": 194,
+    "true": "dress",
+    "pred": "clothing",
+    "confidence": 0.8728
+  },
+  {
+    "test_idx": 195,
+    "true": "dress",
+    "pred": "clothing",
+    "confidence": 0.6961
+  },
+  {
+    "test_idx": 199,
+    "true": "election",
+    "pred": "family",
+    "confidence": 0.5887
+  },
+  {
+    "test_idx": 200,
+    "true": "election",
+    "pred": "family",
+    "confidence": 0.5674
+  },
+  {
+    "test_idx": 201,
+    "true": "election",
+    "pred": "family",
+    "confidence": 0.5182
+  },
+  {
+    "test_idx": 202,
+    "true": "energy",
+    "pred": "technology",
+    "confidence": 0.1875
+  },
+  {
+    "test_idx": 203,
+    "true": "energy",
+    "pred": "alright",
+    "confidence": 0.1888
+  },
+  {
+    "test_idx": 204,
+    "true": "energy",
+    "pred": "technology",
+    "confidence": 0.1519
+  },
+  {
+    "test_idx": 205,
+    "true": "energy",
+    "pred": "technology",
+    "confidence": 0.1609
+  },
+  {
+    "test_idx": 206,
+    "true": "evening",
+    "pred": "second",
+    "confidence": 0.1404
+  },
+  {
+    "test_idx": 207,
+    "true": "evening",
+    "pred": "second",
+    "confidence": 0.4249
+  },
+  {
+    "test_idx": 208,
+    "true": "evening",
+    "pred": "second",
+    "confidence": 0.4341
+  },
+  {
+    "test_idx": 216,
+    "true": "expensive",
+    "pred": "dress",
+    "confidence": 0.1062
+  },
+  {
+    "test_idx": 217,
+    "true": "expensive",
+    "pred": "pleased",
+    "confidence": 0.4685
+  },
+  {
+    "test_idx": 218,
+    "true": "expensive",
+    "pred": "pleased",
+    "confidence": 0.3012
+  },
+  {
+    "test_idx": 219,
+    "true": "expensive",
+    "pred": "clothing",
+    "confidence": 0.1381
+  },
+  {
+    "test_idx": 220,
+    "true": "fall",
+    "pred": "restaurant",
+    "confidence": 0.3296
+  },
+  {
+    "test_idx": 221,
+    "true": "fall",
+    "pred": "restaurant",
+    "confidence": 0.1409
+  },
+  {
+    "test_idx": 222,
+    "true": "fall",
+    "pred": "tomorrow",
+    "confidence": 0.2409
+  },
+  {
+    "test_idx": 223,
+    "true": "family",
+    "pred": "shoes",
+    "confidence": 0.4438
+  },
+  {
+    "test_idx": 224,
+    "true": "family",
+    "pred": "shoes",
+    "confidence": 0.6308
+  },
+  {
+    "test_idx": 227,
+    "true": "fan",
+    "pred": "black",
+    "confidence": 0.3239
+  },
+  {
+    "test_idx": 229,
+    "true": "fan",
+    "pred": "friday",
+    "confidence": 0.3661
+  },
+  {
+    "test_idx": 230,
+    "true": "fast",
+    "pred": "pencil",
+    "confidence": 0.3951
+  },
+  {
+    "test_idx": 231,
+    "true": "fast",
+    "pred": "pencil",
+    "confidence": 0.2401
+  },
+  {
+    "test_idx": 237,
+    "true": "female",
+    "pred": "woman",
+    "confidence": 0.1674
+  },
+  {
+    "test_idx": 238,
+    "true": "female",
+    "pred": "woman",
+    "confidence": 0.3857
+  },
+  {
+    "test_idx": 239,
+    "true": "female",
+    "pred": "minute",
+    "confidence": 0.17
+  },
+  {
+    "test_idx": 240,
+    "true": "female",
+    "pred": "woman",
+    "confidence": 0.6024
+  },
+  {
+    "test_idx": 243,
+    "true": "friday",
+    "pred": "cellphone",
+    "confidence": 0.2389
+  },
+  {
+    "test_idx": 250,
+    "true": "friend",
+    "pred": "teacher",
+    "confidence": 0.0855
+  },
+  {
+    "test_idx": 252,
+    "true": "gift",
+    "pred": "baby",
+    "confidence": 0.8388
+  },
+  {
+    "test_idx": 253,
+    "true": "gift",
+    "pred": "baby",
+    "confidence": 0.9115
+  },
+  {
+    "test_idx": 254,
+    "true": "gift",
+    "pred": "baby",
+    "confidence": 0.9013
+  },
+  {
+    "test_idx": 255,
+    "true": "girl",
+    "pred": "she",
+    "confidence": 0.2625
+  },
+  {
+    "test_idx": 257,
+    "true": "girl",
+    "pred": "she",
+    "confidence": 0.3955
+  },
+  {
+    "test_idx": 259,
+    "true": "god",
+    "pred": "car",
+    "confidence": 0.2965
+  },
+  {
+    "test_idx": 260,
+    "true": "god",
+    "pred": "car",
+    "confidence": 0.1824
+  },
+  {
+    "test_idx": 261,
+    "true": "god",
+    "pred": "car",
+    "confidence": 0.0851
+  },
+  {
+    "test_idx": 262,
+    "true": "good",
+    "pred": "office",
+    "confidence": 0.9559
+  },
+  {
+    "test_idx": 263,
+    "true": "good",
+    "pred": "office",
+    "confidence": 0.9689
+  },
+  {
+    "test_idx": 264,
+    "true": "good",
+    "pred": "office",
+    "confidence": 0.9592
+  },
+  {
+    "test_idx": 270,
+    "true": "goodmorning",
+    "pred": "goodafternoon",
+    "confidence": 0.1729
+  },
+  {
+    "test_idx": 271,
+    "true": "goodmorning",
+    "pred": "goodnight",
+    "confidence": 0.2438
+  },
+  {
+    "test_idx": 272,
+    "true": "goodmorning",
+    "pred": "good",
+    "confidence": 0.2898
+  },
+  {
+    "test_idx": 273,
+    "true": "goodmorning",
+    "pred": "goodnight",
+    "confidence": 0.1461
+  },
+  {
+    "test_idx": 274,
+    "true": "goodmorning",
+    "pred": "goodnight",
+    "confidence": 0.7085
+  },
+  {
+    "test_idx": 277,
+    "true": "goodnight",
+    "pred": "goodmorning",
+    "confidence": 0.8952
+  },
+  {
+    "test_idx": 278,
+    "true": "goodnight",
+    "pred": "goodmorning",
+    "confidence": 0.7118
+  },
+  {
+    "test_idx": 279,
+    "true": "goodnight",
+    "pred": "goodmorning",
+    "confidence": 0.6692
+  },
+  {
+    "test_idx": 280,
+    "true": "goodnight",
+    "pred": "goodmorning",
+    "confidence": 0.5401
+  },
+  {
+    "test_idx": 288,
+    "true": "grandmother",
+    "pred": "pink",
+    "confidence": 0.1089
+  },
+  {
+    "test_idx": 289,
+    "true": "green",
+    "pred": "gun",
+    "confidence": 0.2392
+  },
+  {
+    "test_idx": 298,
+    "true": "ground",
+    "pred": "spring",
+    "confidence": 0.5964
+  },
+  {
+    "test_idx": 299,
+    "true": "ground",
+    "pred": "short",
+    "confidence": 0.0588
+  },
+  {
+    "test_idx": 301,
+    "true": "gun",
+    "pred": "attack",
+    "confidence": 0.2993
+  },
+  {
+    "test_idx": 302,
+    "true": "gun",
+    "pred": "attack",
+    "confidence": 0.2073
+  },
+  {
+    "test_idx": 303,
+    "true": "gun",
+    "pred": "attack",
+    "confidence": 0.3168
+  },
+  {
+    "test_idx": 307,
+    "true": "hard",
+    "pred": "slow",
+    "confidence": 0.4053
+  },
+  {
+    "test_idx": 308,
+    "true": "hard",
+    "pred": "friend",
+    "confidence": 0.1621
+  },
+  {
+    "test_idx": 309,
+    "true": "hard",
+    "pred": "friend",
+    "confidence": 0.2905
+  },
+  {
+    "test_idx": 310,
+    "true": "hard",
+    "pred": "friend",
+    "confidence": 0.2231
+  },
+  {
+    "test_idx": 321,
+    "true": "hello",
+    "pred": "low",
+    "confidence": 0.2509
+  },
+  {
+    "test_idx": 322,
+    "true": "hello",
+    "pred": "goodafternoon",
+    "confidence": 0.1044
+  },
+  {
+    "test_idx": 324,
+    "true": "hello",
+    "pred": "goodafternoon",
+    "confidence": 0.3173
+  },
+  {
+    "test_idx": 333,
+    "true": "hospital",
+    "pred": "house",
+    "confidence": 0.3778
+  },
+  {
+    "test_idx": 335,
+    "true": "hospital",
+    "pred": "house",
+    "confidence": 0.3497
+  },
+  {
+    "test_idx": 339,
+    "true": "hour",
+    "pred": "father",
+    "confidence": 0.1832
+  },
+  {
+    "test_idx": 352,
+    "true": "husband",
+    "pred": "wife",
+    "confidence": 0.7426
+  },
+  {
+    "test_idx": 356,
+    "true": "i",
+    "pred": "you",
+    "confidence": 0.9746
+  },
+  {
+    "test_idx": 357,
+    "true": "india",
+    "pred": "mother",
+    "confidence": 0.3807
+  },
+  {
+    "test_idx": 358,
+    "true": "india",
+    "pred": "black",
+    "confidence": 0.1906
+  },
+  {
+    "test_idx": 359,
+    "true": "india",
+    "pred": "mother",
+    "confidence": 0.172
+  },
+  {
+    "test_idx": 360,
+    "true": "india",
+    "pred": "mother",
+    "confidence": 0.5234
+  },
+  {
+    "test_idx": 372,
+    "true": "key",
+    "pred": "page",
+    "confidence": 0.921
+  },
+  {
+    "test_idx": 373,
+    "true": "key",
+    "pred": "tomorrow",
+    "confidence": 0.8733
+  },
+  {
+    "test_idx": 374,
+    "true": "key",
+    "pred": "paint",
+    "confidence": 0.6664
+  },
+  {
+    "test_idx": 380,
+    "true": "kitchen",
+    "pred": "bathroom",
+    "confidence": 0.2503
+  },
+  {
+    "test_idx": 381,
+    "true": "kitchen",
+    "pred": "team",
+    "confidence": 0.3144
+  },
+  {
+    "test_idx": 382,
+    "true": "lamp",
+    "pred": "afternoon",
+    "confidence": 0.4172
+  },
+  {
+    "test_idx": 383,
+    "true": "lamp",
+    "pred": "afternoon",
+    "confidence": 0.9017
+  },
+  {
+    "test_idx": 384,
+    "true": "lamp",
+    "pred": "afternoon",
+    "confidence": 0.8468
+  },
+  {
+    "test_idx": 385,
+    "true": "lamp",
+    "pred": "afternoon",
+    "confidence": 0.8588
+  },
+  {
+    "test_idx": 386,
+    "true": "laptop",
+    "pred": "box",
+    "confidence": 0.1044
+  },
+  {
+    "test_idx": 387,
+    "true": "laptop",
+    "pred": "box",
+    "confidence": 0.1874
+  },
+  {
+    "test_idx": 388,
+    "true": "laptop",
+    "pred": "election",
+    "confidence": 0.179
+  },
+  {
+    "test_idx": 393,
+    "true": "letter",
+    "pred": "bill",
+    "confidence": 0.3838
+  },
+  {
+    "test_idx": 400,
+    "true": "location",
+    "pred": "month",
+    "confidence": 0.5656
+  },
+  {
+    "test_idx": 401,
+    "true": "location",
+    "pred": "tool",
+    "confidence": 0.2166
+  },
+  {
+    "test_idx": 402,
+    "true": "location",
+    "pred": "boat",
+    "confidence": 0.2121
+  },
+  {
+    "test_idx": 403,
+    "true": "location",
+    "pred": "boat",
+    "confidence": 0.2611
+  },
+  {
+    "test_idx": 405,
+    "true": "lock",
+    "pred": "book",
+    "confidence": 0.4779
+  },
+  {
+    "test_idx": 408,
+    "true": "long",
+    "pred": "fish",
+    "confidence": 0.316
+  },
+  {
+    "test_idx": 409,
+    "true": "long",
+    "pred": "fish",
+    "confidence": 0.6942
+  },
+  {
+    "test_idx": 410,
+    "true": "loose",
+    "pred": "animal",
+    "confidence": 0.1511
+  },
+  {
+    "test_idx": 411,
+    "true": "loose",
+    "pred": "trainticket",
+    "confidence": 0.213
+  },
+  {
+    "test_idx": 412,
+    "true": "loose",
+    "pred": "trainticket",
+    "confidence": 0.1724
+  },
+  {
+    "test_idx": 413,
+    "true": "loose",
+    "pred": "trainticket",
+    "confidence": 0.3823
+  },
+  {
+    "test_idx": 417,
+    "true": "male",
+    "pred": "man",
+    "confidence": 0.6698
+  },
+  {
+    "test_idx": 418,
+    "true": "male",
+    "pred": "man",
+    "confidence": 0.5778
+  },
+  {
+    "test_idx": 419,
+    "true": "male",
+    "pred": "man",
+    "confidence": 0.77
+  },
+  {
+    "test_idx": 420,
+    "true": "male",
+    "pred": "man",
+    "confidence": 0.8954
+  },
+  {
+    "test_idx": 433,
+    "true": "marriage",
+    "pred": "wife",
+    "confidence": 0.7556
+  },
+  {
+    "test_idx": 435,
+    "true": "marriage",
+    "pred": "wife",
+    "confidence": 0.5396
+  },
+  {
+    "test_idx": 440,
+    "true": "minute",
+    "pred": "money",
+    "confidence": 0.8472
+  },
+  {
+    "test_idx": 441,
+    "true": "minute",
+    "pred": "money",
+    "confidence": 0.6819
+  },
+  {
+    "test_idx": 442,
+    "true": "minute",
+    "pred": "money",
+    "confidence": 0.8655
+  },
+  {
+    "test_idx": 443,
+    "true": "monday",
+    "pred": "tuesday",
+    "confidence": 0.8915
+  },
+  {
+    "test_idx": 444,
+    "true": "monday",
+    "pred": "tuesday",
+    "confidence": 0.5739
+  },
+  {
+    "test_idx": 445,
+    "true": "monday",
+    "pred": "tuesday",
+    "confidence": 0.7482
+  },
+  {
+    "test_idx": 446,
+    "true": "monday",
+    "pred": "tuesday",
+    "confidence": 0.8824
+  },
+  {
+    "test_idx": 447,
+    "true": "money",
+    "pred": "fast",
+    "confidence": 0.3716
+  },
+  {
+    "test_idx": 448,
+    "true": "money",
+    "pred": "fast",
+    "confidence": 0.7399
+  },
+  {
+    "test_idx": 449,
+    "true": "money",
+    "pred": "fast",
+    "confidence": 0.6981
+  },
+  {
+    "test_idx": 450,
+    "true": "month",
+    "pred": "soldier",
+    "confidence": 0.892
+  },
+  {
+    "test_idx": 451,
+    "true": "month",
+    "pred": "soldier",
+    "confidence": 0.6503
+  },
+  {
+    "test_idx": 452,
+    "true": "month",
+    "pred": "week",
+    "confidence": 0.4387
+  },
+  {
+    "test_idx": 453,
+    "true": "month",
+    "pred": "soldier",
+    "confidence": 0.8733
+  },
+  {
+    "test_idx": 454,
+    "true": "morning",
+    "pred": "grey",
+    "confidence": 0.2317
+  },
+  {
+    "test_idx": 455,
+    "true": "morning",
+    "pred": "grey",
+    "confidence": 0.2639
+  },
+  {
+    "test_idx": 456,
+    "true": "morning",
+    "pred": "pencil",
+    "confidence": 0.4791
+  },
+  {
+    "test_idx": 459,
+    "true": "mother",
+    "pred": "grandmother",
+    "confidence": 0.3423
+  },
+  {
+    "test_idx": 467,
+    "true": "neighbour",
+    "pred": "house",
+    "confidence": 0.1407
+  },
+  {
+    "test_idx": 480,
+    "true": "office",
+    "pred": "nice",
+    "confidence": 0.5712
+  },
+  {
+    "test_idx": 481,
+    "true": "office",
+    "pred": "nice",
+    "confidence": 0.6346
+  },
+  {
+    "test_idx": 482,
+    "true": "office",
+    "pred": "nice",
+    "confidence": 0.4436
+  },
+  {
+    "test_idx": 483,
+    "true": "office",
+    "pred": "blue",
+    "confidence": 0.3316
+  },
+  {
+    "test_idx": 491,
+    "true": "page",
+    "pred": "book",
+    "confidence": 0.7246
+  },
+  {
+    "test_idx": 492,
+    "true": "page",
+    "pred": "book",
+    "confidence": 0.7401
+  },
+  {
+    "test_idx": 493,
+    "true": "page",
+    "pred": "book",
+    "confidence": 0.8092
+  },
+  {
+    "test_idx": 494,
+    "true": "paint",
+    "pred": "month",
+    "confidence": 0.1213
+  },
+  {
+    "test_idx": 495,
+    "true": "paint",
+    "pred": "soldier",
+    "confidence": 0.1739
+  },
+  {
+    "test_idx": 496,
+    "true": "paint",
+    "pred": "year",
+    "confidence": 0.6505
+  },
+  {
+    "test_idx": 497,
+    "true": "paint",
+    "pred": "poor",
+    "confidence": 0.2839
+  },
+  {
+    "test_idx": 498,
+    "true": "paint",
+    "pred": "soldier",
+    "confidence": 0.1687
+  },
+  {
+    "test_idx": 506,
+    "true": "parent",
+    "pred": "father",
+    "confidence": 0.8154
+  },
+  {
+    "test_idx": 507,
+    "true": "parent",
+    "pred": "father",
+    "confidence": 0.7006
+  },
+  {
+    "test_idx": 508,
+    "true": "parent",
+    "pred": "father",
+    "confidence": 0.6723
+  },
+  {
+    "test_idx": 515,
+    "true": "patient",
+    "pred": "youplural",
+    "confidence": 0.1276
+  },
+  {
+    "test_idx": 516,
+    "true": "patient",
+    "pred": "pocket",
+    "confidence": 0.1212
+  },
+  {
+    "test_idx": 517,
+    "true": "patient",
+    "pred": "pocket",
+    "confidence": 0.1324
+  },
+  {
+    "test_idx": 525,
+    "true": "pencil",
+    "pred": "minute",
+    "confidence": 0.3248
+  },
+  {
+    "test_idx": 526,
+    "true": "pencil",
+    "pred": "minute",
+    "confidence": 0.4573
+  },
+  {
+    "test_idx": 529,
+    "true": "photograph",
+    "pred": "pen",
+    "confidence": 0.6061
+  },
+  {
+    "test_idx": 530,
+    "true": "photograph",
+    "pred": "pen",
+    "confidence": 0.2525
+  },
+  {
+    "test_idx": 531,
+    "true": "photograph",
+    "pred": "horse",
+    "confidence": 0.5299
+  },
+  {
+    "test_idx": 542,
+    "true": "pleased",
+    "pred": "i",
+    "confidence": 0.8454
+  },
+  {
+    "test_idx": 544,
+    "true": "pleased",
+    "pred": "i",
+    "confidence": 0.8877
+  },
+  {
+    "test_idx": 545,
+    "true": "pocket",
+    "pred": "red",
+    "confidence": 0.1689
+  },
+  {
+    "test_idx": 547,
+    "true": "pocket",
+    "pred": "plane",
+    "confidence": 0.2628
+  },
+  {
+    "test_idx": 549,
+    "true": "police",
+    "pred": "tuesday",
+    "confidence": 0.3441
+  },
+  {
+    "test_idx": 557,
+    "true": "president",
+    "pred": "father",
+    "confidence": 0.1746
+  },
+  {
+    "test_idx": 558,
+    "true": "president",
+    "pred": "shoes",
+    "confidence": 0.2212
+  },
+  {
+    "test_idx": 563,
+    "true": "priest",
+    "pred": "hat",
+    "confidence": 0.3414
+  },
+  {
+    "test_idx": 564,
+    "true": "priest",
+    "pred": "job",
+    "confidence": 0.2105
+  },
+  {
+    "test_idx": 565,
+    "true": "priest",
+    "pred": "fall",
+    "confidence": 0.4498
+  },
+  {
+    "test_idx": 570,
+    "true": "quiet",
+    "pred": "white",
+    "confidence": 0.3062
+  },
+  {
+    "test_idx": 571,
+    "true": "quiet",
+    "pred": "bad",
+    "confidence": 0.2607
+  },
+  {
+    "test_idx": 572,
+    "true": "raceethnicity",
+    "pred": "suit",
+    "confidence": 0.6366
+  },
+  {
+    "test_idx": 575,
+    "true": "raceethnicity",
+    "pred": "suit",
+    "confidence": 0.2044
+  },
+  {
+    "test_idx": 576,
+    "true": "radio",
+    "pred": "book",
+    "confidence": 0.2828
+  },
+  {
+    "test_idx": 577,
+    "true": "radio",
+    "pred": "storeorshop",
+    "confidence": 0.2256
+  },
+  {
+    "test_idx": 579,
+    "true": "red",
+    "pred": "pink",
+    "confidence": 0.3833
+  },
+  {
+    "test_idx": 580,
+    "true": "red",
+    "pred": "pink",
+    "confidence": 0.5355
+  },
+  {
+    "test_idx": 581,
+    "true": "red",
+    "pred": "young",
+    "confidence": 0.3966
+  },
+  {
+    "test_idx": 583,
+    "true": "religion",
+    "pred": "season",
+    "confidence": 0.2389
+  },
+  {
+    "test_idx": 585,
+    "true": "reporter",
+    "pred": "radio",
+    "confidence": 0.0826
+  },
+  {
+    "test_idx": 586,
+    "true": "reporter",
+    "pred": "week",
+    "confidence": 0.0568
+  },
+  {
+    "test_idx": 587,
+    "true": "reporter",
+    "pred": "month",
+    "confidence": 0.0877
+  },
+  {
+    "test_idx": 588,
+    "true": "reporter",
+    "pred": "radio",
+    "confidence": 0.1508
+  },
+  {
+    "test_idx": 589,
+    "true": "restaurant",
+    "pred": "train",
+    "confidence": 0.4349
+  },
+  {
+    "test_idx": 590,
+    "true": "restaurant",
+    "pred": "pleased",
+    "confidence": 0.1411
+  },
+  {
+    "test_idx": 591,
+    "true": "restaurant",
+    "pred": "pleased",
+    "confidence": 0.6821
+  },
+  {
+    "test_idx": 592,
+    "true": "restaurant",
+    "pred": "pleased",
+    "confidence": 0.5827
+  },
+  {
+    "test_idx": 593,
+    "true": "ring",
+    "pred": "bill",
+    "confidence": 0.4268
+  },
+  {
+    "test_idx": 594,
+    "true": "ring",
+    "pred": "wednesday",
+    "confidence": 0.3936
+  },
+  {
+    "test_idx": 595,
+    "true": "ring",
+    "pred": "tool",
+    "confidence": 0.9252
+  },
+  {
+    "test_idx": 596,
+    "true": "sad",
+    "pred": "pleased",
+    "confidence": 0.7373
+  },
+  {
+    "test_idx": 597,
+    "true": "sad",
+    "pred": "pleased",
+    "confidence": 0.6577
+  },
+  {
+    "test_idx": 598,
+    "true": "sad",
+    "pred": "pleased",
+    "confidence": 0.7421
+  },
+  {
+    "test_idx": 599,
+    "true": "sad",
+    "pred": "pleased",
+    "confidence": 0.8282
+  },
+  {
+    "test_idx": 600,
+    "true": "saturday",
+    "pred": "yellow",
+    "confidence": 0.2974
+  },
+  {
+    "test_idx": 601,
+    "true": "saturday",
+    "pred": "yellow",
+    "confidence": 0.7051
+  },
+  {
+    "test_idx": 602,
+    "true": "saturday",
+    "pred": "yellow",
+    "confidence": 0.7548
+  },
+  {
+    "test_idx": 607,
+    "true": "science",
+    "pred": "exercise",
+    "confidence": 0.4076
+  },
+  {
+    "test_idx": 608,
+    "true": "science",
+    "pred": "exercise",
+    "confidence": 0.7384
+  },
+  {
+    "test_idx": 609,
+    "true": "science",
+    "pred": "exercise",
+    "confidence": 0.8113
+  },
+  {
+    "test_idx": 611,
+    "true": "screen",
+    "pred": "white",
+    "confidence": 0.0822
+  },
+  {
+    "test_idx": 612,
+    "true": "screen",
+    "pred": "bathroom",
+    "confidence": 0.1264
+  },
+  {
+    "test_idx": 613,
+    "true": "screen",
+    "pred": "white",
+    "confidence": 0.0751
+  },
+  {
+    "test_idx": 617,
+    "true": "second",
+    "pred": "evening",
+    "confidence": 0.5023
+  },
+  {
+    "test_idx": 618,
+    "true": "second",
+    "pred": "gun",
+    "confidence": 0.1882
+  },
+  {
+    "test_idx": 619,
+    "true": "second",
+    "pred": "gun",
+    "confidence": 0.1572
+  },
+  {
+    "test_idx": 620,
+    "true": "second",
+    "pred": "gun",
+    "confidence": 0.1517
+  },
+  {
+    "test_idx": 621,
+    "true": "second",
+    "pred": "evening",
+    "confidence": 0.1593
+  },
+  {
+    "test_idx": 622,
+    "true": "second",
+    "pred": "ball",
+    "confidence": 0.0815
+  },
+  {
+    "test_idx": 623,
+    "true": "second",
+    "pred": "fall",
+    "confidence": 0.0783
+  },
+  {
+    "test_idx": 624,
+    "true": "second",
+    "pred": "restaurant",
+    "confidence": 0.1321
+  },
+  {
+    "test_idx": 625,
+    "true": "second",
+    "pred": "sign",
+    "confidence": 0.139
+  },
+  {
+    "test_idx": 626,
+    "true": "secretary",
+    "pred": "telephone",
+    "confidence": 0.3274
+  },
+  {
+    "test_idx": 627,
+    "true": "secretary",
+    "pred": "telephone",
+    "confidence": 0.5534
+  },
+  {
+    "test_idx": 628,
+    "true": "secretary",
+    "pred": "telephone",
+    "confidence": 0.467
+  },
+  {
+    "test_idx": 629,
+    "true": "she",
+    "pred": "he",
+    "confidence": 0.7803
+  },
+  {
+    "test_idx": 638,
+    "true": "shirt",
+    "pred": "dress",
+    "confidence": 0.665
+  },
+  {
+    "test_idx": 648,
+    "true": "sign",
+    "pred": "key",
+    "confidence": 0.323
+  },
+  {
+    "test_idx": 649,
+    "true": "sign",
+    "pred": "attack",
+    "confidence": 0.1474
+  },
+  {
+    "test_idx": 650,
+    "true": "sign",
+    "pred": "key",
+    "confidence": 0.1951
+  },
+  {
+    "test_idx": 651,
+    "true": "sign",
+    "pred": "key",
+    "confidence": 0.2906
+  },
+  {
+    "test_idx": 652,
+    "true": "sister",
+    "pred": "brother",
+    "confidence": 0.6546
+  },
+  {
+    "test_idx": 653,
+    "true": "sister",
+    "pred": "brother",
+    "confidence": 0.8677
+  },
+  {
+    "test_idx": 659,
+    "true": "slow",
+    "pred": "soap",
+    "confidence": 0.2225
+  },
+  {
+    "test_idx": 660,
+    "true": "slow",
+    "pred": "brown",
+    "confidence": 0.4595
+  },
+  {
+    "test_idx": 661,
+    "true": "slow",
+    "pred": "brown",
+    "confidence": 0.3197
+  },
+  {
+    "test_idx": 662,
+    "true": "smalllittle",
+    "pred": "hot",
+    "confidence": 0.2035
+  },
+  {
+    "test_idx": 663,
+    "true": "smalllittle",
+    "pred": "slow",
+    "confidence": 0.1204
+  },
+  {
+    "test_idx": 664,
+    "true": "smalllittle",
+    "pred": "hot",
+    "confidence": 0.3969
+  },
+  {
+    "test_idx": 665,
+    "true": "soap",
+    "pred": "horse",
+    "confidence": 0.5111
+  },
+  {
+    "test_idx": 666,
+    "true": "soap",
+    "pred": "slow",
+    "confidence": 0.3492
+  },
+  {
+    "test_idx": 667,
+    "true": "soap",
+    "pred": "page",
+    "confidence": 0.2684
+  },
+  {
+    "test_idx": 668,
+    "true": "soft",
+    "pred": "week",
+    "confidence": 0.4192
+  },
+  {
+    "test_idx": 669,
+    "true": "soft",
+    "pred": "loud",
+    "confidence": 0.2758
+  },
+  {
+    "test_idx": 670,
+    "true": "soft",
+    "pred": "week",
+    "confidence": 0.1332
+  },
+  {
+    "test_idx": 671,
+    "true": "soft",
+    "pred": "box",
+    "confidence": 0.1574
+  },
+  {
+    "test_idx": 672,
+    "true": "soldier",
+    "pred": "month",
+    "confidence": 0.2631
+  },
+  {
+    "test_idx": 673,
+    "true": "soldier",
+    "pred": "soap",
+    "confidence": 0.3944
+  },
+  {
+    "test_idx": 674,
+    "true": "soldier",
+    "pred": "soap",
+    "confidence": 0.5705
+  },
+  {
+    "test_idx": 678,
+    "true": "sport",
+    "pred": "tool",
+    "confidence": 0.3562
+  },
+  {
+    "test_idx": 679,
+    "true": "sport",
+    "pred": "tool",
+    "confidence": 0.4376
+  },
+  {
+    "test_idx": 680,
+    "true": "sport",
+    "pred": "tool",
+    "confidence": 0.4226
+  },
+  {
+    "test_idx": 681,
+    "true": "spring",
+    "pred": "student",
+    "confidence": 0.2712
+  },
+  {
+    "test_idx": 682,
+    "true": "spring",
+    "pred": "student",
+    "confidence": 0.5241
+  },
+  {
+    "test_idx": 683,
+    "true": "spring",
+    "pred": "student",
+    "confidence": 0.7193
+  },
+  {
+    "test_idx": 684,
+    "true": "spring",
+    "pred": "student",
+    "confidence": 0.6998
+  },
+  {
+    "test_idx": 685,
+    "true": "storeorshop",
+    "pred": "market",
+    "confidence": 0.8864
+  },
+  {
+    "test_idx": 686,
+    "true": "storeorshop",
+    "pred": "market",
+    "confidence": 0.6636
+  },
+  {
+    "test_idx": 687,
+    "true": "storeorshop",
+    "pred": "market",
+    "confidence": 0.8415
+  },
+  {
+    "test_idx": 688,
+    "true": "storeorshop",
+    "pred": "market",
+    "confidence": 0.9346
+  },
+  {
+    "test_idx": 689,
+    "true": "streetorroad",
+    "pred": "exercise",
+    "confidence": 0.134
+  },
+  {
+    "test_idx": 690,
+    "true": "streetorroad",
+    "pred": "storeorshop",
+    "confidence": 0.283
+  },
+  {
+    "test_idx": 691,
+    "true": "streetorroad",
+    "pred": "storeorshop",
+    "confidence": 0.4301
+  },
+  {
+    "test_idx": 692,
+    "true": "streetorroad",
+    "pred": "storeorshop",
+    "confidence": 0.544
+  },
+  {
+    "test_idx": 701,
+    "true": "summer",
+    "pred": "job",
+    "confidence": 0.2079
+  },
+  {
+    "test_idx": 702,
+    "true": "summer",
+    "pred": "job",
+    "confidence": 0.1735
+  },
+  {
+    "test_idx": 703,
+    "true": "summer",
+    "pred": "job",
+    "confidence": 0.1535
+  },
+  {
+    "test_idx": 704,
+    "true": "summer",
+    "pred": "job",
+    "confidence": 0.4239
+  },
+  {
+    "test_idx": 705,
+    "true": "sunday",
+    "pred": "pink",
+    "confidence": 0.5456
+  },
+  {
+    "test_idx": 706,
+    "true": "sunday",
+    "pred": "pink",
+    "confidence": 0.2993
+  },
+  {
+    "test_idx": 707,
+    "true": "sunday",
+    "pred": "pink",
+    "confidence": 0.5197
+  },
+  {
+    "test_idx": 715,
+    "true": "teacher",
+    "pred": "doctor",
+    "confidence": 0.5319
+  },
+  {
+    "test_idx": 716,
+    "true": "teacher",
+    "pred": "soap",
+    "confidence": 0.4092
+  },
+  {
+    "test_idx": 717,
+    "true": "teacher",
+    "pred": "soap",
+    "confidence": 0.3836
+  },
+  {
+    "test_idx": 718,
+    "true": "teacher",
+    "pred": "soap",
+    "confidence": 0.526
+  },
+  {
+    "test_idx": 719,
+    "true": "team",
+    "pred": "car",
+    "confidence": 0.1615
+  },
+  {
+    "test_idx": 726,
+    "true": "telephone",
+    "pred": "key",
+    "confidence": 0.1458
+  },
+  {
+    "test_idx": 727,
+    "true": "telephone",
+    "pred": "tomorrow",
+    "confidence": 0.3437
+  },
+  {
+    "test_idx": 728,
+    "true": "telephone",
+    "pred": "tomorrow",
+    "confidence": 0.7199
+  },
+  {
+    "test_idx": 734,
+    "true": "temple",
+    "pred": "house",
+    "confidence": 0.4302
+  },
+  {
+    "test_idx": 735,
+    "true": "temple",
+    "pred": "house",
+    "confidence": 0.299
+  },
+  {
+    "test_idx": 736,
+    "true": "temple",
+    "pred": "house",
+    "confidence": 0.3504
+  },
+  {
+    "test_idx": 744,
+    "true": "thick",
+    "pred": "man",
+    "confidence": 0.6459
+  },
+  {
+    "test_idx": 745,
+    "true": "thick",
+    "pred": "man",
+    "confidence": 0.3099
+  },
+  {
+    "test_idx": 746,
+    "true": "thick",
+    "pred": "man",
+    "confidence": 0.7079
+  },
+  {
+    "test_idx": 747,
+    "true": "thick",
+    "pred": "man",
+    "confidence": 0.1909
+  },
+  {
+    "test_idx": 749,
+    "true": "thursday",
+    "pred": "yesterday",
+    "confidence": 0.5799
+  },
+  {
+    "test_idx": 750,
+    "true": "thursday",
+    "pred": "yesterday",
+    "confidence": 0.3359
+  },
+  {
+    "test_idx": 751,
+    "true": "thursday",
+    "pred": "yesterday",
+    "confidence": 0.0989
+  },
+  {
+    "test_idx": 754,
+    "true": "time",
+    "pred": "doctor",
+    "confidence": 0.3631
+  },
+  {
+    "test_idx": 755,
+    "true": "time",
+    "pred": "brown",
+    "confidence": 0.3632
+  },
+  {
+    "test_idx": 756,
+    "true": "today",
+    "pred": "tomorrow",
+    "confidence": 0.9156
+  },
+  {
+    "test_idx": 757,
+    "true": "today",
+    "pred": "tomorrow",
+    "confidence": 0.5472
+  },
+  {
+    "test_idx": 758,
+    "true": "today",
+    "pred": "tomorrow",
+    "confidence": 0.2609
+  },
+  {
+    "test_idx": 759,
+    "true": "tomorrow",
+    "pred": "it",
+    "confidence": 0.0796
+  },
+  {
+    "test_idx": 760,
+    "true": "tomorrow",
+    "pred": "it",
+    "confidence": 0.0658
+  },
+  {
+    "test_idx": 761,
+    "true": "tomorrow",
+    "pred": "fan",
+    "confidence": 0.269
+  },
+  {
+    "test_idx": 762,
+    "true": "tomorrow",
+    "pred": "priest",
+    "confidence": 0.0986
+  },
+  {
+    "test_idx": 766,
+    "true": "train",
+    "pred": "thursday",
+    "confidence": 0.4224
+  },
+  {
+    "test_idx": 769,
+    "true": "trainstation",
+    "pred": "season",
+    "confidence": 0.0656
+  },
+  {
+    "test_idx": 770,
+    "true": "trainstation",
+    "pred": "screen",
+    "confidence": 0.0888
+  },
+  {
+    "test_idx": 771,
+    "true": "trainstation",
+    "pred": "temple",
+    "confidence": 0.0776
+  },
+  {
+    "test_idx": 772,
+    "true": "trainstation",
+    "pred": "year",
+    "confidence": 0.3406
+  },
+  {
+    "test_idx": 782,
+    "true": "tshirt",
+    "pred": "alright",
+    "confidence": 0.3618
+  },
+  {
+    "test_idx": 783,
+    "true": "tshirt",
+    "pred": "alright",
+    "confidence": 0.6054
+  },
+  {
+    "test_idx": 784,
+    "true": "tshirt",
+    "pred": "alright",
+    "confidence": 0.8091
+  },
+  {
+    "test_idx": 785,
+    "true": "tuesday",
+    "pred": "teacher",
+    "confidence": 0.459
+  },
+  {
+    "test_idx": 786,
+    "true": "tuesday",
+    "pred": "monday",
+    "confidence": 0.6883
+  },
+  {
+    "test_idx": 787,
+    "true": "tuesday",
+    "pred": "teacher",
+    "confidence": 0.4504
+  },
+  {
+    "test_idx": 788,
+    "true": "tuesday",
+    "pred": "teacher",
+    "confidence": 0.9586
+  },
+  {
+    "test_idx": 789,
+    "true": "ugly",
+    "pred": "pleased",
+    "confidence": 0.178
+  },
+  {
+    "test_idx": 790,
+    "true": "ugly",
+    "pred": "sad",
+    "confidence": 0.1327
+  },
+  {
+    "test_idx": 791,
+    "true": "ugly",
+    "pred": "goodevening",
+    "confidence": 0.1508
+  },
+  {
+    "test_idx": 792,
+    "true": "ugly",
+    "pred": "pleased",
+    "confidence": 0.2373
+  },
+  {
+    "test_idx": 800,
+    "true": "war",
+    "pred": "cat",
+    "confidence": 0.3638
+  },
+  {
+    "test_idx": 801,
+    "true": "war",
+    "pred": "cat",
+    "confidence": 0.4232
+  },
+  {
+    "test_idx": 802,
+    "true": "war",
+    "pred": "cat",
+    "confidence": 0.2571
+  },
+  {
+    "test_idx": 803,
+    "true": "war",
+    "pred": "cat",
+    "confidence": 0.1387
+  },
+  {
+    "test_idx": 808,
+    "true": "we",
+    "pred": "spring",
+    "confidence": 0.2442
+  },
+  {
+    "test_idx": 809,
+    "true": "we",
+    "pred": "spring",
+    "confidence": 0.3315
+  },
+  {
+    "test_idx": 813,
+    "true": "wednesday",
+    "pred": "lock",
+    "confidence": 0.3519
+  },
+  {
+    "test_idx": 814,
+    "true": "week",
+    "pred": "bill",
+    "confidence": 0.3867
+  },
+  {
+    "test_idx": 815,
+    "true": "week",
+    "pred": "wednesday",
+    "confidence": 0.1056
+  },
+  {
+    "test_idx": 816,
+    "true": "week",
+    "pred": "wednesday",
+    "confidence": 0.2225
+  },
+  {
+    "test_idx": 817,
+    "true": "wet",
+    "pred": "dry",
+    "confidence": 0.768
+  },
+  {
+    "test_idx": 818,
+    "true": "wet",
+    "pred": "dry",
+    "confidence": 0.748
+  },
+  {
+    "test_idx": 819,
+    "true": "wet",
+    "pred": "dry",
+    "confidence": 0.8181
+  },
+  {
+    "test_idx": 823,
+    "true": "wide",
+    "pred": "biglarge",
+    "confidence": 0.8319
+  },
+  {
+    "test_idx": 825,
+    "true": "wide",
+    "pred": "biglarge",
+    "confidence": 0.6377
+  },
+  {
+    "test_idx": 834,
+    "true": "winter",
+    "pred": "cold",
+    "confidence": 0.9552
+  },
+  {
+    "test_idx": 835,
+    "true": "winter",
+    "pred": "cold",
+    "confidence": 0.9507
+  },
+  {
+    "test_idx": 836,
+    "true": "winter",
+    "pred": "cold",
+    "confidence": 0.931
+  },
+  {
+    "test_idx": 845,
+    "true": "yellow",
+    "pred": "old",
+    "confidence": 0.447
+  },
+  {
+    "test_idx": 846,
+    "true": "yellow",
+    "pred": "pink",
+    "confidence": 0.2711
+  },
+  {
+    "test_idx": 848,
+    "true": "yesterday",
+    "pred": "saturday",
+    "confidence": 0.2481
+  },
+  {
+    "test_idx": 849,
+    "true": "yesterday",
+    "pred": "telephone",
+    "confidence": 0.2558
+  },
+  {
+    "test_idx": 850,
+    "true": "yesterday",
+    "pred": "saturday",
+    "confidence": 0.3411
+  },
+  {
+    "test_idx": 851,
+    "true": "you",
+    "pred": "woman",
+    "confidence": 0.6782
+  },
+  {
+    "test_idx": 852,
+    "true": "you",
+    "pred": "white",
+    "confidence": 0.5545
+  },
+  {
+    "test_idx": 853,
+    "true": "you",
+    "pred": "woman",
+    "confidence": 0.5695
+  },
+  {
+    "test_idx": 854,
+    "true": "you",
+    "pred": "woman",
+    "confidence": 0.4002
+  }
+]

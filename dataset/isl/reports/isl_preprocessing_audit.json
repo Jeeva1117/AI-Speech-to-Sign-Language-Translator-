@@ -1,0 +1,14 @@
+{
+  "total_parquet_scanned": 4284,
+  "valid_samples": 4284,
+  "active_classes": 262,
+  "min_samples_per_class": 4,
+  "max_samples_per_class": 25,
+  "duplicates_removed": [],
+  "corrupted_removed": [],
+  "split_counts": {
+    "train": 3052,
+    "val": 616,
+    "test": 616
+  }
+}

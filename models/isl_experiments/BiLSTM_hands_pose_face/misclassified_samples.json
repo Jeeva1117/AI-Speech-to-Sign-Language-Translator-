@@ -1,0 +1,488 @@
+[
+  {
+    "test_idx": 8,
+    "true": "alright",
+    "pred": "horse",
+    "confidence": 0.23
+  },
+  {
+    "test_idx": 20,
+    "true": "baby",
+    "pred": "monday",
+    "confidence": 0.0763
+  },
+  {
+    "test_idx": 23,
+    "true": "bad",
+    "pred": "good",
+    "confidence": 0.2891
+  },
+  {
+    "test_idx": 24,
+    "true": "bad",
+    "pred": "good",
+    "confidence": 0.6355
+  },
+  {
+    "test_idx": 25,
+    "true": "bad",
+    "pred": "good",
+    "confidence": 0.8594
+  },
+  {
+    "test_idx": 47,
+    "true": "bill",
+    "pred": "animal",
+    "confidence": 0.1196
+  },
+  {
+    "test_idx": 56,
+    "true": "blue",
+    "pred": "office",
+    "confidence": 0.5691
+  },
+  {
+    "test_idx": 62,
+    "true": "book",
+    "pred": "spring",
+    "confidence": 0.223
+  },
+  {
+    "test_idx": 69,
+    "true": "brother",
+    "pred": "sister",
+    "confidence": 0.691
+  },
+  {
+    "test_idx": 80,
+    "true": "car",
+    "pred": "park",
+    "confidence": 0.1448
+  },
+  {
+    "test_idx": 81,
+    "true": "car",
+    "pred": "god",
+    "confidence": 0.0813
+  },
+  {
+    "test_idx": 93,
+    "true": "child",
+    "pred": "good",
+    "confidence": 0.6602
+  },
+  {
+    "test_idx": 94,
+    "true": "child",
+    "pred": "office",
+    "confidence": 0.5036
+  },
+  {
+    "test_idx": 102,
+    "true": "clothing",
+    "pred": "dress",
+    "confidence": 0.7216
+  },
+  {
+    "test_idx": 103,
+    "true": "clothing",
+    "pred": "dress",
+    "confidence": 0.8367
+  },
+  {
+    "test_idx": 104,
+    "true": "clothing",
+    "pred": "dress",
+    "confidence": 0.8973
+  },
+  {
+    "test_idx": 145,
+    "true": "dress",
+    "pred": "clothing",
+    "confidence": 0.318
+  },
+  {
+    "test_idx": 161,
+    "true": "fall",
+    "pred": "fan",
+    "confidence": 0.568
+  },
+  {
+    "test_idx": 162,
+    "true": "fall",
+    "pred": "fan",
+    "confidence": 0.1475
+  },
+  {
+    "test_idx": 163,
+    "true": "family",
+    "pred": "shoes",
+    "confidence": 0.4283
+  },
+  {
+    "test_idx": 164,
+    "true": "family",
+    "pred": "shoes",
+    "confidence": 0.538
+  },
+  {
+    "test_idx": 165,
+    "true": "family",
+    "pred": "shoes",
+    "confidence": 0.8633
+  },
+  {
+    "test_idx": 176,
+    "true": "fish",
+    "pred": "long",
+    "confidence": 0.4366
+  },
+  {
+    "test_idx": 184,
+    "true": "friend",
+    "pred": "photograph",
+    "confidence": 0.0574
+  },
+  {
+    "test_idx": 186,
+    "true": "gift",
+    "pred": "box",
+    "confidence": 0.6265
+  },
+  {
+    "test_idx": 187,
+    "true": "girl",
+    "pred": "beautiful",
+    "confidence": 0.1039
+  },
+  {
+    "test_idx": 188,
+    "true": "girl",
+    "pred": "goodevening",
+    "confidence": 0.2601
+  },
+  {
+    "test_idx": 189,
+    "true": "girl",
+    "pred": "goodevening",
+    "confidence": 0.2411
+  },
+  {
+    "test_idx": 192,
+    "true": "good",
+    "pred": "goodmorning",
+    "confidence": 0.2912
+  },
+  {
+    "test_idx": 194,
+    "true": "good",
+    "pred": "goodmorning",
+    "confidence": 0.3953
+  },
+  {
+    "test_idx": 224,
+    "true": "happy",
+    "pred": "narrow",
+    "confidence": 0.183
+  },
+  {
+    "test_idx": 273,
+    "true": "key",
+    "pred": "today",
+    "confidence": 0.2899
+  },
+  {
+    "test_idx": 274,
+    "true": "key",
+    "pred": "today",
+    "confidence": 0.9784
+  },
+  {
+    "test_idx": 292,
+    "true": "location",
+    "pred": "slow",
+    "confidence": 0.093
+  },
+  {
+    "test_idx": 295,
+    "true": "lock",
+    "pred": "telephone",
+    "confidence": 0.9432
+  },
+  {
+    "test_idx": 302,
+    "true": "loud",
+    "pred": "biglarge",
+    "confidence": 0.429
+  },
+  {
+    "test_idx": 311,
+    "true": "market",
+    "pred": "storeorshop",
+    "confidence": 0.6422
+  },
+  {
+    "test_idx": 312,
+    "true": "market",
+    "pred": "heavy",
+    "confidence": 0.3797
+  },
+  {
+    "test_idx": 323,
+    "true": "money",
+    "pred": "minute",
+    "confidence": 0.4962
+  },
+  {
+    "test_idx": 328,
+    "true": "morning",
+    "pred": "night",
+    "confidence": 0.8968
+  },
+  {
+    "test_idx": 331,
+    "true": "mother",
+    "pred": "female",
+    "confidence": 0.2735
+  },
+  {
+    "test_idx": 335,
+    "true": "narrow",
+    "pred": "wide",
+    "confidence": 0.2933
+  },
+  {
+    "test_idx": 336,
+    "true": "narrow",
+    "pred": "wide",
+    "confidence": 0.7086
+  },
+  {
+    "test_idx": 342,
+    "true": "new",
+    "pred": "waiter",
+    "confidence": 0.4055
+  },
+  {
+    "test_idx": 353,
+    "true": "old",
+    "pred": "morning",
+    "confidence": 0.5116
+  },
+  {
+    "test_idx": 358,
+    "true": "page",
+    "pred": "today",
+    "confidence": 0.92
+  },
+  {
+    "test_idx": 367,
+    "true": "parent",
+    "pred": "father",
+    "confidence": 0.8593
+  },
+  {
+    "test_idx": 379,
+    "true": "pencil",
+    "pred": "bathroom",
+    "confidence": 0.3599
+  },
+  {
+    "test_idx": 380,
+    "true": "pencil",
+    "pred": "pen",
+    "confidence": 0.979
+  },
+  {
+    "test_idx": 383,
+    "true": "pink",
+    "pred": "red",
+    "confidence": 0.832
+  },
+  {
+    "test_idx": 385,
+    "true": "pink",
+    "pred": "red",
+    "confidence": 0.6473
+  },
+  {
+    "test_idx": 395,
+    "true": "pocket",
+    "pred": "alive",
+    "confidence": 0.2856
+  },
+  {
+    "test_idx": 426,
+    "true": "restaurant",
+    "pred": "expensive",
+    "confidence": 0.1207
+  },
+  {
+    "test_idx": 427,
+    "true": "restaurant",
+    "pred": "minute",
+    "confidence": 0.2478
+  },
+  {
+    "test_idx": 429,
+    "true": "ring",
+    "pred": "shoes",
+    "confidence": 0.1506
+  },
+  {
+    "test_idx": 430,
+    "true": "ring",
+    "pred": "shoes",
+    "confidence": 0.1865
+  },
+  {
+    "test_idx": 471,
+    "true": "slow",
+    "pred": "bed",
+    "confidence": 0.0948
+  },
+  {
+    "test_idx": 489,
+    "true": "storeorshop",
+    "pred": "narrow",
+    "confidence": 0.2701
+  },
+  {
+    "test_idx": 490,
+    "true": "storeorshop",
+    "pred": "narrow",
+    "confidence": 0.385
+  },
+  {
+    "test_idx": 491,
+    "true": "storeorshop",
+    "pred": "narrow",
+    "confidence": 0.4381
+  },
+  {
+    "test_idx": 518,
+    "true": "television",
+    "pred": "author",
+    "confidence": 0.2225
+  },
+  {
+    "test_idx": 535,
+    "true": "time",
+    "pred": "soap",
+    "confidence": 0.3924
+  },
+  {
+    "test_idx": 536,
+    "true": "today",
+    "pred": "tomorrow",
+    "confidence": 0.7671
+  },
+  {
+    "test_idx": 538,
+    "true": "tomorrow",
+    "pred": "today",
+    "confidence": 0.5306
+  },
+  {
+    "test_idx": 542,
+    "true": "train",
+    "pred": "mouse",
+    "confidence": 0.2328
+  },
+  {
+    "test_idx": 557,
+    "true": "tshirt",
+    "pred": "cat",
+    "confidence": 0.321
+  },
+  {
+    "test_idx": 558,
+    "true": "tshirt",
+    "pred": "cat",
+    "confidence": 0.4129
+  },
+  {
+    "test_idx": 564,
+    "true": "university",
+    "pred": "it",
+    "confidence": 0.2308
+  },
+  {
+    "test_idx": 570,
+    "true": "warm",
+    "pred": "goodafternoon",
+    "confidence": 0.2379
+  },
+  {
+    "test_idx": 571,
+    "true": "warm",
+    "pred": "grey",
+    "confidence": 0.2697
+  },
+  {
+    "test_idx": 581,
+    "true": "wet",
+    "pred": "dry",
+    "confidence": 0.5492
+  },
+  {
+    "test_idx": 585,
+    "true": "white",
+    "pred": "young",
+    "confidence": 0.1404
+  },
+  {
+    "test_idx": 587,
+    "true": "wide",
+    "pred": "biglarge",
+    "confidence": 0.9072
+  },
+  {
+    "test_idx": 588,
+    "true": "wide",
+    "pred": "biglarge",
+    "confidence": 0.3925
+  },
+  {
+    "test_idx": 589,
+    "true": "wide",
+    "pred": "biglarge",
+    "confidence": 0.7272
+  },
+  {
+    "test_idx": 590,
+    "true": "wife",
+    "pred": "husband",
+    "confidence": 0.3787
+  },
+  {
+    "test_idx": 597,
+    "true": "woman",
+    "pred": "grandmother",
+    "confidence": 0.3357
+  },
+  {
+    "test_idx": 607,
+    "true": "you",
+    "pred": "i",
+    "confidence": 0.8006
+  },
+  {
+    "test_idx": 608,
+    "true": "you",
+    "pred": "i",
+    "confidence": 0.5984
+  },
+  {
+    "test_idx": 609,
+    "true": "you",
+    "pred": "i",
+    "confidence": 0.8968
+  },
+  {
+    "test_idx": 610,
+    "true": "young",
+    "pred": "colour",
+    "confidence": 0.4114
+  }
+]
