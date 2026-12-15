@@ -48,6 +48,7 @@
         <span class="pill" id="nav-dataset">Dataset Hub</span>
         <span class="pill" id="nav-telemetry" title="Microsoft-Style Pipeline Observability & Structured Telemetry">Telemetry</span>
         <span class="pill" id="nav-debug" title="Toggle Skeleton Rig & ASL Signing Space">Debug Rig</span>
+        <span class="pill" id="nav-v3" tabindex="0" role="button" title="Validated Stage 3D/3E V3 Pipeline Workspace">V3 Pipeline</span>
       </nav>
 
 
@@ -570,7 +571,93 @@
 
   <div class="toast" id="toast" role="alert" aria-live="polite"></div>
 
+  <!-- Stage 3E: Additive V3 Speech-to-ISL Pipeline Workspace -->
+  <section class="v3-drawer glass" id="v3-panel" aria-label="V3 Speech-to-ISL Pipeline" hidden>
+    <div class="v3-header">
+      <div class="v3-title-group">
+        <h2>V3 ISL Pipeline <span class="v3-badge v3-badge-warn">Stage 3E</span></h2>
+        <span class="v3-badge v3-badge-info" id="v3-health-badge">V3 API Ready</span>
+      </div>
+      <button type="button" class="v3-btn v3-btn-ghost" id="v3-close-btn" aria-label="Close V3 Pipeline Panel">&times;</button>
+    </div>
+
+    <div class="v3-rig-bar" id="v3-rig-summary">Avatar state: inspecting...</div>
+
+    <div class="v3-alert" id="v3-alert-box" role="alert" aria-live="assertive" hidden></div>
+
+    <div class="v3-grid">
+      <div class="v3-card">
+        <label for="v3-text-input" class="v3-label">English Input (Text-to-ISL Gloss)</label>
+        <textarea id="v3-text-input" class="v3-textarea" rows="3" maxlength="2000" placeholder="Enter an English sentence (Ctrl+Enter to translate)..."></textarea>
+        <div class="v3-input-meta">
+          <span id="v3-char-count">0 / 2000</span>
+          <label class="v3-inline-label" for="v3-mode-select">
+            Mode:
+            <select id="v3-mode-select" class="v3-select">
+              <option value="ISL_GRAMMATICAL">ISL_GRAMMATICAL</option>
+              <option value="WORD_BY_WORD_DEMO">WORD_BY_WORD_DEMO</option>
+            </select>
+          </label>
+        </div>
+        <div class="v3-btn-row">
+          <button type="button" class="v3-btn v3-btn-primary" id="v3-btn-translate">Translate (V3)</button>
+          <button type="button" class="v3-btn v3-btn-secondary" id="v3-btn-clear">Clear</button>
+          <button type="button" class="v3-btn v3-btn-danger" id="v3-btn-cancel" disabled>Cancel</button>
+        </div>
+      </div>
+
+      <div class="v3-card">
+        <div class="v3-section-row">
+          <span class="v3-label">Microphone &amp; V3 WebSocket</span>
+          <span class="v3-badge v3-badge-info" id="v3-ws-badge">WS: DISCONNECTED</span>
+        </div>
+        <div class="v3-btn-row">
+          <button type="button" class="v3-btn v3-btn-secondary" id="v3-btn-mic" aria-pressed="false">Record Speech (V3)</button>
+          <span class="v3-mono" id="v3-mic-dur">0s</span>
+          <span class="v3-badge v3-badge-info" id="v3-mic-status">IDLE</span>
+        </div>
+        <div class="v3-transcript-box" id="v3-mic-transcript">Transcript will appear here after speech capture.</div>
+        <div class="v3-btn-row">
+          <button type="button" class="v3-btn v3-btn-secondary" id="v3-btn-ws-toggle">Connect V3 WS</button>
+        </div>
+        <pre class="v3-ws-log" id="v3-ws-log" aria-label="WebSocket event log"></pre>
+      </div>
+    </div>
+
+    <div class="v3-card v3-result-card" id="v3-result-card" hidden>
+      <div class="v3-section-row">
+        <span class="v3-label">Translation Result &amp; Provenance</span>
+        <span class="v3-badge v3-badge-warn" id="v3-out-provenance-badge">Dataset-derived — Expert review pending</span>
+      </div>
+      <div class="v3-kv"><strong>Original:</strong> <span id="v3-out-original"></span></div>
+      <div class="v3-kv"><strong>Normalized:</strong> <span id="v3-out-normalized"></span></div>
+      <div class="v3-kv"><strong>Status:</strong> <span id="v3-out-status"></span></div>
+      <div class="v3-kv"><strong>ISL Glosses:</strong> <div class="v3-gloss-list" id="v3-out-glosses"></div></div>
+      <div class="v3-kv"><strong>Vocabulary Coverage:</strong> <span id="v3-out-coverage"></span></div>
+      <div class="v3-kv"><strong>Fingerspelling Fallback:</strong> <span id="v3-out-fallback"></span></div>
+      <div class="v3-kv"><strong>Unsupported Tokens:</strong> <span id="v3-out-unsupported"></span></div>
+      <div class="v3-kv"><strong>Warnings:</strong> <span id="v3-out-warnings"></span></div>
+      <div class="v3-kv"><strong>Playback Queue:</strong> <span id="v3-out-playback-summary"></span></div>
+    </div>
+
+    <div class="v3-card v3-playback-card">
+      <div class="v3-section-row">
+        <span class="v3-label">Avatar Playback Queue Controls</span>
+        <span class="v3-mono" id="v3-pb-state">Queue: IDLE (0 pending)</span>
+      </div>
+      <div class="v3-kv"><strong>Now Playing:</strong> <span id="v3-pb-now">Idle</span></div>
+      <div class="v3-btn-row">
+        <button type="button" class="v3-btn v3-btn-primary" id="v3-pb-play" disabled>Play</button>
+        <button type="button" class="v3-btn v3-btn-secondary" id="v3-pb-pause" disabled>Pause</button>
+        <button type="button" class="v3-btn v3-btn-secondary" id="v3-pb-resume" disabled>Resume</button>
+        <button type="button" class="v3-btn v3-btn-danger" id="v3-pb-stop" disabled>Stop</button>
+        <button type="button" class="v3-btn v3-btn-secondary" id="v3-pb-replay" disabled>Replay</button>
+      </div>
+    </div>
+  </section>
+
   <script type="module" src="app.js?v=38"></script>
+  <script type="module" src="services/v3Workspace.js"></script>
 
 </body>
 </html>

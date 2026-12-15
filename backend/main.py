@@ -791,6 +791,13 @@ async def websocket_isl_webcam(websocket: WebSocket):
         except Exception:
             pass
 
+# ── Stage 3D Additive V3 Router (Isolated from Legacy Routes) ───────────────
+try:
+    from v3.router import v3_router as _v3_router
+    app.include_router(_v3_router)
+except Exception as _v3_exc:
+    print(f"[SignAI] V3 router not mounted: {_v3_exc}")
+
 # ── Static File Mounts ────────────────────────────────────────────────────────
 assets_path = PROJECT_ROOT / "assets"
 frontend_path = PROJECT_ROOT / "frontend"
