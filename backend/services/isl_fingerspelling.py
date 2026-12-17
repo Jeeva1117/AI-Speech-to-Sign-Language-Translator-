@@ -261,6 +261,8 @@ def get_isl_fingerspelling_sequence(char_or_token: str) -> Optional[Dict[str, An
                     "mcp_curls": {d: round(v * 0.75, 4) for d, v in r_curls.items()},
                     "pip_curls": r_curls,
                     "thumb_abduction": 0.65 if r_curls["thumb"] < 0.4 else 0.25,
+                    "thumb_opposition": 0.45 if r_curls["thumb"] >= 0.4 else 0.15,
+                    "finger_spread": 0.35 if sum(1 for v in r_curls.values() if v < 0.35) >= 3 else 0.05,
                     "wrist_pitch": rw_p,
                     "wrist_yaw": rw_y,
                     "wrist_roll": rw_r,
@@ -269,6 +271,8 @@ def get_isl_fingerspelling_sequence(char_or_token: str) -> Optional[Dict[str, An
                     "mcp_curls": {d: round(v * 0.75, 4) for d, v in l_curls.items()},
                     "pip_curls": l_curls,
                     "thumb_abduction": 0.65 if l_curls["thumb"] < 0.4 else 0.25,
+                    "thumb_opposition": 0.45 if l_curls["thumb"] >= 0.4 else 0.15,
+                    "finger_spread": 0.35 if sum(1 for v in l_curls.values() if v < 0.35) >= 3 else 0.05,
                     "wrist_pitch": lw_p,
                     "wrist_yaw": lw_y,
                     "wrist_roll": lw_r,
@@ -279,9 +283,14 @@ def get_isl_fingerspelling_sequence(char_or_token: str) -> Optional[Dict[str, An
         })
 
     return {
-        "status": "verified_isl_fingerspell",
+        "status": "verified_isl_fingerspell",  # Legacy API key preserved for backward compatibility
         "language": "ISL",
-        "alphabet_standard": "Two-handed ISL manual alphabet (BANZSL-aligned)",
+        "source_language": "BANZSL_REFERENCE",
+        "provenance_label": "BANZSL_REFERENCE",
+        "isl_source_verified": False,
+        "expert_validated": False,
+        "motion_granularity": "generic_reference_fk",
+        "alphabet_standard": "Two-handed manual alphabet (BANZSL-aligned reference; unverified for regional ISL)",
         "gloss": ch,
         "requires_both_hands": is_two_handed,
         "description": spec["note"],
@@ -295,12 +304,46 @@ def get_isl_fingerspelling_sequence(char_or_token: str) -> Optional[Dict[str, An
     }
 
 
+def get_isl_fingerspelling_word_sequence(word: str) -> List[Dict[str, Any]]:
+    """
+    Build an ordered per-character fingerspelling plan for an alphanumeric word.
+    Marks repeated consecutive letters (e.g. 'LL' in HELLO, 'EE' in JEEVA) with a
+    subtle lateral shift hint so consecutive identical letters stay visually distinct.
+    """
+    clean = "".join(ch for ch in (word or "").lower() if ch in _ISL_TWO_HANDED_SPECS)
+    items: List[Dict[str, Any]] = []
+    prev_ch = None
+    for idx, ch in enumerate(clean):
+        seq = get_isl_fingerspelling_sequence(ch)
+        if seq is None:
+            continue
+        is_repeat = ch == prev_ch
+        items.append({
+            "char": ch,
+            "token": f"fs:{ch}",
+            "index": idx,
+            "is_repeated_letter": is_repeat,
+            "repeat_lateral_shift": 0.04 if is_repeat else 0.0,
+            "requires_both_hands": seq["requires_both_hands"],
+            "duration_ms": seq["duration_ms"],
+            "transition_ms": seq["transition_ms"],
+            "provenance": "reference_based_experimental_fk_unreviewed",
+            "expert_validated": False,
+        })
+        prev_ch = ch
+    return items
+
+
 def get_isl_alphabet_metadata() -> Dict[str, Any]:
     letters = [k for k in sorted(_ISL_TWO_HANDED_SPECS.keys()) if k.isalpha()]
     digits = [k for k in sorted(_ISL_TWO_HANDED_SPECS.keys()) if k.isdigit()]
     return {
         "language": "ISL",
-        "standard": "Two-handed ISL manual alphabet (BANZSL-aligned)",
+        "source_language": "BANZSL_REFERENCE",
+        "provenance_label": "BANZSL_REFERENCE",
+        "isl_source_verified": False,
+        "expert_validated": False,
+        "standard": "Two-handed manual alphabet (BANZSL-aligned reference; not verified ISL)",
         "letters_supported": letters,
         "digits_supported": digits,
         "total_characters": len(_ISL_TWO_HANDED_SPECS),

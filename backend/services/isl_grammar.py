@@ -16,6 +16,11 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
+try:
+    from services.isl_translator_v2 import build_english_understanding, segment_sentences
+except ImportError:  # pragma: no cover
+    from backend.services.isl_translator_v2 import build_english_understanding, segment_sentences
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 ISL_CORPUS_PATH = ROOT / "data" / "isl_dataset.json"
 
@@ -86,6 +91,17 @@ LEMMA_MAP = {
     "calling": "CALL", "calls": "CALL", "called": "CALL",
     "closing": "CLOSE", "closes": "CLOSE", "closed": "CLOSE",
     "opening": "OPEN", "opens": "OPEN", "opened": "OPEN",
+    "living": "LIVE", "lives": "LIVE", "lived": "LIVE",
+    "visiting": "VISIT", "visits": "VISIT", "visited": "VISIT",
+    "teaching": "TEACH", "teaches": "TEACH", "taught": "TEACH",
+    "building": "BUILD", "builds": "BUILD", "built": "BUILD",
+    "explaining": "EXPLAIN", "explains": "EXPLAIN", "explained": "EXPLAIN",
+    "attending": "ATTEND", "attends": "ATTEND", "attended": "ATTEND",
+    "improving": "IMPROVE", "improves": "IMPROVE", "improved": "IMPROVE",
+    "becoming": "BECOME", "becomes": "BECOME", "became": "BECOME",
+    "knowing": "KNOW", "knows": "KNOW", "knew": "KNOW", "known": "KNOW",
+    "flying": "FLY", "flies": "FLY", "flew": "FLY",
+    "turning": "TURN", "turns": "TURN", "turned": "TURN",
 }
 
 KNOWN_VERBS = set(LEMMA_MAP.values()) | {
@@ -94,6 +110,7 @@ KNOWN_VERBS = set(LEMMA_MAP.values()) | {
     "SAY", "TELL", "BUY", "GIVE", "TAKE", "ASK", "SHOW", "UNDERSTAND", "LOVE", "LIKE",
     "NEED", "WANT", "PLAY", "COOK", "CALL", "CLOSE", "OPEN", "MEET", "HEAR", "FIND", "STOP",
     "STAY", "COMPLETED", "COMPLETE", "RAINS", "RAIN", "SCORED", "SCORE",
+    "LIVE", "VISIT", "TEACH", "BUILD", "EXPLAIN", "ATTEND", "IMPROVE", "BECOME", "KNOW", "FLY", "TURN",
 }
 
 CONTRACTIONS = {
@@ -286,8 +303,8 @@ def parse_english_clauses(norm_info: Dict[str, Any]) -> List[Dict[str, Any]]:
     if not text:
         return []
 
-    # Split on hard sentence boundaries first (., ;) then handle commas & connectors
-    raw_segments = [seg.strip() for seg in re.split(r"[.;]+", text) if seg.strip()]
+    # Split on hard sentence boundaries first (., ;, ?, !) then handle commas & connectors
+    raw_segments = [seg.strip() for seg in re.split(r"[.;?!]+", text) if seg.strip()]
     clauses: List[Dict[str, Any]] = []
 
     for seg in raw_segments:
@@ -411,14 +428,10 @@ def _clause_to_isl_gloss(clause: Dict[str, Any], is_question: bool) -> Tuple[Lis
     return final_tokens, rules
 
 
-def english_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str]]:
-    """
-    Convert English (or mixed-Unicode) sentence to ISL gloss tokens and return (tokens, rules_applied).
-    Separates Unicode-safe normalization & clause parsing from per-clause ISL gloss generation.
-    """
+def _single_sentence_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str], Dict[str, Any], List[Dict[str, Any]]]:
     norm_info = normalize_text_preserve_unicode(sentence)
     if not norm_info["flat_norm"]:
-        return [], ["Empty input"]
+        return [], ["Empty input"], norm_info, []
 
     # Exact single-sentence parallel corpus lookup (only when no protected time tokens)
     corpus = _load_isl_corpus()
@@ -426,7 +439,8 @@ def english_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str]]:
         toks, comp_rules = _apply_include_compounds(corpus[norm_info["flat_norm"]])
         rules = [f"Matched verified ISL parallel corpus sentence '{norm_info['flat_norm']}' (SOV)"]
         rules.extend(comp_rules)
-        return toks, rules
+        clauses = parse_english_clauses(norm_info)
+        return toks, rules, norm_info, clauses
 
     clauses = parse_english_clauses(norm_info)
     all_tokens: List[str] = []
@@ -441,6 +455,27 @@ def english_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str]]:
 
     if not all_rules:
         all_rules.append("Applied ISL copula/article deletion & lemmatization")
+    return all_tokens, all_rules, norm_info, clauses
+
+
+def english_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str]]:
+    """
+    Convert English (or mixed-Unicode) sentence(s) to ISL gloss tokens and return (tokens, rules_applied).
+    Segments multi-sentence inputs so unrelated sentences never mix context or clauses.
+    """
+    sentences = segment_sentences(sentence)
+    if not sentences:
+        return [], ["Empty input"]
+    if len(sentences) == 1:
+        toks, rules, _, _ = _single_sentence_to_isl_gloss(sentences[0])
+        return toks, rules
+
+    all_tokens: List[str] = []
+    all_rules: List[str] = [f"Segmented input into {len(sentences)} independent sentences"]
+    for sent in sentences:
+        toks, rules, _, _ = _single_sentence_to_isl_gloss(sent)
+        all_tokens.extend(toks)
+        all_rules.extend(rules)
     return all_tokens, all_rules
 
 
@@ -473,6 +508,29 @@ def plan_isl_sequence(
         }
 
     norm_info = normalize_text_preserve_unicode(sentence)
+    all_clauses: List[Dict[str, Any]] = []
+    for sent in segment_sentences(sentence):
+        _, _, s_norm, s_clauses = _single_sentence_to_isl_gloss(sent)
+        # Attach lightweight role lists for structured understanding
+        for cl in s_clauses:
+            verbs: List[str] = []
+            non_verbs: List[str] = []
+            for w, is_t in cl.get("tokens", []):
+                if is_t:
+                    continue
+                wu = LEMMA_MAP.get(w.lower(), w.upper())
+                if wu in KNOWN_VERBS:
+                    verbs.append(wu)
+                elif w.lower() not in ISL_STOP_WORDS and w.lower() not in NEG_WORDS and w.lower() not in WH_WORDS:
+                    non_verbs.append(wu)
+            cl["verbs"] = verbs
+            cl["non_verbs"] = non_verbs
+            cl["time"] = [w.upper() for w, is_t in cl.get("tokens", []) if is_t or w.lower() in TIME_WORDS]
+            cl["neg"] = ["NOT" for w, _ in cl.get("tokens", []) if w.lower() in NEG_WORDS]
+            cl["wh"] = [w.upper() for w, _ in cl.get("tokens", []) if w.lower() in WH_WORDS]
+            cl["modals"] = [w.upper() for w, _ in cl.get("tokens", []) if w.lower() in PRESERVED_MODALS]
+        all_clauses.extend(s_clauses)
+
     if translation_mode == "WORD_BY_WORD_DEMO":
         raw_gloss = [_strip_punctuation_preserve_unicode(w, keep_chars=":").upper() for w in sentence.split()]
         gloss_tokens = [t for t in raw_gloss if t]
@@ -480,19 +538,33 @@ def plan_isl_sequence(
     else:
         gloss_tokens, rules_applied = english_to_isl_gloss(sentence)
 
+    understanding = build_english_understanding(sentence, norm_info, all_clauses, gloss_tokens)
+    ambiguous_words_map = {
+        item["word"]: item for item in understanding["context_disambiguation"]
+    }
+
     play_tokens: List[str] = []
     animations: List[str] = []
     urls: List[str] = []
     sign_status: Dict[str, str] = {}
     sign_sources: Dict[str, str] = {}
+    vocabulary_resolution: List[Dict[str, Any]] = []
     unsupported_words: List[str] = []
     fingerspelled_words: List[str] = []
 
     for tok in gloss_tokens:
         tok_low = tok.lower()
+        amb_info = ambiguous_words_map.get(tok_low)
         if tok_low in isl_index:
             sign_status[tok_low] = "verified_isl_include"
             sign_sources[tok_low] = "dataset_derived_include_unreviewed"
+            vocabulary_resolution.append({
+                "gloss": tok_low,
+                "resolution": "direct_dataset_derived",
+                "source": "dataset_derived_include_unreviewed",
+                "expert_validated": False,
+                "ambiguity": amb_info,
+            })
             play_tokens.append(tok_low)
             animations.append(f"{tok_low}.glb")
             urls.append(f"/api/isl/sign-motion/{tok_low}")
@@ -502,6 +574,13 @@ def plan_isl_sequence(
                 sign_status[tok_low] = "unsupported"
                 sign_sources[tok_low] = "fingerspelling_fallback_reference_based"
                 fingerspelled_words.append(tok_low)
+                vocabulary_resolution.append({
+                    "gloss": tok_low,
+                    "resolution": "ambiguous_unresolved" if (amb_info and amb_info["status"] == "ambiguous_unresolved") else "fingerspelling_fallback",
+                    "source": "fingerspelling_fallback_reference_based",
+                    "expert_validated": False,
+                    "ambiguity": amb_info,
+                })
                 for ch in tok_low:
                     fs_tok = f"fs:{ch}"
                     sign_status[fs_tok] = "fingerspell"
@@ -512,16 +591,44 @@ def plan_isl_sequence(
             else:
                 sign_status[tok_low] = "unsupported"
                 sign_sources[tok_low] = "unsupported"
+                vocabulary_resolution.append({
+                    "gloss": tok_low,
+                    "resolution": "unsupported",
+                    "source": "unsupported",
+                    "expert_validated": False,
+                    "ambiguity": amb_info,
+                })
                 play_tokens.append(tok_low)
                 animations.append(f"{tok_low}.glb")
                 urls.append(f"/api/isl/sign-motion/{tok_low}")
+
+    direct_count = sum(1 for v in sign_status.values() if v == "verified_isl_include")
+    if direct_count == 0:
+        s4c_status = "UNSUPPORTED_CONTENT"
+    elif unsupported_words:
+        s4c_status = "PARTIALLY_SUPPORTED"
+    else:
+        s4c_status = "RULE_BASED_UNVALIDATED"
 
     return {
         "original_input": sentence,
         "normalized_text": norm_info["flat_norm"],
         "translation_status": "RULE_BASED_UNVALIDATED_SOV",
+        "stage4c_translation_status": s4c_status,
         "expert_validated": False,
+        "validation_notes": "Rule-based engineering translation; not validated by Deaf/qualified ISL experts.",
+        "sentence_type": understanding["sentence_type"],
+        "clauses": understanding["clauses"],
+        "semantic_roles": understanding["semantic_roles"],
+        "time_expressions": understanding["time_expressions"],
+        "entities": understanding["entities"],
+        "negation": understanding["negation"],
+        "question_markers": understanding["question_markers"],
+        "modal_information": understanding["modal_information"],
+        "context_disambiguation": understanding["context_disambiguation"],
+        "isl_gloss_sequence": [t.lower() for t in gloss_tokens],
         "gloss_tokens": [t.lower() for t in gloss_tokens],
+        "vocabulary_resolution": vocabulary_resolution,
         "play_tokens": play_tokens,
         "animations": animations,
         "urls": urls,

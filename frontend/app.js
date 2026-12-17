@@ -374,16 +374,104 @@ class TahinAnalyticTwoBoneIK {
     const pWristFK = pElbowFK.clone().add(ch.vForeToHandLocal.clone().applyQuaternion(qForeWorldActual));
     const wristErrMm = pWristFK.distanceTo(clampedTarget) * 1000.0;
 
+    const wristToTorsoVec = pWristFK.clone().sub(this.limits.torsoCenter);
+    const wristToTorsoDistM = Math.hypot(wristToTorsoVec.x, wristToTorsoVec.z);
+    const torsoClipped = wristToTorsoDistM < 0.13 && pWristFK.z < 0.14;
+    const handsVisibleFront = pWristFK.z >= 0.05 && pElbowFK.z >= 0.01;
+
     this.lastDiagnostics[side] = {
       wristErrMm: +wristErrMm.toFixed(4),
       elbowWorldZ: +pElbowFK.z.toFixed(4),
       wristWorldPos: [+pWristFK.x.toFixed(4), +pWristFK.y.toFixed(4), +pWristFK.z.toFixed(4)],
+      wristToTorsoDistM: +wristToTorsoDistM.toFixed(4),
+      torsoClipped,
+      handsVisibleFront,
       clamped,
       torsoPushed,
       quatNormOk: Math.abs(qArmLocal.length() - 1.0) < 1e-4 && Math.abs(qForeLocal.length() - 1.0) < 1e-4,
     };
 
     return { qArmLocal, qForeLocal, pElbowFK, pWristFK };
+  }
+}
+
+/**
+ * Reusable anatomical hand-pose & wrist SLERP controller for Tahin's 40 finger joints.
+ */
+class TahinHandPoseController {
+  constructor() {
+    this._tmpEuler = new THREE.Euler(0, 0, 0, 'XYZ');
+    this._tmpQuat = new THREE.Quaternion();
+    this.limits = {
+      flexMin: -0.05,
+      flexMax: 1.55,
+      spreadMax: 0.30,
+      thumbAbdMax: 0.80,
+      thumbOppMax: 0.65,
+    };
+  }
+
+  applyWristSlerp(handBone, pitch, yaw, roll, alpha = 0.45) {
+    if (!handBone) return;
+    this._tmpEuler.set(
+      THREE.MathUtils.clamp(pitch || 0, -0.85, 0.85),
+      THREE.MathUtils.clamp(yaw || 0, -0.75, 0.75),
+      THREE.MathUtils.clamp(roll || 0, -0.85, 0.85),
+      'XYZ'
+    );
+    this._tmpQuat.setFromEuler(this._tmpEuler);
+    handBone.quaternion.slerp(this._tmpQuat, alpha);
+  }
+
+  applyRelaxedPose(fingerMap, alpha = 0.35) {
+    if (!fingerMap) return;
+    for (const [digit, bones] of Object.entries(fingerMap)) {
+      if (!bones) continue;
+      bones.forEach((b, bIdx) => {
+        b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, bIdx === 0 ? 0.06 : 0.14, alpha);
+        if (bIdx === 0) {
+          b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, 0, alpha);
+          if (digit === 'thumb') b.rotation.y = THREE.MathUtils.lerp(b.rotation.y, 0, alpha);
+        }
+      });
+    }
+  }
+
+  applyHandPose(side, fingerMap, fin0, fin1, det0, det1, frac, poseMix) {
+    if (!fingerMap) return;
+    const lerpVal = (a, b) => (a || 0) * (1 - frac) + (b || 0) * frac;
+    const clamp = THREE.MathUtils.clamp;
+    const thumbAbd = clamp(lerpVal(det0?.thumb_abduction, det1?.thumb_abduction) * poseMix, 0, this.limits.thumbAbdMax);
+    const thumbOpp = clamp(lerpVal(det0?.thumb_opposition, det1?.thumb_opposition) * poseMix, 0, this.limits.thumbOppMax);
+    const fingerSpread = clamp(lerpVal(det0?.finger_spread, det1?.finger_spread) * poseMix, -this.limits.spreadMax, this.limits.spreadMax);
+    const signMul = side === 'right' ? -1 : 1;
+    const spreadBase = { index: 0.14, middle: 0.0, ring: -0.10, pinky: -0.20 };
+
+    for (const [digit, bones] of Object.entries(fingerMap)) {
+      if (!bones || bones.length === 0) continue;
+      const avgCurl = lerpVal(fin0?.[digit], fin1?.[digit]) * poseMix;
+      const mcpCurl = det0?.mcp_curls?.[digit] !== undefined
+        ? lerpVal(det0.mcp_curls[digit], det1?.mcp_curls[digit]) * poseMix
+        : avgCurl * 0.65;
+      const pipCurl = det0?.pip_curls?.[digit] !== undefined
+        ? lerpVal(det0.pip_curls[digit], det1?.pip_curls[digit]) * poseMix
+        : avgCurl;
+      const dSpread = det0?.spreads?.[digit] !== undefined
+        ? clamp(lerpVal(det0.spreads[digit], det1?.spreads[digit]) * poseMix, -this.limits.spreadMax, this.limits.spreadMax)
+        : fingerSpread * (spreadBase[digit] || 0);
+
+      bones.forEach((b, bIdx) => {
+        const rawX = bIdx === 0 ? mcpCurl * 0.65 : (bIdx <= 2 ? pipCurl : pipCurl * 0.6);
+        const targetX = clamp(rawX, this.limits.flexMin, this.limits.flexMax);
+        b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, targetX, 0.42);
+        if (digit === 'thumb' && bIdx === 0) {
+          b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, signMul * thumbAbd, 0.40);
+          b.rotation.y = THREE.MathUtils.lerp(b.rotation.y, signMul * (thumbOpp || mcpCurl * 0.35), 0.40);
+        } else if (bIdx === 0 && digit !== 'thumb') {
+          b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, signMul * dSpread, 0.38);
+        }
+      });
+    }
   }
 }
 
@@ -403,9 +491,10 @@ class AvatarRenderer {
     this._crossfadeMs   = CFG.CROSSFADE;
     this._proceduralActive = false;
 
-    // Front-facing signing space constraint solver + Stage 3A/3B Analytic 2-Bone IK
+    // Front-facing signing space constraint solver + Stage 3A/3B Analytic 2-Bone IK + Stage 4D Hand Controller
     this._signingSpace = new SigningSpaceConstraint();
     this._analyticIK = null;
+    this._handController = new TahinHandPoseController();
 
     // Procedural bone refs
     this._lUpperArm = null; this._rUpperArm = null;
@@ -982,10 +1071,48 @@ class AvatarRenderer {
 
   getIKDiagnostics() {
     if (!this._analyticIK) return { active: false };
+    const l = this._analyticIK.lastDiagnostics.left;
+    const r = this._analyticIK.lastDiagnostics.right;
+    let handSeparationM = null;
+    if (l?.wristWorldPos && r?.wristWorldPos) {
+      const dx = l.wristWorldPos[0] - r.wristWorldPos[0];
+      const dy = l.wristWorldPos[1] - r.wristWorldPos[1];
+      const dz = l.wristWorldPos[2] - r.wristWorldPos[2];
+      handSeparationM = +Math.hypot(dx, dy, dz).toFixed(4);
+    }
     return {
       active: true,
-      left: this._analyticIK.lastDiagnostics.left,
-      right: this._analyticIK.lastDiagnostics.right,
+      left: l,
+      right: r,
+      handSeparationM,
+    };
+  }
+
+  getSigningSpaceDiagnostics() {
+    const ik = this.getIKDiagnostics();
+    return {
+      active: ik.active,
+      handSeparationM: ik.handSeparationM ?? null,
+      leftVisibleFront: ik.left?.handsVisibleFront ?? null,
+      rightVisibleFront: ik.right?.handsVisibleFront ?? null,
+      leftTorsoClipped: ik.left?.torsoClipped ?? false,
+      rightTorsoClipped: ik.right?.torsoClipped ?? false,
+      leftWristToTorsoDistM: ik.left?.wristToTorsoDistM ?? null,
+      rightWristToTorsoDistM: ik.right?.wristToTorsoDistM ?? null,
+    };
+  }
+
+  getFacialCapability() {
+    return {
+      morphTargetCount: 0,
+      facialBlendshapesSupported: false,
+      availableControls: [
+        this._neck ? 'Neck' : null,
+        this.headGroup ? 'Head' : null,
+        this._lEye ? 'LeftEye' : null,
+        this._rEye ? 'RightEye' : null,
+      ].filter(Boolean),
+      headNeckEyeActive: Boolean(this._neck || this.headGroup || this._lEye || this._rEye),
     };
   }
 
@@ -1591,11 +1718,11 @@ class AvatarRenderer {
 
           if (this._rForearmTwist) this._rForearmTwist.rotation.y = blendPrev(tgtRFTY, base.rFTY);
           if (this._rClavicle) this._rClavicle.rotation.set(blendPrev(tgtRCLX, base.rCLX), REST.rCLY || 0, blendPrev(tgtRCLZ, base.rCLZ));
-          if (this._rHand) this._rHand.rotation.set(blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ));
+          this._handController.applyWristSlerp(this._rHand, blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ), 0.45);
 
           if (this._lForearmTwist) this._lForearmTwist.rotation.y = blendPrev(tgtLFTY, base.lFTY);
           if (this._lClavicle) this._lClavicle.rotation.set(blendPrev(tgtLCLX, base.lCLX), REST.lCLY || 0, blendPrev(tgtLCLZ, base.lCLZ));
-          if (this._lHand) this._lHand.rotation.set(blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ));
+          this._handController.applyWristSlerp(this._lHand, blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ), 0.45);
         } else {
           tgtRUX = blendPrev(tgtRUX, base.rUX); tgtRUZ = blendPrev(tgtRUZ, base.rUZ);
           tgtRFX = blendPrev(tgtRFX, base.rFX); tgtRFZ = blendPrev(tgtRFZ, base.rFZ);
@@ -1651,47 +1778,20 @@ class AvatarRenderer {
         if (this._lEye) this._lEye.rotation.set((REST.lEyeX || 0) + hdPitch * 0.2, (REST.lEyeY || 0) + hdYaw * 0.25, 0);
         if (this._rEye) this._rEye.rotation.set((REST.rEyeX || 0) + hdPitch * 0.2, (REST.rEyeY || 0) + hdYaw * 0.25, 0);
 
-        // Two-Stage Finger Articulation: MCP base + PIP/DIP distal curls + Thumb Abduction
+        // Stage 4D Two-Stage Finger Articulation + Spread + Thumb Opposition via TahinHandPoseController
         for (const side of ['left', 'right']) {
           const fingerMap = this._fingers[side];
           if (!fingerMap) continue;
           const handActive = side === 'left' ? hasLeftHand : hasRightHand;
-
           if (!handActive) {
-            for (const bones of Object.values(fingerMap)) {
-              bones.forEach((b, bIdx) => {
-                b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, bIdx === 0 ? 0.06 : 0.14, 0.35);
-                if (bIdx === 0) b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, 0, 0.35);
-              });
-            }
+            this._handController.applyRelaxedPose(fingerMap, 0.35);
             continue;
           }
-
           const fin0 = side === 'right' ? r0.right_fingers : r0.left_fingers;
           const fin1 = side === 'right' ? r1.right_fingers : r1.left_fingers;
           const det0 = side === 'right' ? r0.right_hand_detail : r0.left_hand_detail;
           const det1 = side === 'right' ? r1.right_hand_detail : r1.left_hand_detail;
-          const thumbAbd = lerpVal(det0?.thumb_abduction, det1?.thumb_abduction) * poseMix;
-
-          for (const [digit, bones] of Object.entries(fingerMap)) {
-            if (!bones || bones.length === 0) continue;
-            const avgCurl = lerpVal(fin0?.[digit], fin1?.[digit]) * poseMix;
-            const mcpCurl = det0?.mcp_curls?.[digit] !== undefined
-              ? lerpVal(det0.mcp_curls[digit], det1?.mcp_curls?.[digit]) * poseMix
-              : avgCurl * 0.65;
-            const pipCurl = det0?.pip_curls?.[digit] !== undefined
-              ? lerpVal(det0.pip_curls[digit], det1?.pip_curls?.[digit]) * poseMix
-              : avgCurl;
-
-            bones.forEach((b, bIdx) => {
-              const targetX = bIdx === 0 ? mcpCurl * 0.65 : (bIdx <= 2 ? pipCurl : pipCurl * 0.6);
-              b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, targetX, 0.42);
-              if (digit === 'thumb' && bIdx === 0) {
-                const signMul = side === 'right' ? -1 : 1;
-                b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, signMul * clamp(thumbAbd, 0, 0.8), 0.4);
-              }
-            });
-          }
+          this._handController.applyHandPose(side, fingerMap, fin0, fin1, det0, det1, frac, poseMix);
         }
 
         if (progress < 1.0) {
