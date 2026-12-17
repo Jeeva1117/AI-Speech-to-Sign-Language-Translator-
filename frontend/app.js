@@ -54,6 +54,103 @@ function now() { return performance.now(); }
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 const smooth = t => Math.max(0, Math.min(1, t)) ** 2 * (3 - 2 * Math.max(0, Math.min(1, t)));
 
+/**
+ * Authoritative frontend provenance display resolver.
+ * Prioritizes explicit provenance fields over legacy status values and never
+ * labels dataset-derived or BANZSL-reference signs as expert-validated ISL.
+ */
+function resolveSignProvenanceDisplay(token, opts = {}) {
+  const tok = String(token || '').toLowerCase();
+  const isFS = tok.startsWith('fs:');
+  const prov = opts.provenance || null;
+  const srcLang = opts.sourceLanguage || (isFS ? 'BANZSL_REFERENCE' : null);
+  const expertVal = opts.expertValidated === true;
+  const reviewRec = opts.reviewRecord || null;
+  const hasGenuineReview = Boolean(
+    reviewRec && (reviewRec.reviewer_id || reviewRec.review_id || reviewRec.verified_review_ref)
+  );
+  const legacy = opts.legacyStatus || null;
+  const lang = String(opts.targetLanguage || 'ISL').toUpperCase();
+
+  if (prov === 'EXPERT_REVIEWED') {
+    if (expertVal && hasGenuineReview) {
+      return {
+        label: 'Expert Reviewed',
+        tooltip: 'Reviewed and approved by a qualified ISL expert.',
+        badgeClass: 'prov-expert-reviewed',
+        icon: '✓ ',
+      };
+    }
+    return {
+      label: 'Dataset-derived · Unreviewed',
+      tooltip: 'INCLUDE dataset-derived sign; not validated by a qualified ISL expert.',
+      badgeClass: 'prov-dataset-unreviewed',
+      icon: '',
+    };
+  }
+
+  if (prov === 'FINGERSPELLING_REFERENCE_ONLY' || srcLang === 'BANZSL_REFERENCE' || legacy === 'verified_isl_fingerspell' || legacy === 'fingerspell') {
+    return {
+      label: 'BANZSL Reference · Experimental',
+      tooltip: 'Experimental two-handed fingerspelling reference based on BANZSL; not verified as ISL.',
+      badgeClass: 'prov-banzsl-ref',
+      icon: '🔤 ',
+    };
+  }
+
+  if (prov === 'AMBIGUOUS' || legacy === 'ambiguous') {
+    return {
+      label: 'Ambiguous · Review Required',
+      tooltip: 'Ambiguous term; context is insufficient and no verified ISL sign is selected.',
+      badgeClass: 'prov-ambiguous',
+      icon: '⚠️ ',
+    };
+  }
+
+  if (prov === 'UNSUPPORTED' || legacy === 'unsupported') {
+    return {
+      label: 'Unsupported · No Verified Sign',
+      tooltip: 'No verified ISL sign available in the current vocabulary.',
+      badgeClass: 'prov-unsupported',
+      icon: '⚠️ ',
+    };
+  }
+
+  if (prov === 'ISL_SOURCE_BACKED' || legacy === 'verified_isl_include') {
+    if (expertVal && hasGenuineReview) {
+      return {
+        label: 'Expert Reviewed',
+        tooltip: 'Reviewed and approved by a qualified ISL expert.',
+        badgeClass: 'prov-expert-reviewed',
+        icon: '✓ ',
+      };
+    }
+    return {
+      label: 'Dataset-derived · Unreviewed',
+      tooltip: 'INCLUDE dataset-derived sign; not validated by a qualified ISL expert.',
+      badgeClass: 'prov-dataset-unreviewed',
+      icon: '',
+    };
+  }
+
+  if (lang === 'ASL' && legacy === 'verified_wlasl') {
+    return {
+      label: 'Verified WLASL Sign',
+      tooltip: 'Verified WLASL Sign',
+      badgeClass: 'verified_wlasl',
+      icon: '✓ ',
+    };
+  }
+
+  return {
+    label: 'Provenance Unknown',
+    tooltip: 'Provenance metadata is missing or unverified; cannot be treated as a verified ISL sign.',
+    badgeClass: 'prov-unknown',
+    icon: '',
+  };
+}
+if (typeof window !== 'undefined') window.resolveSignProvenanceDisplay = resolveSignProvenanceDisplay;
+
 /* ════════════════════════════════════════════════════════════
    PARTICLE BACKGROUND
 ════════════════════════════════════════════════════════════ */
@@ -3480,22 +3577,44 @@ class SignAIApp {
       return;
     }
 
+    const vocabResMap = {};
+    if (Array.isArray(data.vocabulary_resolution)) {
+      data.vocabulary_resolution.forEach(item => {
+        if (item?.gloss) vocabResMap[String(item.gloss).toLowerCase()] = item;
+      });
+    }
+
     const queue = tokens.map((name, i) => {
       const animFile = animations?.[i] || `${name}.glb`;
       const animUrl  = urls?.[i]
         ? (urls[i].startsWith('http') ? urls[i] : `${CFG.API_BASE}${urls[i]}`)
         : `${CFG.API_BASE}${CFG.ANIM_BASE}${animFile}`;
       const isFS = name.startsWith('fs:');
-      const status = sign_status?.[name]
-        || (isFS ? 'verified_isl_fingerspell' : (name.length === 1 ? 'fingerspell' : (activeLang === 'ISL' ? 'verified_isl_include' : 'verified_wlasl')));
-      return { name, file: animFile, url: animUrl, status, targetLanguage: activeLang };
+      const vr = vocabResMap[name] || null;
+      const legacyStatus = sign_status?.[name] || null;
+      const provenance = vr?.provenance || (isFS ? 'FINGERSPELLING_REFERENCE_ONLY' : (legacyStatus === 'verified_isl_include' ? 'ISL_SOURCE_BACKED' : (legacyStatus === 'unsupported' ? 'UNSUPPORTED' : null)));
+      const sourceLanguage = isFS ? 'BANZSL_REFERENCE' : (provenance === 'ISL_SOURCE_BACKED' ? 'ISL_SOURCE_BACKED' : null);
+      return {
+        name,
+        file: animFile,
+        url: animUrl,
+        status: legacyStatus || (isFS ? 'fingerspell' : 'unknown'),
+        provenance,
+        sourceLanguage,
+        expertValidated: Boolean(data.expert_validated && vr?.expert_validated),
+        reviewRecord: vr?.review_record || null,
+        targetLanguage: activeLang,
+      };
     });
 
-    // Render gloss chunks in UI with verification badge and unsupported warning
+    // Render gloss chunks in UI with honest provenance badges and unsupported warning
     const chunkStrs = Array.isArray(chunks)
       ? chunks.map(c => (typeof c === 'string' ? c : (c.gloss || '')))
       : [];
-    this._renderChunks(chunkStrs, tokens, sign_status, unsupported_words, fingerspelled_words, activeLang);
+    this._renderChunks(chunkStrs, tokens, sign_status, unsupported_words, fingerspelled_words, activeLang, {
+      vocabResMap,
+      expertValidated: Boolean(data.expert_validated),
+    });
 
     if (isLive) {
       this.engine.append(queue);
@@ -3551,7 +3670,7 @@ class SignAIApp {
   }
 
   // ── UI Rendering ──────────────────────────────────────────
-  _renderChunks(chunks, tokens, signStatus = {}, unsupportedWords = [], fingerspelledWords = [], activeLang = 'ISL') {
+  _renderChunks(chunks, tokens, signStatus = {}, unsupportedWords = [], fingerspelledWords = [], activeLang = 'ISL', provOpts = {}) {
     const section = $('gloss-section');
     if (section) section.hidden = false;
 
@@ -3593,21 +3712,20 @@ class SignAIApp {
       tokens.forEach((tok, i) => {
         const c = document.createElement('span');
         const isFS = tok.startsWith('fs:');
-        const st = signStatus?.[tok] || (isFS ? 'verified_isl_fingerspell' : (tok.length === 1 ? 'fingerspell' : 'verified_wlasl'));
-        c.className = `chip ${st}`;
-        let badge = '';
-        if (st === 'verified_wlasl' || st === 'verified_isl_include') badge = '✓ ';
-        else if (st === 'verified_isl_fingerspell' || st === 'fingerspell') badge = '🔤 ';
-        else badge = '⚠️ ';
+        const vr = provOpts.vocabResMap?.[tok] || null;
+        const legacySt = signStatus?.[tok] || null;
+        const dispInfo = resolveSignProvenanceDisplay(tok, {
+          provenance: vr?.provenance || (isFS ? 'FINGERSPELLING_REFERENCE_ONLY' : (legacySt === 'verified_isl_include' ? 'ISL_SOURCE_BACKED' : (legacySt === 'unsupported' ? 'UNSUPPORTED' : null))),
+          sourceLanguage: isFS ? 'BANZSL_REFERENCE' : null,
+          expertValidated: Boolean(provOpts.expertValidated && vr?.expert_validated),
+          reviewRecord: vr?.review_record || null,
+          legacyStatus: legacySt,
+          targetLanguage: activeLang,
+        });
+        c.className = `chip ${dispInfo.badgeClass}`;
         const disp = isFS ? tok.slice(3).toUpperCase() : tok.toUpperCase();
-        c.innerHTML = `<span class="chip-status-icon">${badge}</span>${disp}`;
-        c.title = st === 'verified_isl_include'
-          ? 'Verified ISL INCLUDE Sign'
-          : (st === 'verified_wlasl'
-              ? 'Verified WLASL Sign'
-              : (st === 'verified_isl_fingerspell'
-                  ? `Two-handed ISL Fingerspelling: ${disp}`
-                  : (st === 'fingerspell' ? 'Fingerspelling' : 'Unsupported Sign')));
+        c.innerHTML = `<span class="chip-status-icon">${dispInfo.icon}</span>${disp}`;
+        c.title = `${dispInfo.label}: ${dispInfo.tooltip}`;
         c.id = `chip-${i}`;
         chips.appendChild(c);
       });
@@ -3634,14 +3752,17 @@ class SignAIApp {
     if (np) {
       if (cur >= 0 && cur < total && item) {
         np.hidden = false;
-        const stLabel = item.status === 'verified_isl_include'
-          ? '✓ ISL Verified'
-          : (item.status === 'verified_isl_fingerspell'
-              ? '🔤 2-Hand ISL Spell'
-              : (item.status === 'verified_wlasl' ? '✓ Verified' : (item.status === 'fingerspell' ? '🔤 Spelled' : '⚠️ Unsupported')));
+        const dispInfo = resolveSignProvenanceDisplay(item.name, {
+          provenance: item.provenance,
+          sourceLanguage: item.sourceLanguage,
+          expertValidated: item.expertValidated,
+          reviewRecord: item.reviewRecord,
+          legacyStatus: item.status,
+          targetLanguage: item.targetLanguage,
+        });
         const cleanDisp = item.name.startsWith('fs:') ? item.name.slice(3).toUpperCase() : item.name.toUpperCase();
         const prefix = this.engine.isPaused ? 'Paused' : 'Signing';
-        if (npTxt) npTxt.textContent = `${prefix}: ${cleanDisp} (${stLabel})`;
+        if (npTxt) npTxt.textContent = `${prefix}: ${cleanDisp} (${dispInfo.label})`;
       } else {
         np.hidden = true;
         if (npTxt) npTxt.textContent = '';
@@ -4255,7 +4376,7 @@ class SignAIApp {
             top5El.innerHTML = '';
             d.top_5.forEach(item => {
               const span = document.createElement('span');
-              span.className = 'chip verified_isl_include';
+              span.className = 'chip prov-dataset-unreviewed';
               span.textContent = `${item.sign.toUpperCase()} (${(item.confidence * 100).toFixed(1)}%)`;
               top5El.appendChild(span);
             });
@@ -4361,7 +4482,7 @@ class SignAIApp {
         top5El.innerHTML = '';
         data.top_5.forEach(item => {
           const span = document.createElement('span');
-          span.className = 'chip verified_isl_include';
+          span.className = 'chip prov-dataset-unreviewed';
           span.textContent = `${item.sign.toUpperCase()} (${(item.confidence * 100).toFixed(1)}%)`;
           top5El.appendChild(span);
         });

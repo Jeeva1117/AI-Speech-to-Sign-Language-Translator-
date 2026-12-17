@@ -678,10 +678,27 @@ kbd {
   background: rgba(255, 255, 255, 0.05); border: 1px solid var(--clr-border);
   color: var(--clr-text-muted); transition: all 0.25s var(--ease);
 }
-.chip.verified, .chip.verified_wlasl, .chip.verified_isl_include {
+.chip.verified, .chip.verified_wlasl {
   background: rgba(72, 187, 120, 0.12);
   border-color: rgba(72, 187, 120, 0.45);
   color: #68d391;
+}
+.chip.verified_isl_include,
+.chip.prov-dataset-unreviewed,
+.chip.prov-unknown {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--clr-border);
+  color: var(--clr-text-muted);
+}
+.chip.prov-expert-reviewed {
+  background: rgba(72, 187, 120, 0.12);
+  border-color: rgba(72, 187, 120, 0.45);
+  color: #68d391;
+}
+.chip.prov-ambiguous {
+  background: rgba(246, 173, 85, 0.12);
+  border-color: rgba(246, 173, 85, 0.45);
+  color: #fbd38d;
 }
 .chip.fingerspell {
   background: rgba(99, 179, 237, 0.12);
@@ -1027,6 +1044,7 @@ kbd {
   line-height: 1.4;
 }
 .chip.verified_isl_fingerspell,
+.chip.prov-banzsl-ref,
 .chip.fingerspell {
   background: rgba(159, 122, 234, 0.15);
   border-color: rgba(159, 122, 234, 0.35);
