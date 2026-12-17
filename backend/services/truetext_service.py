@@ -15,6 +15,7 @@ Microsoft Research and ProDeaf Speech-to-Sign Language demonstration:
 
 import re
 import json
+import unicodedata
 from pathlib import Path
 from typing import List, Dict, Tuple, Any, Optional
 
@@ -222,19 +223,31 @@ class TrueTextNormalizer:
           3. Contraction Expansion
           4. Casing & Punctuation Cleanup
         """
-        raw_clean = raw_transcript.strip()
+        raw_clean = unicodedata.normalize("NFC", raw_transcript or "").strip()
         no_disfluency, disfluencies_removed = cls.clean_disfluencies(raw_clean)
         no_repeats, repetitions_removed = cls.remove_immediate_repetitions(no_disfluency)
-        expanded = cls.expand_contractions(no_repeats)
-        
-        # Punctuation stripped for clean tokens
-        clean_text = re.sub(r"[^\w\s]", "", expanded).strip()
-        # Normalized spacing
-        clean_text = " ".join(clean_text.split())
+        expanded = unicodedata.normalize("NFC", cls.expand_contractions(no_repeats))
+        unicode_safe_text = " ".join(expanded.split())
+
+        # Strip non-word punctuation while strictly preserving Unicode Letters (L*),
+        # Combining Marks (M*, e.g. Tamil virama), Numbers (N*), whitespace, and time ':'
+        safe_chars: List[str] = []
+        for idx, ch in enumerate(unicode_safe_text):
+            if ch.isspace():
+                safe_chars.append(ch)
+                continue
+            if ch == ":" and 0 < idx < len(unicode_safe_text) - 1 and unicode_safe_text[idx - 1].isdigit() and unicode_safe_text[idx + 1].isdigit():
+                safe_chars.append(ch)
+                continue
+            cat = unicodedata.category(ch)
+            if cat[0] in ("L", "M", "N"):
+                safe_chars.append(ch)
+        clean_text = " ".join("".join(safe_chars).split())
 
         return {
             "raw_input": raw_transcript,
             "cleaned_text": clean_text,
+            "unicode_safe_text": unicode_safe_text,
             "disfluencies_removed": disfluencies_removed,
             "repetitions_removed": repetitions_removed,
             "has_corrections": bool(disfluencies_removed or repetitions_removed),

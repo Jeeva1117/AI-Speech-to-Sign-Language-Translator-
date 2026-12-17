@@ -168,6 +168,30 @@ class Stage4GCandidateVocabularyRegistry:
                     "unresolved_notes": "No direct INCLUDE gloss; BANZSL_REFERENCE fingerspelling is reference-only, not verified ISL.",
                 }
 
+    @staticmethod
+    def _validate_review_record(review_record: Any, concept_id: str) -> Dict[str, Any]:
+        """Require a complete 8-field structured review record before granting EXPERT_REVIEWED."""
+        if not isinstance(review_record, dict):
+            raise ValueError("EXPERT_REVIEWED requires a structured review_record dict, not an arbitrary string.")
+        req_fields = (
+            "review_id",
+            "reviewer_ref",
+            "reviewer_qualification",
+            "review_date",
+            "consent_status",
+            "decision",
+            "concept_id",
+            "evidence_ref",
+        )
+        missing = [f for f in req_fields if not str(review_record.get(f, "")).strip()]
+        if missing:
+            raise ValueError(f"Incomplete review_record; missing fields: {missing}")
+        if review_record.get("concept_id") != concept_id:
+            raise ValueError("review_record.concept_id must match the promoted candidate concept_id.")
+        if str(review_record.get("decision", "")).upper() != "ACCEPT":
+            raise ValueError("Only decision='ACCEPT' may promote a candidate to EXPERT_REVIEWED.")
+        return {k: review_record[k] for k in req_fields}
+
     def add_candidate(self, entry: Dict[str, Any]) -> None:
         cid = entry["concept_id"]
         if cid in self.candidates:
@@ -178,17 +202,17 @@ class Stage4GCandidateVocabularyRegistry:
                 raise ValueError(f"Duplicate english_expression: {entry['english_expression']}")
         if entry.get("review_status") not in ALLOWED_CANDIDATE_STATUSES:
             raise ValueError(f"Invalid review_status: {entry.get('review_status')}")
-        if entry.get("review_status") == "EXPERT_REVIEWED" and not entry.get("expert_reviewer_ref"):
-            raise ValueError("Cannot assign EXPERT_REVIEWED without expert_reviewer_ref")
+        if entry.get("review_status") == "EXPERT_REVIEWED":
+            self._validate_review_record(entry.get("review_record"), cid)
         self.candidates[cid] = entry
 
-    def promote_to_expert_reviewed(self, concept_id: str, reviewer_ref: str) -> None:
-        if not reviewer_ref or not str(reviewer_ref).strip():
-            raise ValueError("Explicit non-empty expert_reviewer_ref is required for EXPERT_REVIEWED promotion.")
+    def promote_to_expert_reviewed(self, concept_id: str, review_record: Any) -> None:
         if concept_id not in self.candidates:
             raise KeyError(f"Unknown concept_id: {concept_id}")
+        validated = self._validate_review_record(review_record, concept_id)
         self.candidates[concept_id]["review_status"] = "EXPERT_REVIEWED"
-        self.candidates[concept_id]["expert_reviewer_ref"] = reviewer_ref.strip()
+        self.candidates[concept_id]["expert_reviewer_ref"] = validated["reviewer_ref"]
+        self.candidates[concept_id]["review_record"] = validated
 
     def validate_candidate_registry(self) -> Dict[str, Any]:
         seen_ids = set()

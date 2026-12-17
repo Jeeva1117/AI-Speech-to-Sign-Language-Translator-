@@ -16,6 +16,7 @@ if str(BACKEND_DIR) not in sys.path:
 from services.asl_grammar import english_to_asl_gloss
 from services.isl_fingerspelling import get_isl_alphabet_metadata, get_isl_fingerspelling_sequence
 from services.isl_grammar import english_to_isl_gloss, plan_isl_sequence
+from services.isl_motion_registry import CanonicalISLMotionRegistry, orchestrate_sentence_motion
 from services.facial_service import analyze_sentence
 from services.hybrid_service import get_animations_with_urls, get_asl_gloss, dataset_stats
 from services.speech_service import SUPPORTED_AUDIO_EXTENSIONS, get_audio_support_status
@@ -462,12 +463,14 @@ async def process_text(req: ProcessTextRequest):
     # ISL Target Language Handling (Strictly separated from ASL labels)
     if target_lang == "ISL":
         isl_index = get_isl_word_index()
+        isl_input_text = tt_res.get("unicode_safe_text") or req.text
         planned_isl = plan_isl_sequence(
-            clean_text,
+            isl_input_text,
             isl_index=isl_index,
             translation_mode=req.translation_mode,
             fingerspell_oov=True,
         )
+        orchestration_plan = orchestrate_sentence_motion(planned_isl, CanonicalISLMotionRegistry())
         gloss_tokens = planned_isl["gloss_tokens"]
         play_tokens = planned_isl["play_tokens"]
         animations = planned_isl["animations"]
@@ -475,7 +478,7 @@ async def process_text(req: ProcessTextRequest):
         sign_status = planned_isl["sign_status"]
         rules_applied = planned_isl["rules_applied"]
 
-        facial = analyze_sentence(clean_text) if clean_text else {"expression": "neutral", "intensity": 0.0, "type": "statement"}
+        facial = analyze_sentence(isl_input_text) if isl_input_text else {"expression": "neutral", "intensity": 0.0, "type": "statement"}
 
         telemetry.record_context_translation(
             "ISL_GRAMMATICAL" if req.translation_mode != "WORD_BY_WORD_DEMO" else "WORD_BY_WORD_DEMO",
@@ -488,8 +491,23 @@ async def process_text(req: ProcessTextRequest):
 
         return {
             "text": req.text,
+            "normalized_text": planned_isl.get("normalized_text", clean_text),
             "target_language": "ISL",
             "translation_mode": req.translation_mode,
+            "translation_status": planned_isl.get("translation_status", "RULE_BASED_UNVALIDATED_SOV"),
+            "stage4c_translation_status": planned_isl.get("stage4c_translation_status", "RULE_BASED_UNVALIDATED"),
+            "expert_validated": False,
+            "sentence_type": planned_isl.get("sentence_type", "declarative"),
+            "clauses": planned_isl.get("clauses", []),
+            "semantic_roles": planned_isl.get("semantic_roles", []),
+            "time_expressions": planned_isl.get("time_expressions", []),
+            "entities": planned_isl.get("entities", []),
+            "negation": planned_isl.get("negation", {}),
+            "question_markers": planned_isl.get("question_markers", {}),
+            "modal_information": planned_isl.get("modal_information", {}),
+            "non_manual_markers": planned_isl.get("non_manual_markers", {}),
+            "unresolved_linguistic_decisions": planned_isl.get("unresolved_linguistic_decisions", []),
+            "context_disambiguation": planned_isl.get("context_disambiguation", []),
             "truetext": tt_res,
             "animations": animations,
             "urls": urls,
@@ -499,8 +517,11 @@ async def process_text(req: ProcessTextRequest):
             "play_tokens": play_tokens,
             "all_tokens": play_tokens,
             "gloss_tokens": gloss_tokens,
+            "vocabulary_resolution": planned_isl.get("vocabulary_resolution", []),
+            "sign_sources": planned_isl.get("sign_sources", {}),
             "unsupported_words": planned_isl["unsupported_words"],
             "fingerspelled_words": planned_isl["fingerspelled_words"],
+            "orchestration_plan": orchestration_plan,
             "chunks": [{"gloss": " ".join(gloss_tokens).upper()}],
             "sign_status": sign_status,
             "rules_applied": rules_applied,
@@ -660,12 +681,14 @@ async def websocket_realtime(websocket: WebSocket):
 
                 if target_lang == "ISL":
                     isl_index = get_isl_word_index()
+                    isl_input_text = tt_res.get("unicode_safe_text") or text
                     planned_isl = plan_isl_sequence(
-                        clean_text,
+                        isl_input_text,
                         isl_index=isl_index,
                         translation_mode=mode,
                         fingerspell_oov=True,
                     )
+                    orchestration_plan = orchestrate_sentence_motion(planned_isl, CanonicalISLMotionRegistry())
                     tokens = planned_isl["play_tokens"]
                     gloss_tokens = planned_isl["gloss_tokens"]
                     animations = planned_isl["animations"]
@@ -675,6 +698,10 @@ async def websocket_realtime(websocket: WebSocket):
                     rules_applied = planned_isl["rules_applied"]
                     unsupported_words = planned_isl["unsupported_words"]
                     fingerspelled_words = planned_isl["fingerspelled_words"]
+                    vocab_res = planned_isl.get("vocabulary_resolution", [])
+                    sign_sources = planned_isl.get("sign_sources", {})
+                    sentence_type = planned_isl.get("sentence_type", "declarative")
+                    non_manual_markers = planned_isl.get("non_manual_markers", {})
                 elif mode == "WORD_BY_WORD_DEMO":
                     planned = ContextAwareTranslationPlanner.plan_translation(clean_text, mode="WORD_BY_WORD_DEMO")
                     animations = planned["animations"]
@@ -725,6 +752,12 @@ async def websocket_realtime(websocket: WebSocket):
                     "sentence": text,
                     "clean_sentence": clean_text,
                     "translation_mode": mode,
+                    "expert_validated": False,
+                    "sentence_type": locals().get("sentence_type", "declarative"),
+                    "non_manual_markers": locals().get("non_manual_markers", {}),
+                    "vocabulary_resolution": locals().get("vocab_res", []),
+                    "sign_sources": locals().get("sign_sources", {}),
+                    "orchestration_plan": locals().get("orchestration_plan"),
                     "chunks": [gloss],
                     "all_tokens": tokens,
                     "gloss_tokens": locals().get("gloss_tokens", tokens),
