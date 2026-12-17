@@ -330,7 +330,7 @@ def parse_english_clauses(norm_info: Dict[str, Any]) -> List[Dict[str, Any]]:
                     curr_is_relative = False
                 continue
 
-            if not is_time and tok_l in CLAUSE_CONNECTORS:
+            if not is_time and tok_l in CLAUSE_CONNECTORS and not (idx == 0 and norm_info["is_question"] and tok_l in WH_WORDS):
                 if curr_tokens:
                     clauses.append({"connector": curr_connector, "tokens": curr_tokens, "is_relative": curr_is_relative})
                     curr_tokens = []
@@ -560,6 +560,7 @@ def plan_isl_sequence(
             sign_sources[tok_low] = "dataset_derived_include_unreviewed"
             vocabulary_resolution.append({
                 "gloss": tok_low,
+                "provenance": "ISL_SOURCE_BACKED",
                 "resolution": "direct_dataset_derived",
                 "source": "dataset_derived_include_unreviewed",
                 "expert_validated": False,
@@ -576,6 +577,7 @@ def plan_isl_sequence(
                 fingerspelled_words.append(tok_low)
                 vocabulary_resolution.append({
                     "gloss": tok_low,
+                    "provenance": "AMBIGUOUS" if (amb_info and amb_info["status"] == "ambiguous_unresolved") else "FINGERSPELLING_REFERENCE_ONLY",
                     "resolution": "ambiguous_unresolved" if (amb_info and amb_info["status"] == "ambiguous_unresolved") else "fingerspelling_fallback",
                     "source": "fingerspelling_fallback_reference_based",
                     "expert_validated": False,
@@ -593,7 +595,8 @@ def plan_isl_sequence(
                 sign_sources[tok_low] = "unsupported"
                 vocabulary_resolution.append({
                     "gloss": tok_low,
-                    "resolution": "unsupported",
+                    "provenance": "UNSUPPORTED",
+                "resolution": "unsupported",
                     "source": "unsupported",
                     "expert_validated": False,
                     "ambiguity": amb_info,
@@ -622,9 +625,14 @@ def plan_isl_sequence(
         "semantic_roles": understanding["semantic_roles"],
         "time_expressions": understanding["time_expressions"],
         "entities": understanding["entities"],
+        "proper_nouns": understanding["proper_nouns"],
+        "locations": understanding["locations"],
+        "discourse_references": understanding["discourse_references"],
         "negation": understanding["negation"],
         "question_markers": understanding["question_markers"],
         "modal_information": understanding["modal_information"],
+        "non_manual_markers": understanding["non_manual_markers"],
+        "unresolved_linguistic_decisions": understanding["unresolved_linguistic_decisions"],
         "context_disambiguation": understanding["context_disambiguation"],
         "isl_gloss_sequence": [t.lower() for t in gloss_tokens],
         "gloss_tokens": [t.lower() for t in gloss_tokens],
