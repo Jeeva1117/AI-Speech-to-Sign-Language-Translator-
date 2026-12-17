@@ -205,6 +205,189 @@ class SigningSpaceConstraint {
 }
 
 /* ════════════════════════════════════════════════════════════
+   STAGE 3A / 3B ANALYTIC TWO-BONE IK SOLVER FOR TAHIN RIG
+   Law-of-Cosines Shoulder->Elbow->Wrist solver with pole
+   continuity, elbow flexion bounds [4°, 148°], torso
+   clearance guard, and parent-relative quaternion SLERP.
+════════════════════════════════════════════════════════════ */
+class TahinAnalyticTwoBoneIK {
+  constructor(avatarRoot, bonesMap) {
+    this.root = avatarRoot;
+    this.bones = bonesMap; // { lClav, lArm, lFore, lHand, rClav, rArm, rFore, rHand }
+    this.prevPolePlane = { left: null, right: null };
+    this.lastDiagnostics = { left: null, right: null };
+    this.limits = {
+      elbowFlexMinDeg: 4.0,
+      elbowFlexMaxDeg: 148.0,
+      reachMarginM: 0.015,
+      torsoCenter: new THREE.Vector3(0.0, 1.286351, 0.019602),
+      torsoRadiusM: 0.14,
+    };
+    this.chains = {};
+    this._initChains();
+  }
+
+  _initChains() {
+    this.root.updateMatrixWorld(true);
+    const sides = [
+      ['left', this.bones.lClav, this.bones.lArm, this.bones.lFore, this.bones.lHand, new THREE.Vector3(0.25, -0.55, -0.80)],
+      ['right', this.bones.rClav, this.bones.rArm, this.bones.rFore, this.bones.rHand, new THREE.Vector3(-0.25, -0.55, -0.80)],
+    ];
+    for (const [side, clav, arm, fore, hand, defPole] of sides) {
+      if (!arm || !fore || !hand) continue;
+      const pArm = new THREE.Vector3(); arm.getWorldPosition(pArm);
+      const pFore = new THREE.Vector3(); fore.getWorldPosition(pFore);
+      const pHand = new THREE.Vector3(); hand.getWorldPosition(pHand);
+
+      const qArmWorld = new THREE.Quaternion(); arm.getWorldQuaternion(qArmWorld);
+      const qForeWorld = new THREE.Quaternion(); fore.getWorldQuaternion(qForeWorld);
+      const qParentWorld = new THREE.Quaternion();
+      if (arm.parent) arm.parent.getWorldQuaternion(qParentWorld);
+
+      const L1 = pArm.distanceTo(pFore);
+      const L2 = pFore.distanceTo(pHand);
+      const d1Rest = pFore.clone().sub(pArm).normalize();
+      const vArmToForeLocal = pFore.clone().sub(pArm).applyQuaternion(qArmWorld.clone().invert());
+      const vForeToHandLocal = pHand.clone().sub(pFore).applyQuaternion(qForeWorld.clone().invert());
+
+      this.chains[side] = {
+        clav, arm, fore, hand,
+        L1, L2,
+        shoulderBindWorld: pArm.clone(),
+        qParentBindWorld: qParentWorld.clone(),
+        qArmBindWorld: qArmWorld.clone(),
+        qArmBindLocal: arm.quaternion.clone(),
+        qForeBindLocal: fore.quaternion.clone(),
+        d1RestWorld: d1Rest,
+        restPerpWorld: new THREE.Vector3(0.0, -0.5, -0.866),
+        vArmToForeLocal,
+        vForeToHandLocal,
+        defaultPole: defPole.clone().normalize(),
+      };
+    }
+  }
+
+  _triadAlign(dRest, pRest, dTgt, pTgt) {
+    const uRest = dRest.clone().normalize();
+    let nRest = pRest.clone().addScaledVector(uRest, -pRest.dot(uRest));
+    if (nRest.lengthSq() < 1e-8) nRest.set(0, 0, -1);
+    nRest.normalize();
+    const bRest = new THREE.Vector3().crossVectors(uRest, nRest).normalize();
+
+    const uTgt = dTgt.clone().normalize();
+    let nTgt = pTgt.clone().addScaledVector(uTgt, -pTgt.dot(uTgt));
+    if (nTgt.lengthSq() < 1e-8) nTgt.set(0, 0, -1);
+    nTgt.normalize();
+    const bTgt = new THREE.Vector3().crossVectors(uTgt, nTgt).normalize();
+
+    const mRest = new THREE.Matrix4().makeBasis(uRest, nRest, bRest);
+    const mTgt = new THREE.Matrix4().makeBasis(uTgt, nTgt, bTgt);
+    const mRot = new THREE.Matrix4().multiplyMatrices(mTgt, mRest.transpose());
+    return new THREE.Quaternion().setFromRotationMatrix(mRot).normalize();
+  }
+
+  _stabilizePole(side, armAxis) {
+    const ch = this.chains[side];
+    const cand = ch.defaultPole.clone();
+    let perp = cand.clone().addScaledVector(armAxis, -cand.dot(armAxis));
+    if (perp.lengthSq() < 1e-6 && this.prevPolePlane[side]) {
+      const prev = this.prevPolePlane[side];
+      perp = prev.clone().addScaledVector(armAxis, -prev.dot(armAxis));
+    }
+    if (perp.lengthSq() < 1e-6) {
+      const alt = new THREE.Vector3(side === 'left' ? 1.0 : -1.0, -1.0, 0.0);
+      perp = alt.clone().addScaledVector(armAxis, -alt.dot(armAxis));
+    }
+    perp.normalize();
+    this.prevPolePlane[side] = perp.clone();
+    return perp;
+  }
+
+  solve(side, targetWristWorld) {
+    const ch = this.chains[side];
+    if (!ch) return null;
+
+    const pS = new THREE.Vector3();
+    ch.arm.getWorldPosition(pS);
+    const qParentW = new THREE.Quaternion();
+    if (ch.arm.parent) ch.arm.parent.getWorldQuaternion(qParentW);
+    else qParentW.copy(ch.qParentBindWorld);
+
+    const L1 = ch.L1;
+    const L2 = ch.L2;
+    const minReach = Math.abs(L1 - L2) + this.limits.reachMarginM;
+    const maxReach = (L1 + L2) - this.limits.reachMarginM;
+
+    const toTgt = targetWristWorld.clone().sub(pS);
+    let D = toTgt.length();
+    const armAxis = D > 1e-4 ? toTgt.clone().divideScalar(D) : new THREE.Vector3(side === 'left' ? 0.05 : -0.05, -0.95, 0.30).normalize();
+
+    const minIntRad = THREE.MathUtils.degToRad(Math.max(5.0, 180.0 - this.limits.elbowFlexMaxDeg));
+    const maxIntRad = THREE.MathUtils.degToRad(Math.min(176.0, 180.0 - this.limits.elbowFlexMinDeg));
+    const dMinAnat = Math.sqrt(Math.max(1e-8, L1 * L1 + L2 * L2 - 2.0 * L1 * L2 * Math.cos(minIntRad)));
+    const dMaxAnat = Math.sqrt(Math.max(1e-8, L1 * L1 + L2 * L2 - 2.0 * L1 * L2 * Math.cos(maxIntRad)));
+
+    const dLo = Math.max(minReach, dMinAnat);
+    const dHi = Math.min(maxReach, dMaxAnat);
+    const dClamped = THREE.MathUtils.clamp(D, dLo, dHi);
+    const clamped = Math.abs(dClamped - D) > 1e-5;
+    D = dClamped;
+
+    let clampedTarget = pS.clone().addScaledVector(armAxis, D);
+    const a = (L1 * L1 - L2 * L2 + D * D) / (2.0 * D);
+    const h = Math.sqrt(Math.max(0.0, L1 * L1 - a * a));
+    const perp = this._stabilizePole(side, armAxis);
+    let pE = pS.clone().addScaledVector(armAxis, a).addScaledVector(perp, h);
+
+    // Torso clearance guard (prevents elbows clipping through chest or behind torso)
+    const vec = pE.clone().sub(this.limits.torsoCenter);
+    const horiz = new THREE.Vector3(vec.x, vec.y * 0.35, vec.z);
+    const distC = horiz.length();
+    let torsoPushed = false;
+    if (distC < this.limits.torsoRadiusM) {
+      const nDir = distC > 1e-5 ? horiz.clone().divideScalar(distC) : new THREE.Vector3(side === 'left' ? 1.0 : -1.0, 0.0, -1.0).normalize();
+      pE.addScaledVector(nDir, this.limits.torsoRadiusM - distC + 0.01);
+      const eDir = pE.clone().sub(pS).normalize();
+      pE = pS.clone().addScaledVector(eDir, L1);
+      const wDir = clampedTarget.clone().sub(pE).normalize();
+      clampedTarget = pE.clone().addScaledVector(wDir, L2);
+      torsoPushed = true;
+    }
+
+    const u1 = pE.clone().sub(pS).normalize();
+    const u2 = clampedTarget.clone().sub(pE).normalize();
+
+    const qAlign1 = this._triadAlign(ch.d1RestWorld, ch.restPerpWorld, u1, perp);
+    const qArmWorldTgt = qAlign1.clone().multiply(ch.qArmBindWorld).normalize();
+    const qArmLocal = qParentW.clone().invert().multiply(qArmWorldTgt).normalize();
+
+    const qArmWorldActual = qParentW.clone().multiply(qArmLocal).normalize();
+    const qForeWorldBefore = qArmWorldActual.clone().multiply(ch.qForeBindLocal).normalize();
+    const d2Curr = ch.vForeToHandLocal.clone().applyQuaternion(qForeWorldBefore).normalize();
+    const qDelta2 = new THREE.Quaternion().setFromUnitVectors(d2Curr, u2);
+    const qForeWorldTgt = qDelta2.multiply(qForeWorldBefore).normalize();
+    const qForeLocal = qArmWorldActual.clone().invert().multiply(qForeWorldTgt).normalize();
+
+    // FK residual verification
+    const pElbowFK = pS.clone().add(ch.vArmToForeLocal.clone().applyQuaternion(qArmWorldActual));
+    const qForeWorldActual = qArmWorldActual.clone().multiply(qForeLocal).normalize();
+    const pWristFK = pElbowFK.clone().add(ch.vForeToHandLocal.clone().applyQuaternion(qForeWorldActual));
+    const wristErrMm = pWristFK.distanceTo(clampedTarget) * 1000.0;
+
+    this.lastDiagnostics[side] = {
+      wristErrMm: +wristErrMm.toFixed(4),
+      elbowWorldZ: +pElbowFK.z.toFixed(4),
+      wristWorldPos: [+pWristFK.x.toFixed(4), +pWristFK.y.toFixed(4), +pWristFK.z.toFixed(4)],
+      clamped,
+      torsoPushed,
+      quatNormOk: Math.abs(qArmLocal.length() - 1.0) < 1e-4 && Math.abs(qForeLocal.length() - 1.0) < 1e-4,
+    };
+
+    return { qArmLocal, qForeLocal, pElbowFK, pWristFK };
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
    AVATAR RENDERER
 ════════════════════════════════════════════════════════════ */
 class AvatarRenderer {
@@ -220,8 +403,9 @@ class AvatarRenderer {
     this._crossfadeMs   = CFG.CROSSFADE;
     this._proceduralActive = false;
 
-    // Front-facing signing space constraint solver
+    // Front-facing signing space constraint solver + Stage 3A/3B Analytic 2-Bone IK
     this._signingSpace = new SigningSpaceConstraint();
+    this._analyticIK = null;
 
     // Procedural bone refs
     this._lUpperArm = null; this._rUpperArm = null;
@@ -784,9 +968,25 @@ class AvatarRenderer {
       rEyeY: this._rEye ? this._rEye.rotation.y : 0,
     };
 
+    if (this._isRiggedGLB) {
+      this._analyticIK = new TahinAnalyticTwoBoneIK(this.avatar || this._lUpperArm.parent, {
+        lClav: this._lClavicle, lArm: this._lUpperArm, lFore: this._lForearm, lHand: this._lHand,
+        rClav: this._rClavicle, rArm: this._rUpperArm, rFore: this._rForearm, rHand: this._rHand,
+      });
+    }
+
     console.log(this._isRiggedGLB
-      ? `[SignAI] ✅ 3D Avatar skeleton fully mapped (${bones.length} bones, fingers+wrist+clavicle+head active)`
+      ? `[SignAI] ✅ 3D Avatar skeleton fully mapped (${bones.length} bones, fingers+wrist+clavicle+head+AnalyticIK active)`
       : '[SignAI] ⚠️ Virtual animation groups in use');
+  }
+
+  getIKDiagnostics() {
+    if (!this._analyticIK) return { active: false };
+    return {
+      active: true,
+      left: this._analyticIK.lastDiagnostics.left,
+      right: this._analyticIK.lastDiagnostics.right,
+    };
   }
 
   _captureCurrentPose() {
@@ -1338,26 +1538,86 @@ class AvatarRenderer {
 
         // Smooth coarticulation blend from previous sign posture across blendInFrac
         const blendPrev = (tgt, prev) => startBlend > 0 ? prev * startBlend + tgt * (1 - startBlend) : tgt;
-        tgtRUX = blendPrev(tgtRUX, base.rUX); tgtRUZ = blendPrev(tgtRUZ, base.rUZ);
-        tgtRFX = blendPrev(tgtRFX, base.rFX); tgtRFZ = blendPrev(tgtRFZ, base.rFZ);
-        tgtLUX = blendPrev(tgtLUX, base.lUX); tgtLUZ = blendPrev(tgtLUZ, base.lUZ);
-        tgtLFX = blendPrev(tgtLFX, base.lFX); tgtLFZ = blendPrev(tgtLFZ, base.lFZ);
 
-        // Guard with SigningSpaceConstraint solver
-        const rChecked = this._signingSpace.validateAngles('right', { ux: tgtRUX, uy: tgtRUY, uz: tgtRUZ, fx: tgtRFX, fy: tgtRFY, fz: tgtRFZ }, poseMix);
-        const lChecked = this._signingSpace.validateAngles('left',  { ux: tgtLUX, uy: tgtLUY, uz: tgtLUZ, fx: tgtLFX, fy: tgtLFY, fz: tgtLFZ }, poseMix);
+        if (this._analyticIK && this._analyticIK.chains.right && this._analyticIK.chains.left) {
+          const rCh = this._analyticIK.chains.right;
+          const lCh = this._analyticIK.chains.left;
 
-        this._rUpperArm.rotation.set(rChecked.ux, rChecked.uy, rChecked.uz);
-        if (this._rForearm) this._rForearm.rotation.set(rChecked.fx, rChecked.fy, rChecked.fz);
-        if (this._rForearmTwist) this._rForearmTwist.rotation.y = blendPrev(tgtRFTY, base.rFTY);
-        if (this._rClavicle) this._rClavicle.rotation.set(blendPrev(tgtRCLX, base.rCLX), REST.rCLY || 0, blendPrev(tgtRCLZ, base.rCLZ));
-        if (this._rHand) this._rHand.rotation.set(blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ));
+          const rWrNoseY = lerpVal(r0.right_arm?.wrist_rel_nose_y, r1.right_arm?.wrist_rel_nose_y);
+          const rWrShX   = lerpVal(r0.right_arm?.wrist_rel_sh_x, r1.right_arm?.wrist_rel_sh_x);
+          const lWrNoseY = lerpVal(r0.left_arm?.wrist_rel_nose_y, r1.left_arm?.wrist_rel_nose_y);
+          const lWrShX   = lerpVal(r0.left_arm?.wrist_rel_sh_x, r1.left_arm?.wrist_rel_sh_x);
 
-        this._lUpperArm.rotation.set(lChecked.ux, lChecked.uy, lChecked.uz);
-        if (this._lForearm) this._lForearm.rotation.set(lChecked.fx, lChecked.fy, lChecked.fz);
-        if (this._lForearmTwist) this._lForearmTwist.rotation.y = blendPrev(tgtLFTY, base.lFTY);
-        if (this._lClavicle) this._lClavicle.rotation.set(blendPrev(tgtLCLX, base.lCLX), REST.lCLY || 0, blendPrev(tgtLCLZ, base.lCLZ));
-        if (this._lHand) this._lHand.rotation.set(blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ));
+          let rxTgt = clamp(rWrShX !== 0 ? (-0.14 + rWrShX * 0.22) : (-0.18 - clamp(rAbd, -0.3, 0.5) * 0.12), -0.38, 0.04);
+          let ryTgt = clamp(rWrNoseY !== 0 ? (1.42 - rWrNoseY * 0.22) : (1.22 + rLift * 0.22), 1.04, 1.64);
+          let rzTgt = clamp(0.24 + Math.min(0.18, Math.abs(rFlex || 0) * 0.08 + Math.max(0, rLift) * 0.06), 0.20, 0.44);
+
+          let lxTgt = clamp(lWrShX !== 0 ? (0.14 + lWrShX * 0.22) : (0.18 + clamp(lAbd, -0.3, 0.5) * 0.12), -0.04, 0.38);
+          let lyTgt = clamp(lWrNoseY !== 0 ? (1.42 - lWrNoseY * 0.22) : (1.22 + lLift * 0.22), 1.04, 1.64);
+          let lzTgt = clamp(0.24 + Math.min(0.18, Math.abs(lFlex || 0) * 0.08 + Math.max(0, lLift) * 0.06), 0.20, 0.44);
+
+          // Maintain minimum left/right wrist separation in two-handed signs
+          if (hasRightHand && hasLeftHand && Math.abs(lxTgt - rxTgt) < 0.09) {
+            const midX = 0.5 * (lxTgt + rxTgt);
+            rxTgt = midX - 0.045;
+            lxTgt = midX + 0.045;
+          }
+
+          if (hasRightHand) {
+            const ikR = this._analyticIK.solve('right', new THREE.Vector3(rxTgt, ryTgt, rzTgt));
+            if (ikR) {
+              const qArmTarget = rCh.qArmBindLocal.clone().slerp(ikR.qArmLocal, poseMix);
+              const qForeTarget = rCh.qForeBindLocal.clone().slerp(ikR.qForeLocal, poseMix);
+              this._rUpperArm.quaternion.slerp(qArmTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
+              if (this._rForearm) this._rForearm.quaternion.slerp(qForeTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
+            }
+          } else {
+            this._rUpperArm.quaternion.slerp(rCh.qArmBindLocal, 0.25);
+            if (this._rForearm) this._rForearm.quaternion.slerp(rCh.qForeBindLocal, 0.25);
+          }
+
+          if (hasLeftHand) {
+            const ikL = this._analyticIK.solve('left', new THREE.Vector3(lxTgt, lyTgt, lzTgt));
+            if (ikL) {
+              const qArmTarget = lCh.qArmBindLocal.clone().slerp(ikL.qArmLocal, poseMix);
+              const qForeTarget = lCh.qForeBindLocal.clone().slerp(ikL.qForeLocal, poseMix);
+              this._lUpperArm.quaternion.slerp(qArmTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
+              if (this._lForearm) this._lForearm.quaternion.slerp(qForeTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
+            }
+          } else {
+            this._lUpperArm.quaternion.slerp(lCh.qArmBindLocal, 0.25);
+            if (this._lForearm) this._lForearm.quaternion.slerp(lCh.qForeBindLocal, 0.25);
+          }
+
+          if (this._rForearmTwist) this._rForearmTwist.rotation.y = blendPrev(tgtRFTY, base.rFTY);
+          if (this._rClavicle) this._rClavicle.rotation.set(blendPrev(tgtRCLX, base.rCLX), REST.rCLY || 0, blendPrev(tgtRCLZ, base.rCLZ));
+          if (this._rHand) this._rHand.rotation.set(blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ));
+
+          if (this._lForearmTwist) this._lForearmTwist.rotation.y = blendPrev(tgtLFTY, base.lFTY);
+          if (this._lClavicle) this._lClavicle.rotation.set(blendPrev(tgtLCLX, base.lCLX), REST.lCLY || 0, blendPrev(tgtLCLZ, base.lCLZ));
+          if (this._lHand) this._lHand.rotation.set(blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ));
+        } else {
+          tgtRUX = blendPrev(tgtRUX, base.rUX); tgtRUZ = blendPrev(tgtRUZ, base.rUZ);
+          tgtRFX = blendPrev(tgtRFX, base.rFX); tgtRFZ = blendPrev(tgtRFZ, base.rFZ);
+          tgtLUX = blendPrev(tgtLUX, base.lUX); tgtLUZ = blendPrev(tgtLUZ, base.lUZ);
+          tgtLFX = blendPrev(tgtLFX, base.lFX); tgtLFZ = blendPrev(tgtLFZ, base.lFZ);
+
+          // Guard with SigningSpaceConstraint solver
+          const rChecked = this._signingSpace.validateAngles('right', { ux: tgtRUX, uy: tgtRUY, uz: tgtRUZ, fx: tgtRFX, fy: tgtRFY, fz: tgtRFZ }, poseMix);
+          const lChecked = this._signingSpace.validateAngles('left',  { ux: tgtLUX, uy: tgtLUY, uz: tgtLUZ, fx: tgtLFX, fy: tgtLFY, fz: tgtLFZ }, poseMix);
+
+          this._rUpperArm.rotation.set(rChecked.ux, rChecked.uy, rChecked.uz);
+          if (this._rForearm) this._rForearm.rotation.set(rChecked.fx, rChecked.fy, rChecked.fz);
+          if (this._rForearmTwist) this._rForearmTwist.rotation.y = blendPrev(tgtRFTY, base.rFTY);
+          if (this._rClavicle) this._rClavicle.rotation.set(blendPrev(tgtRCLX, base.rCLX), REST.rCLY || 0, blendPrev(tgtRCLZ, base.rCLZ));
+          if (this._rHand) this._rHand.rotation.set(blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ));
+
+          this._lUpperArm.rotation.set(lChecked.ux, lChecked.uy, lChecked.uz);
+          if (this._lForearm) this._lForearm.rotation.set(lChecked.fx, lChecked.fy, lChecked.fz);
+          if (this._lForearmTwist) this._lForearmTwist.rotation.y = blendPrev(tgtLFTY, base.lFTY);
+          if (this._lClavicle) this._lClavicle.rotation.set(blendPrev(tgtLCLX, base.lCLX), REST.lCLY || 0, blendPrev(tgtLCLZ, base.lCLZ));
+          if (this._lHand) this._lHand.rotation.set(blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ));
+        }
 
         // Upper-body posture (Spine) & Non-manual Head / Neck / Eye gaze
         const spPitch = clamp(lerpVal(r0.body_posture?.spine_pitch, r1.body_posture?.spine_pitch), -0.18, 0.22) * poseMix;
