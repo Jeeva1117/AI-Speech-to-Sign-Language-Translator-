@@ -4,8 +4,18 @@ import wave
 import tempfile
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 import numpy as np
+
+_STAGE_2A_DIR = Path(r"D:\ISL_Research_2026\experiments\stage_2A")
+if _STAGE_2A_DIR.exists() and str(_STAGE_2A_DIR) not in sys.path:
+    sys.path.insert(0, str(_STAGE_2A_DIR))
+try:
+    from numpy_vad import VADConfig, detect_speech_segments  # type: ignore
+except Exception:
+    detect_speech_segments = None  # type: ignore
+    VADConfig = None  # type: ignore
 
 _model = None
 SUPPORTED_AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".webm", ".ogg", ".flac", ".aac", ".mp4"}
@@ -134,9 +144,46 @@ def _wav_bytes_to_np(audio_bytes: bytes) -> np.ndarray:
         return data
 
 
+def _validate_wav_bytes(audio_bytes: bytes) -> None:
+    """Strictly verify RIFF/WAVE framing and supported PCM parameters without invoking FFmpeg fallback."""
+    if not audio_bytes or len(audio_bytes) < 44:
+        raise ValueError("WAV payload is empty or truncated (< 44 bytes)")
+    if audio_bytes[:4] != b"RIFF" or audio_bytes[8:12] != b"WAVE":
+        raise ValueError("Malformed WAV header: missing RIFF/WAVE signature")
+    try:
+        with wave.open(io.BytesIO(audio_bytes), "rb") as wf:
+            ch = wf.getnchannels()
+            sr = wf.getframerate()
+            sw = wf.getsampwidth()
+            n_frames = wf.getnframes()
+    except wave.Error as exc:
+        raise ValueError(f"Malformed WAV container: {exc}") from exc
+    if ch not in (1, 2) or sr < 8000 or sr > 48000 or sw not in (1, 2, 4):
+        raise ValueError(f"Unsupported WAV parameters: channels={ch}, sample_rate={sr}, sample_width={sw}")
+    if n_frames <= 0:
+        raise ValueError("WAV container has zero audio frames")
+
+
+def _check_vad_has_speech(audio_16k: np.ndarray) -> dict:
+    """Apply Stage 2A pure-NumPy VAD before invoking Whisper to avoid ambient-noise hallucinations."""
+    if audio_16k is None or len(audio_16k) == 0:
+        return {"has_speech": False, "speech_ratio": 0.0}
+    if detect_speech_segments is not None and VADConfig is not None:
+        return detect_speech_segments(audio_16k, VADConfig(sample_rate=16000))
+    rms = float(np.sqrt(np.mean(np.square(audio_16k.astype(np.float32)))))
+    return {"has_speech": rms >= 0.01, "speech_ratio": 1.0 if rms >= 0.01 else 0.0}
+
+
 def transcribe_audio_bytes(audio_bytes: bytes, file_ext: str = ".wav") -> dict:
     if not audio_bytes or len(audio_bytes) < 44:
-        return {"text": "", "language": "en"}
+        return {
+            "text": "",
+            "language": "en",
+            "status": "empty_audio",
+            "vad_has_speech": False,
+            "vad_speech_ratio": 0.0,
+            "whisper_skipped": True,
+        }
 
     ext = (file_ext or ".wav").lower().strip()
     if ext and not ext.startswith("."):
@@ -147,19 +194,33 @@ def transcribe_audio_bytes(audio_bytes: bytes, file_ext: str = ".wav") -> dict:
             f"Unsupported audio format '{ext}'. Supported formats: {', '.join(sorted(SUPPORTED_AUDIO_EXTENSIONS))}."
         )
 
-    audio_arr = None
     if ext == ".wav":
-        try:
-            audio_arr = _wav_bytes_to_np(audio_bytes)
-        except Exception:
-            audio_arr = None
-
-    if audio_arr is None:
+        _validate_wav_bytes(audio_bytes)
+        audio_arr = _wav_bytes_to_np(audio_bytes)
+    else:
         wav_bytes = convert_audio_bytes_to_16k_wav(audio_bytes, ext)
         audio_arr = _wav_bytes_to_np(wav_bytes)
 
     if len(audio_arr) == 0:
-        return {"text": "", "language": "en"}
+        return {
+            "text": "",
+            "language": "en",
+            "status": "empty_audio",
+            "vad_has_speech": False,
+            "vad_speech_ratio": 0.0,
+            "whisper_skipped": True,
+        }
+
+    vad_res = _check_vad_has_speech(audio_arr)
+    if not vad_res.get("has_speech", False):
+        return {
+            "text": "",
+            "language": "en",
+            "status": "SILENCE_NO_SPEECH",
+            "vad_has_speech": False,
+            "vad_speech_ratio": float(vad_res.get("speech_ratio", 0.0)),
+            "whisper_skipped": True,
+        }
 
     model = get_whisper_model()
     import gc
@@ -167,4 +228,11 @@ def transcribe_audio_bytes(audio_bytes: bytes, file_ext: str = ".wav") -> dict:
     result = model.transcribe(audio_arr, fp16=False)
     text = str(result.get("text", "")).strip() if isinstance(result, dict) else ""
     lang = str(result.get("language", "en")) if isinstance(result, dict) else "en"
-    return {"text": text, "language": lang}
+    return {
+        "text": text,
+        "language": lang,
+        "status": "success" if text else "silence",
+        "vad_has_speech": True,
+        "vad_speech_ratio": float(vad_res.get("speech_ratio", 0.0)),
+        "whisper_skipped": False,
+    }

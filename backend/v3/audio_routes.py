@@ -5,7 +5,13 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import JSONResponse
 
-from .dependencies import V3Container, build_error_response, get_v3_container, require_v3_auth_stub
+from .dependencies import (
+    V3Container,
+    build_error_response,
+    build_idempotent_replay_payload,
+    get_v3_container,
+    require_v3_auth_stub,
+)
 from .schemas import AudioProcessResponseV3
 from .services import MAX_AUDIO_UPLOAD_BYTES, SESSION_RE, execute_audio_to_isl_v3
 
@@ -25,11 +31,19 @@ async def v3_process_audio(
         c.obs.record_error("E02_INVALID_UNICODE_OR_PAYLOAD")
         return JSONResponse(status_code=422, content=build_error_response("E02_INVALID_UNICODE_OR_PAYLOAD", request_id=str(request_id)[:64], detail="Invalid session_id format"))
 
-    reg = c.lifecycle.register(request_id, session_id)
+    # Audio requests may include cold CPU Whisper load + decode (~15-22s on 8GB CPU), matching v3Api audioTimeoutMs=60000
+    reg = c.lifecycle.register(request_id, session_id, timeout_s=60.0)
     if not reg["ok"]:
         c.obs.record_error(reg["error_code"])
-        code = 409 if reg["error_code"] == "E04_DUPLICATE_REQUEST" else 400
+        code = reg.get("http_status") or (409 if reg["error_code"] == "E04_DUPLICATE_REQUEST" else 400)
         return JSONResponse(status_code=code, content=build_error_response(reg["error_code"], request_id=request_id, detail=reg["message"]))
+    if reg.get("idempotent_replay"):
+        c.obs.log("INFO", "v3_audio_idempotent_replay", request_id=request_id, session_id=session_id)
+        return JSONResponse(
+            status_code=200,
+            content=build_idempotent_replay_payload(reg["result"]),
+            headers={"X-Idempotent-Replay": "true"},
+        )
 
     # Sanitize filename strictly (only extract safe suffix; never trust raw path)
     safe_name = Path(file.filename or "utterance.wav").name
@@ -59,4 +73,21 @@ async def v3_process_audio(
     except asyncio.CancelledError:
         c.lifecycle.finalize_cancelled(request_id)
         c.obs.record_error("E05_CANCELLED_REQUEST")
+        c.whisper_diag.record(
+            request_id=request_id,
+            audio_duration_sec=0.0,
+            vad_has_speech=False,
+            vad_score=0.0,
+            whisper_invoked=False,
+            result_category="CANCELLED",
+            error_code="E05_CANCELLED_REQUEST",
+        )
         return JSONResponse(status_code=499, content=build_error_response("E05_CANCELLED_REQUEST", request_id=request_id))
+
+
+@router.get("/diagnostics/whisper")
+async def v3_whisper_diagnostics(
+    c: V3Container = Depends(get_v3_container),
+    _auth: dict = Depends(require_v3_auth_stub),
+):
+    return JSONResponse(status_code=200, content=c.whisper_diag.snapshot())

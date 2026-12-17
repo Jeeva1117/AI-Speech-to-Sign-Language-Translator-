@@ -5,7 +5,13 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
-from .dependencies import V3Container, build_error_response, get_v3_container, require_v3_auth_stub
+from .dependencies import (
+    V3Container,
+    build_error_response,
+    build_idempotent_replay_payload,
+    get_v3_container,
+    require_v3_auth_stub,
+)
 from .schemas import TextRequestV3, TextResponseV3
 from .services import execute_text_to_isl_v3
 
@@ -36,8 +42,15 @@ async def v3_process_text(
     reg = c.lifecycle.register(req.request_id, req.session_id)
     if not reg["ok"]:
         c.obs.record_error(reg["error_code"])
-        code = 409 if reg["error_code"] == "E04_DUPLICATE_REQUEST" else 400
+        code = reg.get("http_status") or (409 if reg["error_code"] == "E04_DUPLICATE_REQUEST" else 400)
         return JSONResponse(status_code=code, content=build_error_response(reg["error_code"], request_id=req.request_id, detail=reg["message"]))
+    if reg.get("idempotent_replay"):
+        c.obs.log("INFO", "v3_text_idempotent_replay", request_id=req.request_id, session_id=req.session_id)
+        return JSONResponse(
+            status_code=200,
+            content=build_idempotent_replay_payload(reg["result"]),
+            headers={"X-Idempotent-Replay": "true"},
+        )
 
     c.lifecycle.mark_processing(req.request_id, task=asyncio.current_task())
     try:

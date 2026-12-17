@@ -82,7 +82,26 @@ class LocalWhisperProvider(SpeechRecognitionProvider):
             latency = (time.perf_counter() - t0) * 1000.0
             text = res.get("text", "").strip()
             detected_lang = res.get("language", "en")
-            
+            whisper_skipped = bool(res.get("whisper_skipped", False))
+            vad_has_speech = bool(res.get("vad_has_speech", bool(text)))
+
+            if whisper_skipped:
+                return SpeechRecognitionResult(
+                    text="",
+                    language=detected_lang,
+                    provider=self.provider_name,
+                    latency_ms=round(latency, 2),
+                    confidence=0.0,
+                    status="silence",
+                    raw_details={
+                        "model": "whisper-base",
+                        "mode": "local_offline",
+                        "vad_has_speech": vad_has_speech,
+                        "vad_speech_ratio": float(res.get("vad_speech_ratio", 0.0)),
+                        "whisper_skipped": True,
+                    },
+                )
+
             return SpeechRecognitionResult(
                 text=text,
                 language=detected_lang,
@@ -90,7 +109,13 @@ class LocalWhisperProvider(SpeechRecognitionProvider):
                 latency_ms=round(latency, 2),
                 confidence=0.95 if text else 0.0,
                 status="success" if text else "silence",
-                raw_details={"model": "whisper-base", "mode": "local_offline"}
+                raw_details={
+                    "model": "whisper-base",
+                    "mode": "local_offline",
+                    "vad_has_speech": vad_has_speech,
+                    "vad_speech_ratio": float(res.get("vad_speech_ratio", 0.0)),
+                    "whisper_skipped": False,
+                },
             )
         except Exception as e:
             latency = (time.perf_counter() - t0) * 1000.0

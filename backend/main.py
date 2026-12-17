@@ -599,7 +599,19 @@ async def speech_to_text(
     language: str = "en-US",
 ):
     try:
-        content = await file.read()
+        max_bytes = 5 * 1024 * 1024  # Matches V3 MAX_AUDIO_UPLOAD_BYTES (5 MB)
+        buf = bytearray()
+        while True:
+            chunk = await file.read(65536)
+            if not chunk:
+                break
+            buf.extend(chunk)
+            if len(buf) > max_bytes:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"Audio upload exceeds {max_bytes} byte cap.",
+                )
+        content = bytes(buf)
         suffix = (Path(file.filename or "audio.wav").suffix or ".wav").lower()
         if suffix not in SUPPORTED_AUDIO_EXTENSIONS:
             raise HTTPException(
@@ -629,6 +641,7 @@ async def speech_to_text(
             "raw_input": "", "cleaned_text": "", "disfluencies_removed": [], "repetitions_removed": []
         }
 
+        raw_det = rec_res.raw_details or {}
         return {
             "text": rec_res.text,
             "language": rec_res.language,
@@ -637,6 +650,9 @@ async def speech_to_text(
             "latency_ms": rec_res.latency_ms,
             "confidence": rec_res.confidence,
             "status": rec_res.status,
+            "error_message": rec_res.error_message,
+            "vad_has_speech": raw_det.get("vad_has_speech", False if rec_res.status in ("empty_audio", "silence") else True),
+            "whisper_skipped": raw_det.get("whisper_skipped", rec_res.status == "empty_audio"),
             "truetext": tt_res,
             "telemetry": telemetry.to_dict()
         }

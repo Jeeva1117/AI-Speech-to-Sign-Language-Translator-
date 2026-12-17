@@ -2930,6 +2930,10 @@ class RealtimeSpeech {
     this._mediaStream  = null;
     this._processor    = null;
     this._pcmChunks    = [];
+    this._v3SessionId  = `sess_live_${Math.random().toString(36).slice(2, 10)}`;
+    this._activeAudioReqId = null;
+    this._activeAudioAbort = null;
+    this._userCancelledAudio = false;
     this._supported    = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition || navigator.mediaDevices?.getUserMedia);
     this._init();
   }
@@ -3046,11 +3050,33 @@ class RealtimeSpeech {
       return { ok: false, reason: 'unavailable', message: 'Microphone capture unsupported in this browser context' };
     }
     try {
-      const gumPromise = navigator.mediaDevices.getUserMedia({ audio: true });
+      const preferredConstraints = {
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: false,
+        },
+      };
+      const gumPromise = navigator.mediaDevices.getUserMedia(preferredConstraints).catch(err => {
+        if (err?.name === 'OverconstrainedError' || err?.name === 'ConstraintNotSatisfiedError' || err?.name === 'TypeError') {
+          return navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        throw err;
+      });
       const timeoutPromise = new Promise((_, rej) =>
         setTimeout(() => rej(Object.assign(new Error('Microphone permission request timed out'), { name: 'TimeoutError' })), 6000)
       );
       this._mediaStream = await Promise.race([gumPromise, timeoutPromise]);
+      const micTrack = this._mediaStream?.getAudioTracks?.()[0];
+      this._audioTrackSettings = micTrack?.getSettings?.() || null;
+      if (this._audioTrackSettings) {
+        console.log('[SignAI] Mic track settings:', {
+          autoGainControl: this._audioTrackSettings.autoGainControl,
+          echoCancellation: this._audioTrackSettings.echoCancellation,
+          noiseSuppression: this._audioTrackSettings.noiseSuppression,
+          sampleRate: this._audioTrackSettings.sampleRate,
+        });
+      }
       if (this._startCancelled || !this._active) {
         this._mediaStream?.getTracks().forEach(t => t.stop());
         this._mediaStream = null;
@@ -3086,10 +3112,32 @@ class RealtimeSpeech {
     }
   }
 
+  cancelPendingAudio() {
+    this._userCancelledAudio = true;
+    this._pcmChunks = [];
+    if (this._activeAudioAbort) {
+      try { this._activeAudioAbort.abort('user_cancelled'); } catch {}
+      this._activeAudioAbort = null;
+    }
+    const reqId = this._activeAudioReqId;
+    this._activeAudioReqId = null;
+    if (reqId) {
+      fetch(`${CFG.API_BASE}/v3/requests/${encodeURIComponent(reqId)}/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          schema_version: '3C.1.0',
+          session_id: this._v3SessionId,
+          reason: 'user_cancelled',
+        }),
+      }).catch(() => {});
+    }
+  }
+
   async _stopAudioRecorderAndTranscribe() {
     try {
       // If Web Speech already delivered a recognized utterance during this mic session, do not duplicate via Whisper
-      if (this._webSpeechHeard) {
+      if (this._webSpeechHeard || this._userCancelledAudio) {
         this._pcmChunks = [];
         return;
       }
@@ -3110,25 +3158,55 @@ class RealtimeSpeech {
       }
 
       const wavBlob = _pcmToWav(merged, 16000);
-      const fd = new FormData();
-      fd.append('file', wavBlob, 'microphone.wav');
-      console.log(`[SignAI] 🎙️ Sending audio (${(totalLen / 16000).toFixed(2)}s) to /speech-to-text...`);
-      const res = await fetch(`${CFG.API_BASE}/speech-to-text`, { method: 'POST', body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data.detail || `Speech recognition failed (HTTP ${res.status})`, 'error', 3500);
+      if (!wavBlob || wavBlob.size < 44) {
+        showToast('Recorded audio buffer was empty', 'warning', 2800);
         return;
       }
-      if (data && data.text && data.text.trim()) {
-        console.log(`[SignAI] ✅ Server Whisper transcribed: "${data.text.trim()}"`);
-        this._emitFinal(data.text.trim(), true);
+
+      const requestId = `req_mic_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const abortCtrl = new AbortController();
+      this._activeAudioReqId = requestId;
+      this._activeAudioAbort = abortCtrl;
+
+      const fd = new FormData();
+      fd.append('file', wavBlob, 'microphone.wav');
+      fd.append('request_id', requestId);
+      fd.append('session_id', this._v3SessionId);
+      fd.append('language', 'en');
+      console.log(`[SignAI] 🎙️ Sending audio (${(totalLen / 16000).toFixed(2)}s) to /v3/process-audio (${requestId})...`);
+      const res = await fetch(`${CFG.API_BASE}/v3/process-audio`, {
+        method: 'POST',
+        body: fd,
+        signal: abortCtrl.signal,
+      });
+      if (this._userCancelledAudio) return;
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.message || data.detail || `Speech recognition failed (HTTP ${res.status})`, 'error', 3500);
+        return;
+      }
+      if (data.status === 'SILENCE_NO_SPEECH' || data.vad_has_speech === false) {
+        showToast('Microphone audio had no recognizable speech (silence detected)', 'warning', 2800);
+        return;
+      }
+      const transcript = (data?.raw_transcript || '').trim();
+      if (data.status === 'COMPLETED' && transcript) {
+        console.log(`[SignAI] ✅ V3 VAD + Whisper transcribed: "${transcript}"`);
+        this._emitFinal(transcript, true);
       } else {
         showToast('Microphone audio had no recognizable speech', 'warning', 2800);
       }
     } catch (err) {
-      console.warn('[SignAI] /speech-to-text transcription error:', err.message);
+      if (err?.name === 'AbortError' || this._userCancelledAudio) {
+        console.log('[SignAI] Microphone transcription cancelled by user');
+        return;
+      }
+      console.warn('[SignAI] /v3/process-audio transcription error:', err.message);
       showToast(`Speech transcription error: ${err.message}`, 'error', 3200);
     } finally {
+      this._activeAudioAbort = null;
+      this._activeAudioReqId = null;
       if (this._mediaStream) {
         this._mediaStream.getTracks().forEach(t => t.stop());
         this._mediaStream = null;
@@ -3148,6 +3226,7 @@ class RealtimeSpeech {
     if (this._active || this._transitioning) return false;
     this._transitioning = true;
     this._startCancelled = false;
+    this._userCancelledAudio = false;
 
     try {
       this._lastFinal = '';
@@ -3692,7 +3771,10 @@ class SignAIApp {
     if (warnEl) {
       const msgs = [];
       if (fingerspelledWords && fingerspelledWords.length) {
-        msgs.push(`🔤 OOV words fingerspelled (2-handed ISL): ${fingerspelledWords.map(w => w.toUpperCase()).join(', ')}`);
+        const fsPrefix = activeLang === 'ISL'
+          ? '🔤 OOV words — BANZSL Reference · Experimental fingerspelling fallback (not verified ISL)'
+          : `🔤 OOV words fingerspelled (${activeLang} reference)`;
+        msgs.push(`${fsPrefix}: ${fingerspelledWords.map(w => w.toUpperCase()).join(', ')}`);
       }
       if (unsupportedWords && unsupportedWords.length) {
         msgs.push(`⚠️ Unsupported words (no verified ${activeLang} sign, not substituted): ${unsupportedWords.map(w => w.toUpperCase()).join(', ')}`);
@@ -3857,6 +3939,7 @@ class SignAIApp {
       const uw = $('unsupported-warning'); if (uw) { uw.innerHTML = ''; uw.hidden = true; }
       const as = $('avatar-subtitle'); if (as) as.hidden = true;
       const aus = $('audio-upload-status'); if (aus) { aus.textContent = ''; aus.hidden = true; }
+      this.speech.cancelPendingAudio?.();
       this.engine.stop();
       this._setPlaybackEnabled(false);
     });
@@ -3878,7 +3961,7 @@ class SignAIApp {
     // Playback controls
     $('pb-play')?.addEventListener('click',   () => this.engine.play());
     $('pb-pause')?.addEventListener('click',  () => { this.engine.isPlaying ? this.engine.pause() : this.engine.play(); });
-    $('pb-stop')?.addEventListener('click',   () => { this.engine.stop(); const np = $('now-playing'); if (np) np.hidden = true; });
+    $('pb-stop')?.addEventListener('click',   () => { this.speech.cancelPendingAudio?.(); this.engine.stop(); const np = $('now-playing'); if (np) np.hidden = true; });
     $('pb-replay')?.addEventListener('click', () => this.engine.replay());
 
     // Speed slider
@@ -4104,6 +4187,11 @@ class SignAIApp {
       statusEl.classList.toggle('error', isError);
     };
 
+    if (!file || file.size < 44) {
+      setStatus('Audio file is empty or too short (< 44 bytes).', true);
+      showToast('Empty or invalid audio file', 'warning', 3000);
+      return;
+    }
     setStatus(`Transcribing "${file.name}" (${(file.size / 1024).toFixed(1)} KB)...`, false);
     const fd = new FormData();
     fd.append('file', file);

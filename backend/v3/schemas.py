@@ -73,6 +73,10 @@ class AudioProcessResponseV3(StrictV3Model):
     audio_duration_sec: float
     vad_has_speech: bool
     vad_speech_ratio: float
+    vad_score: float = 0.0
+    vad_noise_floor: float = 0.0
+    whisper_invoked: bool = False
+    result_category: str = ""
     raw_transcript: str
     text_pipeline: Optional[TextResponseV3] = None
     latencies_ms: Dict[str, float]
