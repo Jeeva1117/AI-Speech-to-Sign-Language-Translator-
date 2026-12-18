@@ -243,8 +243,8 @@ async def get_sign_motion(gloss: str):
 @app.get("/api/isl/sign-motion/{gloss}")
 async def get_isl_sign_motion(
     gloss: str,
-    one_euro: Optional[bool] = None,
-    palm_guard: Optional[bool] = None,
+    one_euro: bool | None = None,
+    palm_guard: bool | None = None,
 ):
     seq = get_isl_motion_sequence(gloss, use_one_euro=one_euro, use_palm_guard=palm_guard)
     if seq is not None:
