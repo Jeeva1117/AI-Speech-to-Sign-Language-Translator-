@@ -93,7 +93,7 @@ def get_isl_word_index() -> Dict[str, List[Path]]:
     return index
 
 
-def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
+def get_isl_motion_sequence(gloss: str, trim_active_window: bool = True) -> Optional[Dict[str, Any]]:
     """
     Retrieve a verified ISL INCLUDE Parquet take and convert it to
     avatar-compatible kinematics frames.
@@ -143,10 +143,14 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
     rh_pres = ~np.isnan(rh[:, 0, 0])
     face_pres = ~np.isnan(face[:, 0, 0])
 
-    lh_c = _interpolate_nans(lh, max_gap=4)
-    rh_c = _interpolate_nans(rh, max_gap=4)
-    pose_c = _interpolate_nans(pose, max_gap=6)
+    lh_c = _interpolate_nans(lh, max_gap=8)
+    rh_c = _interpolate_nans(rh, max_gap=8)
+    pose_c = _interpolate_nans(pose, max_gap=8)
     face_c = _interpolate_nans(face, max_gap=8)
+
+    # Recompute presence after short-gap interpolation so brief motion-blur dropouts stay smooth
+    lh_pres = ~np.isnan(lh_c[:, 0, 0])
+    rh_pres = ~np.isnan(rh_c[:, 0, 0])
 
     # Compute overall + proximal/distal finger curls
     lh_curls = _compute_finger_curls(lh_c)
@@ -199,11 +203,17 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
         th_abd = max(0.0, min(1.2, th_abd))
 
         # Palm basis from wrist(0), index MCP(5), middle MCP(9), pinky MCP(17)
+        # Convert MediaPipe (+x right, +y down, -z toward cam) -> Tahin World (+X, -Y, -Z)
+        def _mp_to_tahin(v: np.ndarray) -> np.ndarray:
+            return np.array([float(v[0]), -float(v[1]), -float(v[2])], dtype=np.float32)
+
         fwd = h_pts[9] - h_pts[0]
         nf = float(np.linalg.norm(fwd))
         across = (h_pts[5] - h_pts[17]) if is_right else (h_pts[17] - h_pts[5])
         na = float(np.linalg.norm(across))
         w_pitch, w_yaw, w_roll = 0.0, 0.0, 0.0
+        finger_dir_w = [0.0, -1.0, 0.0]
+        palm_n_w = [1.0, 0.0, 0.0] if is_right else [-1.0, 0.0, 0.0]
         if nf > 1e-5 and na > 1e-5:
             fwd_n = fwd / nf
             acc_n = across / na
@@ -215,6 +225,21 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
                 w_yaw = max(-0.9, min(0.9, math.atan2(float(fwd_n[0]), max(1e-3, math.hypot(float(fwd_n[1]), float(fwd_n[2]))))))
                 w_roll = max(-1.2, min(1.2, math.atan2(float(palm_n[0]), float(palm_n[2]))))
 
+            # Tahin world-space orthonormal finger direction (+Y_local) & palmar normal (+Z_local)
+            fw_w = _mp_to_tahin(fwd)
+            nfw = float(np.linalg.norm(fw_w))
+            rad_w = _mp_to_tahin(h_pts[5] - h_pts[17])
+            nrd = float(np.linalg.norm(rad_w))
+            if nfw > 1e-5 and nrd > 1e-5:
+                fw_u = fw_w / nfw
+                rad_u = rad_w / nrd
+                pn_raw = np.cross(rad_u, fw_u) if is_right else np.cross(fw_u, rad_u)
+                npnw = float(np.linalg.norm(pn_raw))
+                if npnw > 1e-5:
+                    pn_u = pn_raw / npnw
+                    finger_dir_w = [round(float(fw_u[0]), 4), round(float(fw_u[1]), 4), round(float(fw_u[2]), 4)]
+                    palm_n_w = [round(float(pn_u[0]), 4), round(float(pn_u[1]), 4), round(float(pn_u[2]), 4)]
+
         return {
             "mcp_curls": mcp_c,
             "pip_curls": pip_c,
@@ -222,6 +247,8 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
             "wrist_pitch": round(w_pitch, 4),
             "wrist_yaw": round(w_yaw, 4),
             "wrist_roll": round(w_roll, 4),
+            "finger_dir": finger_dir_w,
+            "palm_normal": palm_n_w,
         }
 
     frames_out: List[Dict[str, Any]] = []
@@ -254,11 +281,14 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
         r_det = _hand_detail(rh_c[t], is_right=True, present=bool(rh_pres[t]))
         l_det = _hand_detail(lh_c[t], is_right=False, present=bool(lh_pres[t]))
 
-        # Normalized wrist positions relative to shoulders & nose for distinct 3D signing height
+        # Normalized wrist positions relative to shoulders & nose (Tahin-compatible 3D axes)
         r_wr_y_rel_nose = float((r_wr[1] - nose[1]) / sh_w)
         l_wr_y_rel_nose = float((l_wr[1] - nose[1]) / sh_w)
         r_wr_x_rel_sh = float((r_wr[0] - sh_mid[0]) / sh_w)
         l_wr_x_rel_sh = float((l_wr[0] - sh_mid[0]) / sh_w)
+        # Positive z_rel_sh means wrist reaches forward toward the camera (-z in MediaPipe)
+        r_wr_z_rel_sh = float((r_sh[2] - r_wr[2]) / sh_w)
+        l_wr_z_rel_sh = float((l_sh[2] - l_wr[2]) / sh_w)
 
         # Upper-body torso posture
         sp_roll = max(-0.30, min(0.30, float((r_sh[1] - l_sh[1]) / sh_w)))
@@ -302,6 +332,7 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
                     "wrist_roll": r_det["wrist_roll"],
                     "wrist_rel_nose_y": round(r_wr_y_rel_nose, 4),
                     "wrist_rel_sh_x": round(r_wr_x_rel_sh, 4),
+                    "wrist_rel_sh_z": round(r_wr_z_rel_sh, 4),
                 },
                 "left_arm": {
                     "elevation": round(l_elev, 4),
@@ -314,6 +345,7 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
                     "wrist_roll": l_det["wrist_roll"],
                     "wrist_rel_nose_y": round(l_wr_y_rel_nose, 4),
                     "wrist_rel_sh_x": round(l_wr_x_rel_sh, 4),
+                    "wrist_rel_sh_z": round(l_wr_z_rel_sh, 4),
                 },
                 "right_fingers": {
                     "thumb": round(float(rh_curls[t, 0]), 4),
@@ -346,6 +378,52 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
             },
         })
 
+    lh_active = [bool(f["has_left_hand"]) and f["retargeting"]["left_arm"]["wrist_rel_nose_y"] < 1.8 for f in frames_out]
+    rh_active = [bool(f["has_right_hand"]) and f["retargeting"]["right_arm"]["wrist_rel_nose_y"] < 1.8 for f in frames_out]
+
+    source_total_frames = T
+    source_duration_ms = int(round(T * (1000.0 / 30.0)))
+    active_window_applied = False
+    active_window_indices = [0, max(0, T - 1)]
+    frames_final = frames_out
+
+    if trim_active_window and T >= 16:
+        any_active = [i for i in range(T) if lh_active[i] or rh_active[i]]
+        if len(any_active) < 4:
+            # Fallback for low-space signs: detect relative lift/forward reach from clip baseline
+            ry_vals = [f["retargeting"]["right_arm"]["wrist_rel_nose_y"] for f in frames_out]
+            ly_vals = [f["retargeting"]["left_arm"]["wrist_rel_nose_y"] for f in frames_out]
+            rz_vals = [f["retargeting"]["right_arm"]["wrist_rel_sh_z"] for f in frames_out]
+            lz_vals = [f["retargeting"]["left_arm"]["wrist_rel_sh_z"] for f in frames_out]
+            ry_rest = float(np.percentile(ry_vals, 90))
+            ly_rest = float(np.percentile(ly_vals, 90))
+            rz_rest = float(np.percentile(rz_vals, 10))
+            lz_rest = float(np.percentile(lz_vals, 10))
+            any_active = [
+                i for i in range(T)
+                if (ry_rest - ry_vals[i] > 0.35)
+                or (ly_rest - ly_vals[i] > 0.35)
+                or (rz_vals[i] - rz_rest > 0.50)
+                or (lz_vals[i] - lz_rest > 0.50)
+            ]
+
+        if len(any_active) >= 4:
+            start_idx = max(0, any_active[0] - 2)
+            end_idx = min(T - 1, any_active[-1] + 2)
+            if (end_idx - start_idx + 1) >= 12 and (end_idx - start_idx + 1) < T:
+                active_window_applied = True
+                active_window_indices = [start_idx, end_idx]
+                frames_final = []
+                for rel_i, f in enumerate(frames_out[start_idx : end_idx + 1]):
+                    f_copy = dict(f)
+                    f_copy["source_timestamp_ms"] = f["timestamp_ms"]
+                    f_copy["timestamp_ms"] = int(round(rel_i * (1000.0 / 30.0)))
+                    frames_final.append(f_copy)
+
+    lh_active_final = [bool(f["has_left_hand"]) and f["retargeting"]["left_arm"]["wrist_rel_nose_y"] < 1.8 for f in frames_final]
+    rh_active_final = [bool(f["has_right_hand"]) and f["retargeting"]["right_arm"]["wrist_rel_nose_y"] < 1.8 for f in frames_final]
+    final_T = len(frames_final)
+
     return {
         "status": "verified_isl_include",
         "language": "ISL",
@@ -353,12 +431,16 @@ def get_isl_motion_sequence(gloss: str) -> Optional[Dict[str, Any]]:
         "category": target_path.parent.parent.name,
         "source_sample": target_path.name,
         "articulation_schema": "isl_holistic_v2",
-        "requires_both_hands": bool(np.mean(lh_pres) > 0.15 and np.mean(rh_pres) > 0.15),
+        "requires_both_hands": bool(np.mean(lh_active_final) > 0.15 and np.mean(rh_active_final) > 0.15),
         "transition_ms": 220,
         "fps": 30.0,
-        "duration_ms": int(round(T * (1000.0 / 30.0))),
-        "total_frames": T,
-        "frames": frames_out,
+        "duration_ms": int(round(final_T * (1000.0 / 30.0))),
+        "total_frames": final_T,
+        "source_total_frames": source_total_frames,
+        "source_duration_ms": source_duration_ms,
+        "active_window_applied": active_window_applied,
+        "active_window_indices": active_window_indices,
+        "frames": frames_final,
     }
 
 

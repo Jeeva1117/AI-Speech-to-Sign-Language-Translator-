@@ -355,6 +355,7 @@ class TahinAnalyticTwoBoneIK {
         qArmBindWorld: qArmWorld.clone(),
         qArmBindLocal: arm.quaternion.clone(),
         qForeBindLocal: fore.quaternion.clone(),
+        qHandBindLocal: hand.quaternion.clone(),
         d1RestWorld: d1Rest,
         restPerpWorld: new THREE.Vector3(0.0, -0.5, -0.866),
         vArmToForeLocal,
@@ -488,7 +489,7 @@ class TahinAnalyticTwoBoneIK {
       quatNormOk: Math.abs(qArmLocal.length() - 1.0) < 1e-4 && Math.abs(qForeLocal.length() - 1.0) < 1e-4,
     };
 
-    return { qArmLocal, qForeLocal, pElbowFK, pWristFK };
+    return { qArmLocal, qForeLocal, qParentW, qForeWorldActual, pElbowFK, pWristFK };
   }
 }
 
@@ -518,6 +519,41 @@ class TahinHandPoseController {
     );
     this._tmpQuat.setFromEuler(this._tmpEuler);
     handBone.quaternion.slerp(this._tmpQuat, alpha);
+  }
+
+  /**
+   * Apply world-space palm/finger orientation compensated for the actual forearm world rotation.
+   * Tahin hand bone convention: +Y_local = finger_dir, +Z_local = palm_normal, +X_local = Y x Z.
+   */
+  applyWorldCompensatedWrist(handBone, qHandBindLocal, qForeWorldNow, dir0, dir1, palm0, palm1, frac, poseMix, alpha = 0.55) {
+    if (!handBone || !qForeWorldNow || !Array.isArray(dir0) || !Array.isArray(palm0)) return false;
+    const d1 = Array.isArray(dir1) ? dir1 : dir0;
+    const p1 = Array.isArray(palm1) ? palm1 : palm0;
+    const yAxis = new THREE.Vector3(
+      dir0[0] * (1 - frac) + d1[0] * frac,
+      dir0[1] * (1 - frac) + d1[1] * frac,
+      dir0[2] * (1 - frac) + d1[2] * frac
+    );
+    if (yAxis.lengthSq() < 1e-8) return false;
+    yAxis.normalize();
+
+    const pVec = new THREE.Vector3(
+      palm0[0] * (1 - frac) + p1[0] * frac,
+      palm0[1] * (1 - frac) + p1[1] * frac,
+      palm0[2] * (1 - frac) + p1[2] * frac
+    );
+    const zAxis = pVec.clone().addScaledVector(yAxis, -pVec.dot(yAxis));
+    if (zAxis.lengthSq() < 1e-8) return false;
+    zAxis.normalize();
+
+    const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
+    const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+    const qHandWorldTarget = new THREE.Quaternion().setFromRotationMatrix(basisMat).normalize();
+    const qHandLocalTarget = qForeWorldNow.clone().invert().multiply(qHandWorldTarget).normalize();
+    const mix = THREE.MathUtils.clamp(poseMix ?? 1.0, 0, 1);
+    const qBlended = qHandBindLocal ? qHandBindLocal.clone().slerp(qHandLocalTarget, mix) : qHandLocalTarget;
+    handBone.quaternion.slerp(qBlended, alpha);
+    return true;
   }
 
   applyRelaxedPose(fingerMap, alpha = 0.35) {
@@ -1603,6 +1639,12 @@ class AvatarRenderer {
         hdX: 0, hdY: 0, hdZ: 0
       };
       const START = coarticulateFromPrev ? this._captureCurrentPose() : REST;
+      const qRArmRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(REST.rUX ?? 1.35, REST.rUY ?? 0, REST.rUZ ?? 0, 'XYZ'));
+      const qRForeRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(REST.rFX ?? 0.05, REST.rFY ?? 0, REST.rFZ ?? 0, 'XYZ'));
+      const qRHandRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(REST.rHX ?? 0, REST.rHY ?? 0, REST.rHZ ?? 0, 'XYZ'));
+      const qLArmRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(REST.lUX ?? 1.35, REST.lUY ?? 0, REST.lUZ ?? 0, 'XYZ'));
+      const qLForeRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(REST.lFX ?? 0.05, REST.lFY ?? 0, REST.lFZ ?? 0, 'XYZ'));
+      const qLHandRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(REST.lHX ?? 0, REST.lHY ?? 0, REST.lHZ ?? 0, 'XYZ'));
 
       const totalFrames = rawFrames.length;
       const motionDur = motionData.duration_ms || (totalFrames * 33.3);
@@ -1625,11 +1667,9 @@ class AvatarRenderer {
         // - Ease into sign from START (prev pose or REST) over blendInFrac
         // - If another sign follows, hold active pose into transition; otherwise ease smoothly back to REST
         const inEase = progress < blendInFrac ? smooth(progress / blendInFrac) : 1.0;
-        const outEase = (!holdIntoNext && progress > 0.78) ? smooth((1.0 - progress) / 0.22) : 1.0;
+        const outEase = (!holdIntoNext && progress > 0.86) ? smooth((1.0 - progress) / 0.14) : 1.0;
         const armWeight = Math.max(0, Math.min(1, inEase * outEase));
-        const poseMix = (!coarticulateFromPrev && !holdIntoNext)
-          ? Math.sin(progress * Math.PI) ** 0.65
-          : armWeight;
+        const poseMix = armWeight;
 
         // Sample frame
         const frameFloat = progress * (totalFrames - 1);
@@ -1769,16 +1809,26 @@ class AvatarRenderer {
 
           const rWrNoseY = lerpVal(r0.right_arm?.wrist_rel_nose_y, r1.right_arm?.wrist_rel_nose_y);
           const rWrShX   = lerpVal(r0.right_arm?.wrist_rel_sh_x, r1.right_arm?.wrist_rel_sh_x);
+          const rWrShZ   = lerpVal(r0.right_arm?.wrist_rel_sh_z, r1.right_arm?.wrist_rel_sh_z);
+          const hasRWrZ  = (r0.right_arm?.wrist_rel_sh_z !== undefined || r1.right_arm?.wrist_rel_sh_z !== undefined);
+
           const lWrNoseY = lerpVal(r0.left_arm?.wrist_rel_nose_y, r1.left_arm?.wrist_rel_nose_y);
           const lWrShX   = lerpVal(r0.left_arm?.wrist_rel_sh_x, r1.left_arm?.wrist_rel_sh_x);
+          const lWrShZ   = lerpVal(r0.left_arm?.wrist_rel_sh_z, r1.left_arm?.wrist_rel_sh_z);
+          const hasLWrZ  = (r0.left_arm?.wrist_rel_sh_z !== undefined || r1.left_arm?.wrist_rel_sh_z !== undefined);
 
-          let rxTgt = clamp(rWrShX !== 0 ? (-0.14 + rWrShX * 0.22) : (-0.18 - clamp(rAbd, -0.3, 0.5) * 0.12), -0.38, 0.04);
-          let ryTgt = clamp(rWrNoseY !== 0 ? (1.42 - rWrNoseY * 0.22) : (1.22 + rLift * 0.22), 1.04, 1.64);
-          let rzTgt = clamp(0.24 + Math.min(0.18, Math.abs(rFlex || 0) * 0.08 + Math.max(0, rLift) * 0.06), 0.20, 0.44);
+          // Tahin calibrated shoulder width = 0.336 m, nose/cheek height = 1.57 m
+          let rxTgt = clamp(rWrShX !== 0 ? (rWrShX * 0.336) : (-0.18 - clamp(rAbd, -0.3, 0.5) * 0.12), -0.38, 0.12);
+          let ryTgt = clamp(rWrNoseY !== 0 ? (1.57 - rWrNoseY * 0.26) : (1.22 + rLift * 0.22), 1.04, 1.66);
+          let rzTgt = hasRWrZ
+            ? clamp(0.18 + clamp(rWrShZ, 0.0, 2.0) * 0.13, 0.18, 0.44)
+            : clamp(0.24 + Math.min(0.18, Math.abs(rFlex || 0) * 0.08 + Math.max(0, rLift) * 0.06), 0.20, 0.44);
 
-          let lxTgt = clamp(lWrShX !== 0 ? (0.14 + lWrShX * 0.22) : (0.18 + clamp(lAbd, -0.3, 0.5) * 0.12), -0.04, 0.38);
-          let lyTgt = clamp(lWrNoseY !== 0 ? (1.42 - lWrNoseY * 0.22) : (1.22 + lLift * 0.22), 1.04, 1.64);
-          let lzTgt = clamp(0.24 + Math.min(0.18, Math.abs(lFlex || 0) * 0.08 + Math.max(0, lLift) * 0.06), 0.20, 0.44);
+          let lxTgt = clamp(lWrShX !== 0 ? (lWrShX * 0.336) : (0.18 + clamp(lAbd, -0.3, 0.5) * 0.12), -0.12, 0.38);
+          let lyTgt = clamp(lWrNoseY !== 0 ? (1.57 - lWrNoseY * 0.26) : (1.22 + lLift * 0.22), 1.04, 1.66);
+          let lzTgt = hasLWrZ
+            ? clamp(0.18 + clamp(lWrShZ, 0.0, 2.0) * 0.13, 0.18, 0.44)
+            : clamp(0.24 + Math.min(0.18, Math.abs(lFlex || 0) * 0.08 + Math.max(0, lLift) * 0.06), 0.20, 0.44);
 
           // Maintain minimum left/right wrist separation in two-handed signs
           if (hasRightHand && hasLeftHand && Math.abs(lxTgt - rxTgt) < 0.09) {
@@ -1787,39 +1837,85 @@ class AvatarRenderer {
             lxTgt = midX + 0.045;
           }
 
+          let ikR = null;
           if (hasRightHand) {
-            const ikR = this._analyticIK.solve('right', new THREE.Vector3(rxTgt, ryTgt, rzTgt));
+            ikR = this._analyticIK.solve('right', new THREE.Vector3(rxTgt, ryTgt, rzTgt));
             if (ikR) {
-              const qArmTarget = rCh.qArmBindLocal.clone().slerp(ikR.qArmLocal, poseMix);
-              const qForeTarget = rCh.qForeBindLocal.clone().slerp(ikR.qForeLocal, poseMix);
+              const qArmTarget = qRArmRest.clone().slerp(ikR.qArmLocal, poseMix);
+              const qForeTarget = qRForeRest.clone().slerp(ikR.qForeLocal, poseMix);
               this._rUpperArm.quaternion.slerp(qArmTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
               if (this._rForearm) this._rForearm.quaternion.slerp(qForeTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
             }
           } else {
-            this._rUpperArm.quaternion.slerp(rCh.qArmBindLocal, 0.25);
-            if (this._rForearm) this._rForearm.quaternion.slerp(rCh.qForeBindLocal, 0.25);
+            this._rUpperArm.quaternion.slerp(qRArmRest, 0.25);
+            if (this._rForearm) this._rForearm.quaternion.slerp(qRForeRest, 0.25);
           }
 
+          let ikL = null;
           if (hasLeftHand) {
-            const ikL = this._analyticIK.solve('left', new THREE.Vector3(lxTgt, lyTgt, lzTgt));
+            ikL = this._analyticIK.solve('left', new THREE.Vector3(lxTgt, lyTgt, lzTgt));
             if (ikL) {
-              const qArmTarget = lCh.qArmBindLocal.clone().slerp(ikL.qArmLocal, poseMix);
-              const qForeTarget = lCh.qForeBindLocal.clone().slerp(ikL.qForeLocal, poseMix);
+              const qArmTarget = qLArmRest.clone().slerp(ikL.qArmLocal, poseMix);
+              const qForeTarget = qLForeRest.clone().slerp(ikL.qForeLocal, poseMix);
               this._lUpperArm.quaternion.slerp(qArmTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
               if (this._lForearm) this._lForearm.quaternion.slerp(qForeTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
             }
           } else {
-            this._lUpperArm.quaternion.slerp(lCh.qArmBindLocal, 0.25);
-            if (this._lForearm) this._lForearm.quaternion.slerp(lCh.qForeBindLocal, 0.25);
+            this._lUpperArm.quaternion.slerp(qLArmRest, 0.25);
+            if (this._lForearm) this._lForearm.quaternion.slerp(qLForeRest, 0.25);
           }
 
           if (this._rForearmTwist) this._rForearmTwist.rotation.y = blendPrev(tgtRFTY, base.rFTY);
           if (this._rClavicle) this._rClavicle.rotation.set(blendPrev(tgtRCLX, base.rCLX), REST.rCLY || 0, blendPrev(tgtRCLZ, base.rCLZ));
-          this._handController.applyWristSlerp(this._rHand, blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ), 0.45);
+          if (hasRightHand && ikR && this._rHand) {
+            const qForeWorldNowR = ikR.qParentW.clone()
+              .multiply(this._rUpperArm.quaternion)
+              .multiply(this._rForearm ? this._rForearm.quaternion : qRForeRest)
+              .normalize();
+            const appliedWorldR = this._handController.applyWorldCompensatedWrist(
+              this._rHand,
+              qRHandRest,
+              qForeWorldNowR,
+              r0.right_hand_detail?.finger_dir,
+              r1.right_hand_detail?.finger_dir,
+              r0.right_hand_detail?.palm_normal,
+              r1.right_hand_detail?.palm_normal,
+              frac,
+              poseMix,
+              0.55
+            );
+            if (!appliedWorldR) {
+              this._handController.applyWristSlerp(this._rHand, blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ), 0.45);
+            }
+          } else if (this._rHand) {
+            this._rHand.quaternion.slerp(qRHandRest, 0.25);
+          }
 
           if (this._lForearmTwist) this._lForearmTwist.rotation.y = blendPrev(tgtLFTY, base.lFTY);
           if (this._lClavicle) this._lClavicle.rotation.set(blendPrev(tgtLCLX, base.lCLX), REST.lCLY || 0, blendPrev(tgtLCLZ, base.lCLZ));
-          this._handController.applyWristSlerp(this._lHand, blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ), 0.45);
+          if (hasLeftHand && ikL && this._lHand) {
+            const qForeWorldNowL = ikL.qParentW.clone()
+              .multiply(this._lUpperArm.quaternion)
+              .multiply(this._lForearm ? this._lForearm.quaternion : qLForeRest)
+              .normalize();
+            const appliedWorldL = this._handController.applyWorldCompensatedWrist(
+              this._lHand,
+              qLHandRest,
+              qForeWorldNowL,
+              r0.left_hand_detail?.finger_dir,
+              r1.left_hand_detail?.finger_dir,
+              r0.left_hand_detail?.palm_normal,
+              r1.left_hand_detail?.palm_normal,
+              frac,
+              poseMix,
+              0.55
+            );
+            if (!appliedWorldL) {
+              this._handController.applyWristSlerp(this._lHand, blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ), 0.45);
+            }
+          } else if (this._lHand) {
+            this._lHand.quaternion.slerp(qLHandRest, 0.25);
+          }
         } else {
           tgtRUX = blendPrev(tgtRUX, base.rUX); tgtRUZ = blendPrev(tgtRUZ, base.rUZ);
           tgtRFX = blendPrev(tgtRFX, base.rFX); tgtRFZ = blendPrev(tgtRFZ, base.rFZ);
