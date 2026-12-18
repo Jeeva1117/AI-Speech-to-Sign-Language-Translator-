@@ -27,7 +27,7 @@ ISL_CORPUS_PATH = ROOT / "data" / "isl_dataset.json"
 ISL_STOP_WORDS = {
     "am", "is", "are", "was", "were", "be", "been", "being",
     "a", "an", "the", "to", "of", "in", "on", "at", "for",
-    "with", "about", "into", "from", "by", "as",
+    "with", "about", "into", "by", "as",
     "do", "does", "did", "have", "has", "had", "will", "shall",
     "can", "could", "may", "might",
 }
@@ -146,6 +146,11 @@ INCLUDE_COMPOUND_PHRASES = {
     "you all": "YOUPLURAL",
 }
 
+# Multi-word technical expressions preserved as atomic concepts before single-word lemmatization
+PRESERVED_MULTIWORD_EXPRESSIONS = {
+    "machine learning": "MACHINE LEARNING",
+}
+
 # Exact synonym / spelling normalization onto existing INCLUDE labels (never substitutes unrelated concepts)
 INCLUDE_EXACT_ALIASES = {
     "thanks": "THANKYOU",
@@ -203,6 +208,13 @@ def _apply_include_compounds(tokens: List[str]) -> Tuple[List[str], List[str]]:
                     target = INCLUDE_COMPOUND_PHRASES[phrase]
                     merged.append(target)
                     applied.append(f"Normalized INCLUDE compound '{phrase}' -> {target}")
+                    i += n
+                    matched = True
+                    break
+                if phrase in PRESERVED_MULTIWORD_EXPRESSIONS:
+                    target = PRESERVED_MULTIWORD_EXPRESSIONS[phrase]
+                    merged.append(target)
+                    applied.append(f"Preserved multi-word expression '{phrase}' as single concept")
                     i += n
                     matched = True
                     break
@@ -376,6 +388,9 @@ def _clause_to_isl_gloss(clause: Dict[str, Any], is_question: bool) -> Tuple[Lis
     for w in merged_words:
         wl = w.lower()
         wu = w.upper()
+        if wu in PRESERVED_MULTIWORD_EXPRESSIONS.values():
+            core_tokens.append(wu)
+            continue
         if wu in protected_time_vals:
             time_markers.append(wu)
             continue
@@ -437,7 +452,7 @@ def _single_sentence_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str], 
     corpus = _load_isl_corpus()
     if not norm_info["protected_times"] and norm_info["flat_norm"] in corpus:
         toks, comp_rules = _apply_include_compounds(corpus[norm_info["flat_norm"]])
-        rules = [f"Matched verified ISL parallel corpus sentence '{norm_info['flat_norm']}' (SOV)"]
+        rules = [f"Matched unvalidated engineering parallel corpus entry '{norm_info['flat_norm']}' (not expert-validated)"]
         rules.extend(comp_rules)
         clauses = parse_english_clauses(norm_info)
         return toks, rules, norm_info, clauses

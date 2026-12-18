@@ -93,9 +93,9 @@ def get_isl_word_index() -> Dict[str, List[Path]]:
     return index
 
 
-# Experimental motion-stability feature flags (MUST remain False by default)
-ENABLE_ONE_EURO_TEST_PHRASES: bool = False
-ENABLE_PALM_CONTINUITY_GUARD: bool = False
+# Scoped motion-stability feature flags (enabled ONLY for TEST_STABILITY_GLOSSES)
+ENABLE_ONE_EURO_TEST_PHRASES: bool = True
+ENABLE_PALM_CONTINUITY_GUARD: bool = True
 TEST_STABILITY_GLOSSES = frozenset({"hello", "thankyou", "goodmorning"})
 
 
