@@ -148,7 +148,12 @@ INCLUDE_COMPOUND_PHRASES = {
 
 # Multi-word technical expressions preserved as atomic concepts before single-word lemmatization
 PRESERVED_MULTIWORD_EXPRESSIONS = {
+    "artificial intelligence": "ARTIFICIAL INTELLIGENCE",
     "machine learning": "MACHINE LEARNING",
+    "natural language processing": "NATURAL LANGUAGE PROCESSING",
+    "large language models": "LARGE LANGUAGE MODELS",
+    "ai agent": "AI AGENT",
+    "agentic ai": "AGENTIC AI",
 }
 
 # Exact synonym / spelling normalization onto existing INCLUDE labels (never substitutes unrelated concepts)
@@ -567,10 +572,12 @@ def plan_isl_sequence(
     unsupported_words: List[str] = []
     fingerspelled_words: List[str] = []
 
+    supported_concepts: List[str] = []
     for tok in gloss_tokens:
         tok_low = tok.lower()
         amb_info = ambiguous_words_map.get(tok_low)
         if tok_low in isl_index:
+            supported_concepts.append(tok_low)
             sign_status[tok_low] = "verified_isl_include"
             sign_sources[tok_low] = "dataset_derived_include_unreviewed"
             vocabulary_resolution.append({
@@ -628,12 +635,17 @@ def plan_isl_sequence(
     else:
         s4c_status = "RULE_BASED_UNVALIDATED"
 
+    nmm = dict(understanding.get("non_manual_markers") or {})
+    nmm["visually_expressed_on_avatar"] = False
+    nmm["avatar_facial_morph_targets"] = 0
+
     return {
         "original_input": sentence,
         "normalized_text": norm_info["flat_norm"],
         "translation_status": "RULE_BASED_UNVALIDATED_SOV",
         "stage4c_translation_status": s4c_status,
         "expert_validated": False,
+        "requires_linguistic_review": True,
         "validation_notes": "Rule-based engineering translation; not validated by Deaf/qualified ISL experts.",
         "sentence_type": understanding["sentence_type"],
         "clauses": understanding["clauses"],
@@ -646,11 +658,13 @@ def plan_isl_sequence(
         "negation": understanding["negation"],
         "question_markers": understanding["question_markers"],
         "modal_information": understanding["modal_information"],
-        "non_manual_markers": understanding["non_manual_markers"],
+        "non_manual_markers": nmm,
         "unresolved_linguistic_decisions": understanding["unresolved_linguistic_decisions"],
         "context_disambiguation": understanding["context_disambiguation"],
         "isl_gloss_sequence": [t.lower() for t in gloss_tokens],
         "gloss_tokens": [t.lower() for t in gloss_tokens],
+        "supported_concepts": supported_concepts,
+        "fallback_concepts": list(fingerspelled_words),
         "vocabulary_resolution": vocabulary_resolution,
         "play_tokens": play_tokens,
         "animations": animations,

@@ -96,7 +96,17 @@ def get_isl_word_index() -> Dict[str, List[Path]]:
 # Scoped motion-stability feature flags (enabled ONLY for TEST_STABILITY_GLOSSES)
 ENABLE_ONE_EURO_TEST_PHRASES: bool = True
 ENABLE_PALM_CONTINUITY_GUARD: bool = True
-TEST_STABILITY_GLOSSES = frozenset({"hello", "thankyou", "goodmorning"})
+TEST_STABILITY_GLOSSES = frozenset({
+    "hello",
+    "thankyou",
+    "goodmorning",
+    "howareyou",
+    "you",
+    "happy",
+    "school",
+    "doctor",
+    "book",
+})
 
 
 def _one_euro_alpha(cutoff: float, dt: float) -> float:
