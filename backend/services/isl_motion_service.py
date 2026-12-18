@@ -93,7 +93,158 @@ def get_isl_word_index() -> Dict[str, List[Path]]:
     return index
 
 
-def get_isl_motion_sequence(gloss: str, trim_active_window: bool = True) -> Optional[Dict[str, Any]]:
+# Experimental motion-stability feature flags (MUST remain False by default)
+ENABLE_ONE_EURO_TEST_PHRASES: bool = False
+ENABLE_PALM_CONTINUITY_GUARD: bool = False
+TEST_STABILITY_GLOSSES = frozenset({"hello", "thankyou", "goodmorning"})
+
+
+def _one_euro_alpha(cutoff: float, dt: float) -> float:
+    tau = 1.0 / (2.0 * math.pi * max(1e-4, cutoff))
+    return 1.0 / (1.0 + tau / max(1e-4, dt))
+
+
+def _apply_one_euro_series(
+    values: List[float],
+    timestamps_ms: List[float],
+    min_cutoff: float = 1.8,
+    beta: float = 0.08,
+    d_cutoff: float = 1.0,
+) -> List[float]:
+    """Fresh, stateless One-Euro adaptive low-pass filter on a 1D sequence."""
+    n = len(values)
+    if n < 2:
+        return list(values)
+    out = [float(values[0])]
+    dx_prev = 0.0
+    for i in range(1, n):
+        v = values[i]
+        if v is None or not math.isfinite(float(v)):
+            out.append(out[-1])
+            continue
+        dt_ms = float(timestamps_ms[i]) - float(timestamps_ms[i - 1])
+        dt = (dt_ms / 1000.0) if dt_ms > 1.0 else (1.0 / 30.0)
+        dx = (float(v) - out[-1]) / dt
+        a_d = _one_euro_alpha(d_cutoff, dt)
+        dx_hat = a_d * dx + (1.0 - a_d) * dx_prev
+        cutoff = min_cutoff + beta * abs(dx_hat)
+        a = _one_euro_alpha(cutoff, dt)
+        out.append(a * float(v) + (1.0 - a) * out[-1])
+        dx_prev = dx_hat
+    return out
+
+
+def _apply_one_euro_to_frames(frames: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Apply One-Euro filtering to normalized wrist positions and finger curls."""
+    if len(frames) < 2:
+        return frames
+    import copy
+    filtered = copy.deepcopy(frames)
+    ts = [float(f.get("timestamp_ms", i * (1000.0 / 30.0))) for i, f in enumerate(filtered)]
+
+    for arm_key in ("right_arm", "left_arm"):
+        for field in ("wrist_rel_nose_y", "wrist_rel_sh_x", "wrist_rel_sh_z"):
+            series = [f["retargeting"][arm_key][field] for f in filtered]
+            sm = _apply_one_euro_series(series, ts, min_cutoff=1.8, beta=0.08, d_cutoff=1.0)
+            for f, val in zip(filtered, sm):
+                f["retargeting"][arm_key][field] = round(val, 4)
+
+    for fin_key in ("right_fingers", "left_fingers"):
+        for digit in ("thumb", "index", "middle", "ring", "pinky"):
+            series = [f["retargeting"][fin_key][digit] for f in filtered]
+            sm = _apply_one_euro_series(series, ts, min_cutoff=2.5, beta=0.05, d_cutoff=1.0)
+            for f, val in zip(filtered, sm):
+                f["retargeting"][fin_key][digit] = round(max(0.0, val), 4)
+
+    return filtered
+
+
+def _vec_angle_deg(v1: List[float], v2: List[float]) -> float:
+    a = np.asarray(v1, dtype=float)
+    b = np.asarray(v2, dtype=float)
+    na = float(np.linalg.norm(a))
+    nb = float(np.linalg.norm(b))
+    if na < 1e-6 or nb < 1e-6:
+        return 0.0
+    return math.degrees(math.acos(float(np.clip(np.dot(a, b) / (na * nb), -1.0, 1.0))))
+
+
+def _norm_vec(v: np.ndarray) -> List[float]:
+    n = float(np.linalg.norm(v))
+    if n < 1e-6:
+        return [0.0, 0.0, 1.0]
+    u = v / n
+    return [round(float(u[0]), 4), round(float(u[1]), 4), round(float(u[2]), 4)]
+
+
+def _apply_palm_continuity_guard(frames: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], int]:
+    """
+    Guard palm_normal against invalid vectors, isolated 1-frame spikes (>90 deg),
+    and cross-product sign flips (>120 deg) while preserving genuine forearm rotations.
+    """
+    if len(frames) < 3:
+        return frames, 0
+    import copy
+    guarded = copy.deepcopy(frames)
+    interventions = 0
+
+    for hand_key, flag_key in (("right_hand_detail", "has_right_hand"), ("left_hand_detail", "has_left_hand")):
+        # Pass 1: invalid/near-zero palm_normal repair
+        for i in range(1, len(guarded)):
+            if not guarded[i].get(flag_key):
+                continue
+            p_curr = guarded[i]["retargeting"][hand_key].get("palm_normal")
+            p_prev = guarded[i - 1]["retargeting"][hand_key].get("palm_normal")
+            if p_prev is not None and (p_curr is None or float(np.linalg.norm(p_curr)) < 1e-6):
+                guarded[i]["retargeting"][hand_key]["palm_normal"] = list(p_prev)
+                interventions += 1
+
+        # Pass 2: isolated 1-frame spike & sign-ambiguity guard
+        for i in range(1, len(guarded)):
+            if not guarded[i].get(flag_key):
+                continue
+            p_prev = guarded[i - 1]["retargeting"][hand_key].get("palm_normal")
+            p_curr = guarded[i]["retargeting"][hand_key].get("palm_normal")
+            f_prev = guarded[i - 1]["retargeting"][hand_key].get("finger_dir")
+            f_curr = guarded[i]["retargeting"][hand_key].get("finger_dir")
+            if p_prev is None or p_curr is None:
+                continue
+
+            ang_prev = _vec_angle_deg(p_prev, p_curr)
+            ang_f = _vec_angle_deg(f_prev, f_curr) if (f_prev and f_curr) else 0.0
+
+            # Isolated 1-frame spike: prev and next agree (<60 deg), curr jumps >90 deg from both
+            if i + 1 < len(guarded) and guarded[i + 1].get(flag_key):
+                p_next = guarded[i + 1]["retargeting"][hand_key].get("palm_normal")
+                if p_next is not None:
+                    ang_next = _vec_angle_deg(p_curr, p_next)
+                    ang_span = _vec_angle_deg(p_prev, p_next)
+                    if ang_prev > 90.0 and ang_next > 90.0 and ang_span < 60.0:
+                        mid = np.asarray(p_prev, dtype=float) + np.asarray(p_next, dtype=float)
+                        guarded[i]["retargeting"][hand_key]["palm_normal"] = _norm_vec(mid)
+                        interventions += 1
+                        continue
+
+            # Cross-product sign ambiguity (>120 deg flip while finger_dir changed <45 deg)
+            if ang_prev > 120.0 and ang_f < 45.0:
+                flipped = -np.asarray(p_curr, dtype=float)
+                guarded[i]["retargeting"][hand_key]["palm_normal"] = _norm_vec(flipped)
+                interventions += 1
+            elif ang_prev > 120.0:
+                # Extreme onset/offset snap (>120 deg): soften 1-frame transition via normalized midpoint
+                blend = 0.5 * np.asarray(p_prev, dtype=float) + 0.5 * np.asarray(p_curr, dtype=float)
+                guarded[i]["retargeting"][hand_key]["palm_normal"] = _norm_vec(blend)
+                interventions += 1
+
+    return guarded, interventions
+
+
+def get_isl_motion_sequence(
+    gloss: str,
+    trim_active_window: bool = True,
+    use_one_euro: Optional[bool] = None,
+    use_palm_guard: Optional[bool] = None,
+) -> Optional[Dict[str, Any]]:
     """
     Retrieve a verified ISL INCLUDE Parquet take and convert it to
     avatar-compatible kinematics frames.
@@ -422,6 +573,23 @@ def get_isl_motion_sequence(gloss: str, trim_active_window: bool = True) -> Opti
 
     lh_active_final = [bool(f["has_left_hand"]) and f["retargeting"]["left_arm"]["wrist_rel_nose_y"] < 1.8 for f in frames_final]
     rh_active_final = [bool(f["has_right_hand"]) and f["retargeting"]["right_arm"]["wrist_rel_nose_y"] < 1.8 for f in frames_final]
+
+    one_euro_enabled = ENABLE_ONE_EURO_TEST_PHRASES if use_one_euro is None else bool(use_one_euro)
+    palm_guard_enabled = ENABLE_PALM_CONTINUITY_GUARD if use_palm_guard is None else bool(use_palm_guard)
+    in_test_scope = clean in TEST_STABILITY_GLOSSES
+
+    one_euro_applied = False
+    palm_guard_applied = False
+    palm_guard_interventions = 0
+
+    if in_test_scope and one_euro_enabled:
+        frames_final = _apply_one_euro_to_frames(frames_final)
+        one_euro_applied = True
+
+    if in_test_scope and palm_guard_enabled:
+        frames_final, palm_guard_interventions = _apply_palm_continuity_guard(frames_final)
+        palm_guard_applied = True
+
     final_T = len(frames_final)
 
     return {
@@ -440,6 +608,12 @@ def get_isl_motion_sequence(gloss: str, trim_active_window: bool = True) -> Opti
         "source_duration_ms": source_duration_ms,
         "active_window_applied": active_window_applied,
         "active_window_indices": active_window_indices,
+        "stability_flags": {
+            "one_euro_applied": one_euro_applied,
+            "palm_guard_applied": palm_guard_applied,
+            "palm_guard_interventions": palm_guard_interventions,
+            "test_scope_only": True,
+        },
         "frames": frames_final,
     }
 
