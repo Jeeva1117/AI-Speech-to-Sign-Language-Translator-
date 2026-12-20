@@ -93,6 +93,83 @@ def get_isl_word_index() -> Dict[str, List[Path]]:
     return index
 
 
+ENABLE_BRIDGECONN_STAGE2B: bool = os.getenv("ISL_ENABLE_BRIDGECONN_STAGE2B", "1").strip().lower() not in {
+    "0", "false", "no", "off"
+}
+_bridgeconn_stage2b_index: Optional[Dict[str, Path]] = None
+_BRIDGECONN_STAGE2B_MAP: Dict[str, str] = {
+    "help": "BC_shard_00001-train_10.parquet",
+    "name": "BC_shard_00001-train_1112.parquet",
+    "named": "BC_shard_00001-train_1112.parquet",
+    "where": "BC_shard_00005-train_2811.parquet",
+    "not": "BC_shard_00002-train_1482.parquet",
+    "what": "BC_shard_00005-train_3084.parquet",
+    "who": "BC_shard_00007-train_93.parquet",
+    "why": "BC_shard_00006-train_43.parquet",
+    "understand": "BC_shard_00007-train_831.parquet",
+    "want": "BC_shard_00005-train_2942.parquet",
+    "from": "BC_shard_00005-train_2820.parquet",
+    "go": "BC_shard_00001-train_1067.parquet",
+    "come": "BC_shard_00004-train_2377.parquet",
+    "know": "BC_shard_00006-train_608.parquet",
+    "read": "BC_shard_00005-train_3132.parquet",
+    "study": "BC_shard_00004-train_2615.parquet",
+    "yes": "BC_shard_00003-train_2265.parquet",
+    "sorry": "BC_shard_00006-train_49.parquet",
+    "news": "BC_shard_00006-train_518.parquet",
+    "plate": "BC_shard_00003-train_2093.parquet",
+    "cup": "BC_shard_00004-train_2486.parquet",
+    "floor": "BC_shard_00003-train_2105.parquet",
+    "glass": "BC_shard_00003-train_2205.parquet",
+    "need": "BC_shard_00001-train_1068.parquet",
+    "important": "BC_shard_00007-train_94.parquet",
+    "language": "BC_shard_00003-train_1931.parquet",
+    "learn": "BC_shard_00004-train_2604.parquet",
+    "explain": "BC_shard_00003-train_1907.parquet",
+    "question": "BC_shard_00005-train_2856.parquet",
+    "problem": "BC_shard_00006-train_641.parquet",
+    "see": "BC_shard_00004-train_2448.parquet",
+    "use": "BC_shard_00005-train_2812.parquet",
+    "start": "BC_shard_00003-train_2188.parquet",
+    "finish": "BC_shard_00001-train_1241.parquet",
+    "meet": "BC_shard_00003-train_2109.parquet",
+    "show": "BC_shard_00004-train_2394.parquet",
+    "find": "BC_shard_00007-train_749.parquet",
+    "here": "BC_shard_00001-train_1335.parquet",
+    "now": "BC_shard_00002-train_1781.parquet",
+    "later": "BC_shard_00002-train_178.parquet",
+    "soon": "BC_shard_00001-train_1302.parquet",
+    "have": "BC_shard_00005-train_3105.parquet",
+    "me": "BC_shard_00001-train_1237.parquet",
+    "how": "BC_shard_00004-train_2390.parquet",
+    "your": "BC_shard_00004-train_2481.parquet",
+}
+
+
+def get_bridgeconn_stage2b_index() -> Dict[str, Path]:
+    """Return cached map of Stage 2B.1-verified BridgeConn_ISL Parquets (CC BY-SA 4.0)."""
+    global _bridgeconn_stage2b_index
+    if not ENABLE_BRIDGECONN_STAGE2B:
+        return {}
+    if _bridgeconn_stage2b_index is not None:
+        return _bridgeconn_stage2b_index
+    found: Dict[str, Path] = {}
+    search_dirs = [
+        Path(r"D:\ISL_Research_2026\experiments\stage2A_preprocessing\samples"),
+        Path(r"D:\ISL_Research_2026\experiments\stage2B_motion_generation\parquets"),
+        Path(r"D:\ISL_Research_2026\experiments\stage3_bridgeconn_motion_expansion\parquets"),
+        Path(r"D:\ISL_Research_2026\experiments\stage4_remaining_extraction\parquets"),
+    ]
+    for gloss_key, fname in _BRIDGECONN_STAGE2B_MAP.items():
+        for sd in search_dirs:
+            cand = sd / fname
+            if cand.exists():
+                found[gloss_key] = cand
+                break
+    _bridgeconn_stage2b_index = found
+    return found
+
+
 # Scoped motion-stability feature flags (enabled ONLY for TEST_STABILITY_GLOSSES)
 ENABLE_ONE_EURO_TEST_PHRASES: bool = True
 ENABLE_PALM_CONTINUITY_GUARD: bool = True
@@ -262,11 +339,18 @@ def get_isl_motion_sequence(
     clean = gloss.lower().replace(".glb", "").strip()
     index = get_isl_word_index()
     takes = index.get(clean)
-    if not takes:
-        return None
-
-    # Prefer the median-length take for clean, representative motion
-    target_path = takes[len(takes) // 2]
+    source_dataset = "INCLUDE"
+    source_license = "CC BY 4.0"
+    if takes:
+        # Prefer the median-length take for clean, representative motion
+        target_path = takes[len(takes) // 2]
+    else:
+        bc_index = get_bridgeconn_stage2b_index()
+        if clean not in bc_index:
+            return None
+        target_path = bc_index[clean]
+        source_dataset = "BridgeConn_ISL"
+        source_license = "CC BY-SA 4.0"
     df = pd.read_parquet(target_path, columns=["frame", "type", "landmark_index", "x", "y", "z"])
     if df.empty:
         return None
@@ -602,11 +686,24 @@ def get_isl_motion_sequence(
 
     final_T = len(frames_final)
 
+    is_glass_ambiguous = source_dataset == "BridgeConn_ISL" and clean == "glass"
     return {
-        "status": "verified_isl_include",
+        "status": "verified_isl_include" if source_dataset == "INCLUDE" else "bridgeconn_isl_unreviewed",
         "language": "ISL",
+        "source_dataset": source_dataset,
+        "license": source_license,
+        "review_status": "DATASET_DERIVED_UNREVIEWED",
+        "expert_validated": False,
+        "quality_status": "PASS_WITH_LIMITATIONS" if is_glass_ambiguous else "PASS",
+        "ambiguous": is_glass_ambiguous,
+        "production_ready": False,
+        "ambiguity_note": (
+            "Ambiguous English gloss (drinking vessel vs spectacles/material); limited hand detection (LH 37.0%, RH 62.5%); requires linguistic review."
+            if is_glass_ambiguous
+            else None
+        ),
         "gloss": clean,
-        "category": target_path.parent.parent.name,
+        "category": target_path.parent.parent.name if source_dataset == "INCLUDE" else "bridgeconn_stage2b",
         "source_sample": target_path.name,
         "articulation_schema": "isl_holistic_v2",
         "requires_both_hands": bool(np.mean(lh_active_final) > 0.15 and np.mean(rh_active_final) > 0.15),

@@ -10,11 +10,29 @@ without mixing ASL labels or pretending word-for-word replacement is ISL:
   - Parallel corpus lookup against data/isl_dataset.json when exact match exists.
 """
 
+import datetime
 import json
+import os
 import re
 import unicodedata
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
+
+ENABLE_CANDIDATE_TRANSLATOR: bool = os.getenv("ISL_CANDIDATE_TRANSLATOR", "1").strip().lower() not in {
+    "0", "false", "no", "off"
+}
+ENABLE_STAGE4_TRANSLATOR: bool = os.getenv("ISL_STAGE4_TRANSLATOR", "1").strip().lower() not in {
+    "0", "false", "no", "off"
+}
+STAGE4_EXTRA_LEMMAS = {
+    "rains": "RAIN", "rained": "RAIN", "raining": "RAIN",
+    "stays": "STAY", "stayed": "STAY", "staying": "STAY",
+    "repeats": "REPEAT", "repeated": "REPEAT", "repeating": "REPEAT",
+    "brings": "BRING", "brought": "BRING", "bringing": "BRING",
+    "hurts": "HURT", "hurting": "HURT",
+}
+DISFLUENCY_WORDS = {"um", "uh", "er", "ah", "hmm"}
+DISFLUENCY_PHRASES = ("you know",)
 
 try:
     from services.isl_translator_v2 import build_english_understanding, segment_sentences
@@ -102,6 +120,21 @@ LEMMA_MAP = {
     "knowing": "KNOW", "knows": "KNOW", "knew": "KNOW", "known": "KNOW",
     "flying": "FLY", "flies": "FLY", "flew": "FLY",
     "turning": "TURN", "turns": "TURN", "turned": "TURN",
+    "gets": "GET", "got": "GET", "getting": "GET",
+    "washes": "WASH", "washed": "WASH", "washing": "WASH",
+    "cleans": "CLEAN", "cleaned": "CLEAN", "cleaning": "CLEAN",
+    "finishes": "FINISH", "finished": "FINISH", "finishing": "FINISH",
+    "reaches": "REACH", "reached": "REACH", "reaching": "REACH",
+    "combs": "COMB", "combed": "COMB", "combing": "COMB",
+    "informs": "INFORM", "informed": "INFORM", "informing": "INFORM",
+    "hears": "HEAR", "heard": "HEAR", "hearing": "HEAR",
+    "uses": "USE", "used": "USE", "using": "USE",
+    "meets": "MEET", "met": "MEET",
+    "pays": "PAY", "paid": "PAY", "paying": "PAY",
+    "sends": "SEND", "sent": "SEND", "sending": "SEND",
+    "finds": "FIND", "found": "FIND", "finding": "FIND",
+    "stops": "STOP", "stopped": "STOP", "stopping": "STOP",
+    "starts": "START", "started": "START", "starting": "START",
 }
 
 KNOWN_VERBS = set(LEMMA_MAP.values()) | {
@@ -111,6 +144,7 @@ KNOWN_VERBS = set(LEMMA_MAP.values()) | {
     "NEED", "WANT", "PLAY", "COOK", "CALL", "CLOSE", "OPEN", "MEET", "HEAR", "FIND", "STOP",
     "STAY", "COMPLETED", "COMPLETE", "RAINS", "RAIN", "SCORED", "SCORE",
     "LIVE", "VISIT", "TEACH", "BUILD", "EXPLAIN", "ATTEND", "IMPROVE", "BECOME", "KNOW", "FLY", "TURN",
+    "GET", "WASH", "CLEAN", "FINISH", "REACH", "COMB", "INFORM", "USE", "PAY", "SEND", "START", "HAVE", "PUT", "REPEAT",
 }
 
 CONTRACTIONS = {
@@ -128,6 +162,11 @@ CONTRACTIONS = {
     "where's": "where is", "wheres": "where is",
     "who's": "who is", "whos": "who is",
     "how's": "how is", "hows": "how is",
+    "that's": "that is", "thats": "that is",
+    "there's": "there is", "theres": "there is",
+    "i'll": "i will", "you'll": "you will", "we'll": "we will",
+    "they'll": "they will", "he'll": "he will", "she'll": "she will",
+    "let's": "let us",
 }
 
 
@@ -256,14 +295,19 @@ def _strip_punctuation_preserve_unicode(text: str, keep_chars: str = "") -> str:
     return "".join(out_chars)
 
 
-def normalize_text_preserve_unicode(sentence: str) -> Dict[str, Any]:
+def normalize_text_preserve_unicode(sentence: str, use_candidate: Optional[bool] = None) -> Dict[str, Any]:
     """
     Stage 1 (Normalization): Normalize NFC Unicode without corrupting combining marks (e.g. Tamil virama),
     expand contractions, and protect time expressions (e.g. '10:30 AM') from stopword deletion.
     """
+    cand_on = ENABLE_CANDIDATE_TRANSLATOR if use_candidate is None else bool(use_candidate)
     original = sentence
     nfc = unicodedata.normalize("NFC", sentence).strip()
     is_question = "?" in nfc
+    if cand_on:
+        nfc = re.sub(r"([a-z])([A-Z])", r"\1 \2", nfc)
+        for ph in DISFLUENCY_PHRASES:
+            nfc = re.sub(rf"\b{re.escape(ph)}\b", " ", nfc, flags=re.IGNORECASE)
 
     # Protect time expressions (e.g. "10:30 AM", "9 PM") before punctuation stripping / stopword removal
     protected_times: Dict[str, List[str]] = {}
@@ -285,11 +329,18 @@ def normalize_text_preserve_unicode(sentence: str) -> Dict[str, Any]:
 
     # Expand English contractions while keeping clause delimiters (.,;?) for Stage 2 parsing
     words_exp: List[str] = []
+    prev_cw: Optional[str] = None
     for w in text_time_safe.split():
         if w in protected_times:
             words_exp.append(w)
+            prev_cw = None
             continue
         cw = _strip_punctuation_preserve_unicode(w.lower(), keep_chars="'")
+        if cand_on and cw in DISFLUENCY_WORDS:
+            continue
+        if cand_on and cw and cw == prev_cw and cw not in {"very"}:
+            continue
+        prev_cw = cw
         if cw in CONTRACTIONS:
             words_exp.extend(CONTRACTIONS[cw].split())
         else:
@@ -326,12 +377,36 @@ def parse_english_clauses(norm_info: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     for seg in raw_segments:
         # Tokenize keeping commas attached/split cleanly
-        seg_tokens = []
+        raw_seg_tokens = []
         for raw_tok in seg.replace(",", " , ").split():
             if raw_tok in protected_times:
-                seg_tokens.extend((t, True) for t in protected_times[raw_tok])
+                raw_seg_tokens.extend((t, True) for t in protected_times[raw_tok])
             else:
-                seg_tokens.append((raw_tok, False))
+                raw_seg_tokens.append((raw_tok, False))
+
+        # Group multi-word technical expressions BEFORE clause/verb lookahead so
+        # embedded words like "learning" inside "machine learning" never trigger verb splitting.
+        seg_tokens: List[Tuple[str, bool]] = []
+        i_mwe = 0
+        while i_mwe < len(raw_seg_tokens):
+            matched_mwe = False
+            if not raw_seg_tokens[i_mwe][1]:
+                for n_w in (3, 2):
+                    if i_mwe + n_w <= len(raw_seg_tokens) and not any(raw_seg_tokens[i_mwe + k][1] for k in range(n_w)):
+                        phrase_l = " ".join(raw_seg_tokens[i_mwe + k][0].lower() for k in range(n_w))
+                        if phrase_l in PRESERVED_MULTIWORD_EXPRESSIONS:
+                            seg_tokens.append((PRESERVED_MULTIWORD_EXPRESSIONS[phrase_l], False))
+                            i_mwe += n_w
+                            matched_mwe = True
+                            break
+                        if phrase_l in INCLUDE_COMPOUND_PHRASES:
+                            seg_tokens.append((INCLUDE_COMPOUND_PHRASES[phrase_l], False))
+                            i_mwe += n_w
+                            matched_mwe = True
+                            break
+            if not matched_mwe:
+                seg_tokens.append(raw_seg_tokens[i_mwe])
+                i_mwe += 1
 
         curr_tokens: List[Tuple[str, bool]] = []
         curr_connector: str | None = None
@@ -348,6 +423,11 @@ def parse_english_clauses(norm_info: Dict[str, Any]) -> List[Dict[str, Any]]:
                 continue
 
             if not is_time and tok_l in CLAUSE_CONNECTORS and not (idx == 0 and norm_info["is_question"] and tok_l in WH_WORDS):
+                if tok_l == "and" and not any(
+                    LEMMA_MAP.get(t.lower(), t.upper()) in KNOWN_VERBS for t, _ in seg_tokens[idx + 1 :]
+                ):
+                    curr_tokens.append((tok, is_time))
+                    continue
                 if curr_tokens:
                     clauses.append({"connector": curr_connector, "tokens": curr_tokens, "is_relative": curr_is_relative})
                     curr_tokens = []
@@ -356,7 +436,13 @@ def parse_english_clauses(norm_info: Dict[str, Any]) -> List[Dict[str, Any]]:
                 continue
 
             # Relative pronoun ('who'/'which'/'that') inside a clause after a subject noun
-            if not is_time and tok_l in RELATIVE_MARKERS and len(curr_tokens) >= 1 and not norm_info["is_question"]:
+            if (
+                not is_time
+                and tok_l in RELATIVE_MARKERS
+                and len(curr_tokens) >= 1
+                and not norm_info["is_question"]
+                and not (tok_l == "that" and (idx + 1 >= len(seg_tokens) or curr_tokens[-1][0].upper() in KNOWN_VERBS))
+            ):
                 clauses.append({"connector": curr_connector, "tokens": curr_tokens, "is_relative": curr_is_relative})
                 curr_tokens = []
                 curr_connector = tok_l.upper()
@@ -371,8 +457,9 @@ def parse_english_clauses(norm_info: Dict[str, Any]) -> List[Dict[str, Any]]:
     return clauses
 
 
-def _clause_to_isl_gloss(clause: Dict[str, Any], is_question: bool) -> Tuple[List[str], List[str]]:
+def _clause_to_isl_gloss(clause: Dict[str, Any], is_question: bool, use_candidate: Optional[bool] = None) -> Tuple[List[str], List[str]]:
     """Stage 2B (Gloss Generation): Convert a single parsed clause into ISL gloss tokens."""
+    cand_on = ENABLE_CANDIDATE_TRANSLATOR if use_candidate is None else bool(use_candidate)
     rules: List[str] = []
     raw_pairs: List[Tuple[str, bool]] = clause["tokens"]
     raw_words = [t for t, _ in raw_pairs]
@@ -388,9 +475,14 @@ def _clause_to_isl_gloss(clause: Dict[str, Any], is_question: bool) -> Tuple[Lis
     time_markers: List[str] = []
     wh_markers: List[str] = []
     neg_markers: List[str] = []
+    modal_markers: List[str] = []
+    future_markers: List[str] = []
     core_tokens: List[str] = []
 
-    for w in merged_words:
+    s4_on = cand_on and ENABLE_STAGE4_TRANSLATOR
+    lower_seq = [w.lower() for w in merged_words]
+    has_future_time = s4_on and any(w in {"tomorrow", "next week", "next year", "later"} for w in lower_seq)
+    for i_w, w in enumerate(merged_words):
         wl = w.lower()
         wu = w.upper()
         if wu in PRESERVED_MULTIWORD_EXPRESSIONS.values():
@@ -399,35 +491,79 @@ def _clause_to_isl_gloss(clause: Dict[str, Any], is_question: bool) -> Tuple[Lis
         if wu in protected_time_vals:
             time_markers.append(wu)
             continue
+        if s4_on and wl == "cannot":
+            modal_markers.append("CAN")
+            neg_markers.append("NOT")
+            continue
         if wl in NEG_WORDS:
             neg_markers.append("NOT")
+            continue
+        if cand_on and wl == "will":
+            if not has_future_time:
+                future_markers.append("WILL")
+            continue
+        if cand_on and wl == "can":
+            modal_markers.append("CAN")
+            continue
+        if cand_on and wl in {"have", "has", "had"}:
+            nxt = lower_seq[i_w + 1] if i_w + 1 < len(lower_seq) else ""
+            if nxt in LEMMA_MAP or nxt.upper() in KNOWN_VERBS:
+                continue
+            core_tokens.append("HAVE")
             continue
         if wl in ISL_STOP_WORDS:
             continue
         if wl in TIME_WORDS:
             time_markers.append(wu)
             continue
-        if wl in WH_WORDS and (is_question or not clause.get("is_relative")):
+        if wl in WH_WORDS and (is_question or (not clause.get("is_relative") and i_w == 0)):
             wh_markers.append(wu)
             continue
         if wl in PRESERVED_MODALS:
-            core_tokens.append(wu)
+            modal_markers.append(wu)
             continue
         if wl in PRONOUN_MAP:
             core_tokens.append(PRONOUN_MAP[wl])
         elif wl in LEMMA_MAP:
             core_tokens.append(LEMMA_MAP[wl])
+        elif s4_on and wl in STAGE4_EXTRA_LEMMAS:
+            core_tokens.append(STAGE4_EXTRA_LEMMAS[wl])
         else:
             core_tokens.append(wu)
 
     # Apply simple SOV reordering strictly within this single clause
     reordered = list(core_tokens)
-    if len(core_tokens) >= 3:
+    if cand_on and len(core_tokens) >= 2 and core_tokens[0] in KNOWN_VERBS:
+        rest = core_tokens[1:]
+        has_non_possessed_verb = any(
+            t in KNOWN_VERBS and (idx_r == 0 or rest[idx_r - 1] not in {"MY", "YOUR", "HIS", "HER", "OUR", "THEIR"})
+            for idx_r, t in enumerate(rest)
+        )
+        if not has_non_possessed_verb:
+            reordered = rest + [core_tokens[0]]
+            rules.append(f"Applied ISL imperative OV ordering: {core_tokens[0]} moved after object")
+        else:
+            inner_v_idx = next((idx for idx, tok in enumerate(rest) if tok in KNOWN_VERBS), None)
+            if inner_v_idx is not None and inner_v_idx < len(rest) - 1:
+                inner_pre = rest[:inner_v_idx]
+                inner_v = rest[inner_v_idx]
+                inner_obj = rest[inner_v_idx + 1:]
+                reordered = inner_pre + inner_obj + [inner_v, core_tokens[0]]
+                rules.append(f"Applied ISL imperative complement OV ordering: {core_tokens[0]} and {inner_v} moved after objects")
+    elif len(core_tokens) >= 3:
         verb_idx = next((idx for idx, tok in enumerate(core_tokens) if tok in KNOWN_VERBS), None)
         if verb_idx is not None and 0 < verb_idx < len(core_tokens) - 1:
             subj_part = core_tokens[:verb_idx]
             verb_tok = core_tokens[verb_idx]
             obj_part = core_tokens[verb_idx + 1:]
+            # If obj_part contains a nested complement verb (e.g. WANT [BECOME AI ENGINEER], HELP ME [UNDERSTAND THIS PROBLEM]),
+            # reorder the inner complement verb after its object too.
+            inner_v_idx = next((idx for idx, tok in enumerate(obj_part) if tok in KNOWN_VERBS), None)
+            if inner_v_idx is not None and inner_v_idx < len(obj_part) - 1:
+                inner_pre = obj_part[:inner_v_idx]
+                inner_v = obj_part[inner_v_idx]
+                inner_obj = obj_part[inner_v_idx + 1:]
+                obj_part = inner_pre + inner_obj + [inner_v]
             reordered = subj_part + obj_part + [verb_tok]
             rules.append(f"Applied ISL SOV reordering within clause: {verb_tok} moved after object")
     elif len(core_tokens) == 2 and core_tokens[0] in KNOWN_VERBS and core_tokens[1] not in KNOWN_VERBS:
@@ -436,26 +572,31 @@ def _clause_to_isl_gloss(clause: Dict[str, Any], is_question: bool) -> Tuple[Lis
 
     if time_markers:
         rules.append(f"Placed time topic first in clause: {', '.join(time_markers)}")
+    if modal_markers:
+        rules.append(f"Placed modal marker post-verbally in clause: {', '.join(modal_markers)}")
     if neg_markers:
         rules.append("Placed negation marker at clause end")
     if wh_markers:
         rules.append(f"Placed WH-question marker at clause end: {', '.join(wh_markers)}")
 
     prefix = [clause["connector"]] if clause.get("connector") else []
-    combined = prefix + time_markers + reordered + neg_markers + wh_markers
+    combined = prefix + time_markers + reordered + modal_markers + future_markers + neg_markers + wh_markers
     final_tokens, comp_rules = _apply_include_compounds(combined)
     rules.extend(comp_rules)
     return final_tokens, rules
 
 
-def _single_sentence_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str], Dict[str, Any], List[Dict[str, Any]]]:
-    norm_info = normalize_text_preserve_unicode(sentence)
+def _single_sentence_to_isl_gloss(sentence: str, use_candidate: Optional[bool] = None) -> Tuple[List[str], List[str], Dict[str, Any], List[Dict[str, Any]]]:
+    norm_info = normalize_text_preserve_unicode(sentence, use_candidate=use_candidate)
     if not norm_info["flat_norm"]:
         return [], ["Empty input"], norm_info, []
 
-    # Exact single-sentence parallel corpus lookup (only when no protected time tokens)
+    # Exact single-sentence parallel corpus lookup (only when no protected time tokens;
+    # in Stage 4 mode, bypass unvalidated corpus matches that place negation pre-verbally)
+    s4_on = (ENABLE_CANDIDATE_TRANSLATOR if use_candidate is None else bool(use_candidate)) and ENABLE_STAGE4_TRANSLATOR
+    has_neg_tok = any(t in NEG_WORDS for t in norm_info["flat_norm"].split())
     corpus = _load_isl_corpus()
-    if not norm_info["protected_times"] and norm_info["flat_norm"] in corpus:
+    if not norm_info["protected_times"] and norm_info["flat_norm"] in corpus and not (s4_on and has_neg_tok):
         toks, comp_rules = _apply_include_compounds(corpus[norm_info["flat_norm"]])
         rules = [f"Matched unvalidated engineering parallel corpus entry '{norm_info['flat_norm']}' (not expert-validated)"]
         rules.extend(comp_rules)
@@ -469,16 +610,18 @@ def _single_sentence_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str], 
         all_rules.append(f"Segmented sentence into {len(clauses)} clauses (boundary-preserving)")
 
     for cl in clauses:
-        cl_toks, cl_rules = _clause_to_isl_gloss(cl, is_question=norm_info["is_question"])
+        cl_toks, cl_rules = _clause_to_isl_gloss(cl, is_question=norm_info["is_question"], use_candidate=use_candidate)
         all_tokens.extend(cl_toks)
         all_rules.extend(cl_rules)
 
     if not all_rules:
-        all_rules.append("Applied ISL copula/article deletion & lemmatization")
+        all_rules.append("Applied ISL copula/article deletion & lemmatization (unvalidated)")
+    elif s4_on and has_neg_tok:
+        all_rules.append("Applied unvalidated Stage 4 clause-final negation")
     return all_tokens, all_rules, norm_info, clauses
 
 
-def english_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str]]:
+def english_to_isl_gloss(sentence: str, use_candidate: Optional[bool] = None) -> Tuple[List[str], List[str]]:
     """
     Convert English (or mixed-Unicode) sentence(s) to ISL gloss tokens and return (tokens, rules_applied).
     Segments multi-sentence inputs so unrelated sentences never mix context or clauses.
@@ -487,13 +630,13 @@ def english_to_isl_gloss(sentence: str) -> Tuple[List[str], List[str]]:
     if not sentences:
         return [], ["Empty input"]
     if len(sentences) == 1:
-        toks, rules, _, _ = _single_sentence_to_isl_gloss(sentences[0])
+        toks, rules, _, _ = _single_sentence_to_isl_gloss(sentences[0], use_candidate=use_candidate)
         return toks, rules
 
     all_tokens: List[str] = []
     all_rules: List[str] = [f"Segmented input into {len(sentences)} independent sentences"]
     for sent in sentences:
-        toks, rules, _, _ = _single_sentence_to_isl_gloss(sent)
+        toks, rules, _, _ = _single_sentence_to_isl_gloss(sent, use_candidate=use_candidate)
         all_tokens.extend(toks)
         all_rules.extend(rules)
     return all_tokens, all_rules
@@ -504,17 +647,20 @@ def plan_isl_sequence(
     isl_index: Dict[str, Any],
     translation_mode: str = "ASL_GRAMMATICAL",
     fingerspell_oov: bool = True,
+    use_candidate: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """
     Build an ordered ISL animation sequence with explicit verified vs unsupported
     reporting and two-handed ISL fingerspelling expansion for OOV words.
     Never substitutes an unrelated sign.
     """
+    cand_on = ENABLE_CANDIDATE_TRANSLATOR if use_candidate is None else bool(use_candidate)
     if not sentence.strip():
         return {
             "original_input": sentence,
             "normalized_text": "",
             "translation_status": "RULE_BASED_UNVALIDATED_SOV",
+            "translator_variant": "candidate_v1" if cand_on else "original_v1",
             "expert_validated": False,
             "gloss_tokens": [],
             "play_tokens": [],
@@ -527,27 +673,29 @@ def plan_isl_sequence(
             "rules_applied": ["Empty input"],
         }
 
-    norm_info = normalize_text_preserve_unicode(sentence)
+    norm_info = normalize_text_preserve_unicode(sentence, use_candidate=use_candidate)
     all_clauses: List[Dict[str, Any]] = []
     for sent in segment_sentences(sentence):
-        _, _, s_norm, s_clauses = _single_sentence_to_isl_gloss(sent)
+        _, _, s_norm, s_clauses = _single_sentence_to_isl_gloss(sent, use_candidate=use_candidate)
         # Attach lightweight role lists for structured understanding
         for cl in s_clauses:
             verbs: List[str] = []
             non_verbs: List[str] = []
+            non_role_words = ISL_STOP_WORDS | NEG_WORDS | WH_WORDS | TIME_WORDS | PRESERVED_MODALS | {"please", "sorry", "hello", "hi"}
             for w, is_t in cl.get("tokens", []):
                 if is_t:
                     continue
-                wu = LEMMA_MAP.get(w.lower(), w.upper())
+                wl = w.lower()
+                wu = LEMMA_MAP.get(wl, w.upper())
                 if wu in KNOWN_VERBS:
                     verbs.append(wu)
-                elif w.lower() not in ISL_STOP_WORDS and w.lower() not in NEG_WORDS and w.lower() not in WH_WORDS:
+                elif wl not in non_role_words:
                     non_verbs.append(wu)
             cl["verbs"] = verbs
             cl["non_verbs"] = non_verbs
             cl["time"] = [w.upper() for w, is_t in cl.get("tokens", []) if is_t or w.lower() in TIME_WORDS]
             cl["neg"] = ["NOT" for w, _ in cl.get("tokens", []) if w.lower() in NEG_WORDS]
-            cl["wh"] = [w.upper() for w, _ in cl.get("tokens", []) if w.lower() in WH_WORDS]
+            cl["wh"] = [w.upper() for w, _ in cl.get("tokens", []) if w.lower() in WH_WORDS] if s_norm.get("is_question") else []
             cl["modals"] = [w.upper() for w, _ in cl.get("tokens", []) if w.lower() in PRESERVED_MODALS]
         all_clauses.extend(s_clauses)
 
@@ -556,7 +704,7 @@ def plan_isl_sequence(
         gloss_tokens = [t for t in raw_gloss if t]
         rules_applied = ["ISL Word-by-Word Demo mode"]
     else:
-        gloss_tokens, rules_applied = english_to_isl_gloss(sentence)
+        gloss_tokens, rules_applied = english_to_isl_gloss(sentence, use_candidate=use_candidate)
 
     understanding = build_english_understanding(sentence, norm_info, all_clauses, gloss_tokens)
     ambiguous_words_map = {
@@ -572,12 +720,26 @@ def plan_isl_sequence(
     unsupported_words: List[str] = []
     fingerspelled_words: List[str] = []
 
+    try:
+        from services.isl_motion_service import get_bridgeconn_stage2b_index
+    except ImportError:  # pragma: no cover
+        from backend.services.isl_motion_service import get_bridgeconn_stage2b_index
+    bc_index = get_bridgeconn_stage2b_index() if (cand_on and ENABLE_STAGE4_TRANSLATOR) else {}
+
     supported_concepts: List[str] = []
+    bridgeconn_supported_concepts: List[str] = []
+    bridgeconn_motions: Dict[str, Dict[str, Any]] = {}
+    playable_gloss_tokens: List[str] = []
+    grammatical_markers_without_motion: List[str] = []
+    marker_classification: Dict[str, Dict[str, Any]] = {}
+    grammatical_modal_set = {"can", "will", "should", "must", "would"}
+    grammatical_wh_set = {"what", "where", "when", "why", "who", "how"}
     for tok in gloss_tokens:
         tok_low = tok.lower()
         amb_info = ambiguous_words_map.get(tok_low)
         if tok_low in isl_index:
             supported_concepts.append(tok_low)
+            playable_gloss_tokens.append(tok_low)
             sign_status[tok_low] = "verified_isl_include"
             sign_sources[tok_low] = "dataset_derived_include_unreviewed"
             vocabulary_resolution.append({
@@ -586,12 +748,60 @@ def plan_isl_sequence(
                 "resolution": "direct_dataset_derived",
                 "source": "dataset_derived_include_unreviewed",
                 "expert_validated": False,
+                "playable": True,
                 "ambiguity": amb_info,
             })
             play_tokens.append(tok_low)
             animations.append(f"{tok_low}.glb")
             urls.append(f"/api/isl/sign-motion/{tok_low}")
+            if tok_low == "howareyou":
+                marker_classification[tok_low] = {
+                    "category": "PLAYABLE_DATASET_SIGN",
+                    "source": "INCLUDE",
+                    "playable": True,
+                }
         else:
+            if tok_low in bc_index:
+                is_amb_bc = tok_low == "glass"
+                bridgeconn_supported_concepts.append(tok_low)
+                if not is_amb_bc:
+                    playable_gloss_tokens.append(tok_low)
+                bridgeconn_motions[tok_low] = {
+                    "url": f"/api/isl/sign-motion/{tok_low}",
+                    "provenance": "AMBIGUOUS" if is_amb_bc else "ISL_BRIDGECONN_SOURCE_BACKED",
+                    "source": "dataset_derived_bridgeconn_unreviewed",
+                    "license": "CC BY-SA 4.0",
+                    "quality_status": "PASS_WITH_LIMITATIONS" if is_amb_bc else "PASS",
+                    "ambiguous": is_amb_bc,
+                    "production_ready": False,
+                    "expert_validated": False,
+                }
+                if tok_low in (grammatical_wh_set | {"not"}):
+                    marker_classification[tok_low] = {
+                        "category": "PLAYABLE_DATASET_SIGN",
+                        "source": "BridgeConn",
+                        "playable": True,
+                    }
+            if tok_low not in bc_index and (tok_low in grammatical_modal_set or tok_low in grammatical_wh_set):
+                is_wh_no_motion = tok_low in grammatical_wh_set
+                grammatical_markers_without_motion.append(tok_low)
+                marker_classification[tok_low] = {
+                    "category": "UNSUPPORTED_MARKER_NEEDS_REVIEW" if is_wh_no_motion else "GRAMMATICAL_METADATA_MARKER",
+                    "source": None,
+                    "playable": False,
+                }
+                sign_status[tok_low] = "grammatical_marker_no_motion"
+                sign_sources[tok_low] = "grammatical_metadata_no_motion"
+                vocabulary_resolution.append({
+                    "gloss": tok_low,
+                    "provenance": "GRAMMATICAL_MARKER_NO_MOTION",
+                    "resolution": "grammatical_metadata_only",
+                    "source": "grammatical_metadata_no_motion",
+                    "expert_validated": False,
+                    "playable": False,
+                    "ambiguity": amb_info,
+                })
+                continue
             unsupported_words.append(tok_low)
             if fingerspell_oov and tok_low.isascii() and tok_low.isalnum():
                 sign_status[tok_low] = "unsupported"
@@ -627,7 +837,7 @@ def plan_isl_sequence(
                 animations.append(f"{tok_low}.glb")
                 urls.append(f"/api/isl/sign-motion/{tok_low}")
 
-    direct_count = sum(1 for v in sign_status.values() if v == "verified_isl_include")
+    direct_count = sum(1 for v in sign_status.values() if v in {"verified_isl_include", "bridgeconn_isl_unreviewed"})
     if direct_count == 0:
         s4c_status = "UNSUPPORTED_CONTENT"
     elif unsupported_words:
@@ -639,10 +849,65 @@ def plan_isl_sequence(
     nmm["visually_expressed_on_avatar"] = False
     nmm["avatar_facial_morph_targets"] = 0
 
+    tense_asp = (understanding.get("modal_information") or {}).get("tense_aspect")
+    if tense_asp in {"past", "future"}:
+        marker_classification[tense_asp] = {
+            "category": "GRAMMATICAL_METADATA_MARKER",
+            "source": "tense_aspect_metadata",
+            "playable": False,
+        }
+
+    # Build structured expert-review record (always expert_validated=False until qualified review)
+    motion_source_provenance: Dict[str, Dict[str, Any]] = {}
+    for vr in vocabulary_resolution:
+        g_tok = vr["gloss"]
+        if g_tok in bridgeconn_motions and not bridgeconn_motions[g_tok].get("ambiguous"):
+            bc_meta = bridgeconn_motions[g_tok]
+            motion_source_provenance[g_tok] = {
+                "source": bc_meta["source"],
+                "provenance": bc_meta["provenance"],
+                "license": bc_meta["license"],
+                "expert_validated": False,
+            }
+        else:
+            motion_source_provenance[g_tok] = {
+                "source": vr.get("source"),
+                "provenance": vr.get("provenance"),
+                "license": "CC BY 4.0" if vr.get("provenance") == "ISL_SOURCE_BACKED" else None,
+                "expert_validated": False,
+            }
+
+    unsupported_terms_and_fallback: List[Dict[str, Any]] = []
+    for u_tok in unsupported_words:
+        if u_tok in bridgeconn_motions and not bridgeconn_motions[u_tok].get("ambiguous"):
+            continue
+        is_fs = u_tok in fingerspelled_words
+        unsupported_terms_and_fallback.append({
+            "term": u_tok,
+            "fallback_method": "BANZSL_EXPERIMENTAL_FINGERSPELLING" if is_fs else "OMITTED_NO_MOTION",
+            "provenance": "FINGERSPELLING_REFERENCE_ONLY" if is_fs else "UNSUPPORTED",
+            "experimental": True,
+            "verified_isl": False,
+        })
+
+    expert_review_record = {
+        "original_english_sentence": sentence,
+        "generated_isl_gloss_sequence": [t.lower() for t in gloss_tokens],
+        "grammar_decisions": list(rules_applied),
+        "motion_source_provenance": motion_source_provenance,
+        "unsupported_terms_and_fallback": unsupported_terms_and_fallback,
+        "translation_quality_reviewer_status": "PENDING_EXPERT_REVIEW",
+        "motion_quality_reviewer_status": "PENDING_EXPERT_REVIEW",
+        "reviewer_notes": "Engineering rule-based translation and dataset-derived motions; requires qualified Deaf/native ISL expert review.",
+        "review_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "expert_validated": False,
+    }
+
     return {
         "original_input": sentence,
         "normalized_text": norm_info["flat_norm"],
         "translation_status": "RULE_BASED_UNVALIDATED_SOV",
+        "translator_variant": "candidate_v1" if cand_on else "original_v1",
         "stage4c_translation_status": s4c_status,
         "expert_validated": False,
         "requires_linguistic_review": True,
@@ -663,7 +928,13 @@ def plan_isl_sequence(
         "context_disambiguation": understanding["context_disambiguation"],
         "isl_gloss_sequence": [t.lower() for t in gloss_tokens],
         "gloss_tokens": [t.lower() for t in gloss_tokens],
+        "playable_gloss_tokens": playable_gloss_tokens,
+        "grammatical_markers_without_motion": grammatical_markers_without_motion,
+        "marker_classification": marker_classification,
+        "expert_review_record": expert_review_record,
         "supported_concepts": supported_concepts,
+        "bridgeconn_supported_concepts": bridgeconn_supported_concepts,
+        "bridgeconn_motions": bridgeconn_motions,
         "fallback_concepts": list(fingerspelled_words),
         "vocabulary_resolution": vocabulary_resolution,
         "play_tokens": play_tokens,

@@ -41,8 +41,11 @@
         <span id="live-label">Live Mode OFF</span>
       </div>
 
-      <nav class="nav-pills">
-        <span class="pill active" id="nav-live">Live</span>
+      <nav class="nav-pills" aria-label="Primary navigation">
+        <span class="pill active" id="nav-home" tabindex="0" role="button" title="Translator Workspace">Translator</span>
+        <span class="pill" id="nav-how-it-works" tabindex="0" role="button" title="How the Speech-to-ISL Pipeline Works">How It Works</span>
+        <span class="pill" id="nav-about" tabindex="0" role="button" title="About Project, Provenance & Limitations">About</span>
+        <span class="pill" id="nav-live">Live</span>
         <span class="pill" id="nav-demo">Demo</span>
         <span class="pill" id="nav-recognizer" title="Upload ISL Sign Video or Holistic Landmarks for AI Recognition">Sign Recognizer</span>
         <span class="pill" id="nav-dataset">Dataset Hub</span>
@@ -50,6 +53,8 @@
         <span class="pill" id="nav-debug" title="Toggle Skeleton Rig & ASL Signing Space">Debug Rig</span>
         <span class="pill" id="nav-v3" tabindex="0" role="button" title="Validated Stage 3D/3E V3 Pipeline Workspace">V3 Pipeline</span>
       </nav>
+
+      <button class="btn-theme-toggle" id="btn-theme" type="button" title="Toggle Dark Navy / Slate Theme" aria-label="Toggle color theme">◐</button>
 
 
       <div class="status-dot" id="api-status" title="API / WebSocket Status">
@@ -77,10 +82,13 @@
           <span class="mic-ring ring-2"></span>
           <span class="mic-ring ring-3"></span>
         </button>
-        <p class="mic-hint" id="mic-hint">Click to start <strong>continuous</strong> listening</p>
-        <!-- Live listening indicator -->
-        <div class="listening-bar" id="listening-bar" hidden>
-          <span></span><span></span><span></span><span></span><span></span>
+        <p class="mic-hint" id="mic-hint">Click to start <strong>recording</strong> (Whisper ASR)</p>
+        <!-- Live listening indicator + duration timer -->
+        <div class="listening-meta">
+          <div class="listening-bar" id="listening-bar" hidden>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="rec-duration" id="rec-duration" hidden aria-live="polite">00:00</span>
         </div>
       </div>
 
@@ -121,11 +129,21 @@
         </select>
       </div>
 
-      <!-- Manual input -->
+      <!-- Manual / Editable Recognized Input -->
       <div class="field-group">
-        <label class="field-label" for="manual-input">Or Type Directly</label>
+        <label class="field-label" for="manual-input">Recognized / Manual English Text (Editable)</label>
         <input class="text-input" id="manual-input" type="text"
-               placeholder="e.g. Good morning how are you" />
+               placeholder="e.g. Good morning how are you" aria-label="English input text" />
+      </div>
+
+      <div class="translation-loading" id="translation-loading" hidden aria-live="polite">
+        <span class="mini-spinner"></span>
+        <span id="translation-loading-text">Translating to ISL glosses…</span>
+      </div>
+
+      <div class="error-banner" id="error-banner" role="alert" hidden>
+        <span id="error-banner-text"></span>
+        <button type="button" class="error-dismiss" id="error-dismiss" aria-label="Dismiss error">✕</button>
       </div>
 
       <!-- Audio Upload -->
@@ -154,6 +172,10 @@
 
       <!-- Gloss + Chunks display -->
       <div class="gloss-section" id="gloss-section" hidden>
+        <div class="normalized-row" id="normalized-text-row" hidden>
+          <span class="normalized-label">Normalized English:</span>
+          <span class="normalized-val" id="normalized-text-val"></span>
+        </div>
         <label class="field-label" id="gloss-section-label">ISL Gloss Chunks</label>
         <div class="chunks-list" id="chunks-list"></div>
         <div class="unsupported-warning" id="unsupported-warning" hidden></div>
@@ -170,6 +192,11 @@
 
     <!-- ── CENTER: 3D Avatar ── -->
     <section class="avatar-section">
+      <div class="provenance-summary-bar glass" id="provenance-summary-bar">
+        <span class="prov-chip prov-chip-neutral" id="prov-expert-status" title="Unreviewed dataset-derived signs require qualified ISL expert validation">Expert Validated: No</span>
+        <span class="prov-chip prov-chip-muted" id="prov-facial-status" title="Tahin 3D GLB rig has 0 facial morph targets">Facial NMMs: 0 Morph Targets</span>
+        <span class="prov-chip prov-chip-info" id="playback-status-pill" aria-live="polite">Playback: Idle</span>
+      </div>
       <div class="avatar-canvas-wrapper" id="canvas-wrapper">
         <canvas id="avatar-canvas"></canvas>
 
@@ -203,6 +230,11 @@
         <!-- Segment progress bar -->
         <div class="anim-progress-bar" id="anim-progress" hidden>
           <div class="anim-progress-fill" id="anim-progress-fill"></div>
+        </div>
+
+        <!-- Empty-state first-time guidance -->
+        <div class="avatar-empty-hint" id="avatar-empty-hint">
+          <span>Speak via Mic or enter an English sentence (e.g. <strong>"Hello, how are you?"</strong>) and click <strong>Translate</strong>.</span>
         </div>
 
         <!-- Loading placeholder -->
@@ -656,7 +688,50 @@
     </div>
   </section>
 
-  <script type="module" src="app.js?v=38"></script>
+  <!-- ══════════ HOW IT WORKS MODAL ══════════ -->
+  <div class="modal-backdrop" id="how-it-works-modal" hidden>
+    <div class="modal-card glass info-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge">PIPELINE</span>
+          <h2 class="modal-title">How SignAI Works End-to-End</h2>
+        </div>
+        <button class="modal-close-btn" id="how-it-works-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body info-modal-body">
+        <ol class="pipeline-steps-list">
+          <li><strong>Speech / Text Input:</strong> Capture microphone audio (<code>/v3/process-audio</code>) or type/edit English text directly.</li>
+          <li><strong>Whisper ASR + VAD:</strong> Pure-NumPy VAD filters silence before running local CPU Whisper (<code>base</code>).</li>
+          <li><strong>Normalization &amp; ISL Grammar:</strong> Preserves Unicode, cleans disfluencies/repetitions, and generates SOV ISL glosses (<code>/process-text</code>, <code>expert_validated: false</code>).</li>
+          <li><strong>Motion Lookup:</strong> Retrieves MediaPipe Holistic INCLUDE 3D motions (<code>/api/isl/sign-motion/{gloss}</code>) or labels OOV words as <em>BANZSL Reference · Experimental</em>.</li>
+          <li><strong>Tahin 3D Avatar:</strong> Analytic two-bone IK + 40-joint hand controller animates upper body, arms, wrists, and fingers sequentially.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ABOUT PROJECT MODAL ══════════ -->
+  <div class="modal-backdrop" id="about-modal" hidden>
+    <div class="modal-card glass info-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge">RESEARCH</span>
+          <h2 class="modal-title">About This Project &amp; Provenance</h2>
+        </div>
+        <button class="modal-close-btn" id="about-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body info-modal-body">
+        <p><strong>AI Speech-to-Indian Sign Language (ISL) Translator</strong> is an academic engineering research application running locally on CPU.</p>
+        <ul class="about-list">
+          <li><strong>Dataset Provenance:</strong> Direct ISL signs come from AI4Bharat INCLUDE (262 classes, CC BY 4.0) and are labeled <em>Dataset-derived · Unreviewed</em> until reviewed by a qualified Deaf/native ISL expert.</li>
+          <li><strong>Experimental Fallback:</strong> Out-of-vocabulary fingerspelling uses a two-handed <em>BANZSL Reference · Experimental</em> fallback and is never labeled as verified ISL.</li>
+          <li><strong>Avatar Rig:</strong> Tahin has 74 skeleton joints, 40 finger joints, and <strong>0 facial morph targets</strong> (facial non-manual markers are not simulated).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=39"></script>
   <script type="module" src="services/v3Workspace.js"></script>
 
 </body>

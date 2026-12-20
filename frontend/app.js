@@ -116,6 +116,15 @@ function resolveSignProvenanceDisplay(token, opts = {}) {
     };
   }
 
+  if (prov === 'ISL_BRIDGECONN_SOURCE_BACKED' || legacy === 'bridgeconn_isl_unreviewed') {
+    return {
+      label: 'BridgeConn · Unreviewed',
+      tooltip: 'BridgeConn ISL (CC BY-SA 4.0) dataset-derived sign; not validated by a qualified ISL expert.',
+      badgeClass: 'prov-dataset-unreviewed',
+      icon: '',
+    };
+  }
+
   if (prov === 'ISL_SOURCE_BACKED' || legacy === 'verified_isl_include') {
     if (expertVal && hasGenuineReview) {
       return {
@@ -556,16 +565,24 @@ class TahinHandPoseController {
     return true;
   }
 
-  applyRelaxedPose(fingerMap, alpha = 0.35) {
+  _getRelaxedDeltaQuat(digit, bIdx, side) {
+    if (digit === 'thumb') {
+      const rx = bIdx === 0 ? 0.06 : (bIdx === 1 ? 0.10 : (bIdx === 2 ? 0.08 : 0));
+      return new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, 0, 'XYZ'));
+    }
+    const rx = bIdx === 0 ? 0.12 : (bIdx === 1 ? 0.24 : (bIdx === 2 ? 0.16 : 0));
+    return new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, 0, 'XYZ'));
+  }
+
+  applyRelaxedPose(fingerMap, alpha = 0.35, side = 'left') {
     if (!fingerMap) return;
     for (const [digit, bones] of Object.entries(fingerMap)) {
       if (!bones) continue;
       bones.forEach((b, bIdx) => {
-        b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, bIdx === 0 ? 0.06 : 0.14, alpha);
-        if (bIdx === 0) {
-          b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, 0, alpha);
-          if (digit === 'thumb') b.rotation.y = THREE.MathUtils.lerp(b.rotation.y, 0, alpha);
-        }
+        const qBase = b.userData?.bindQuat || new THREE.Quaternion();
+        const qDelta = this._getRelaxedDeltaQuat(digit, bIdx, side);
+        const qTarget = qBase.clone().multiply(qDelta);
+        b.quaternion.slerp(qTarget, alpha);
       });
     }
   }
@@ -574,35 +591,44 @@ class TahinHandPoseController {
     if (!fingerMap) return;
     const lerpVal = (a, b) => (a || 0) * (1 - frac) + (b || 0) * frac;
     const clamp = THREE.MathUtils.clamp;
-    const thumbAbd = clamp(lerpVal(det0?.thumb_abduction, det1?.thumb_abduction) * poseMix, 0, this.limits.thumbAbdMax);
-    const thumbOpp = clamp(lerpVal(det0?.thumb_opposition, det1?.thumb_opposition) * poseMix, 0, this.limits.thumbOppMax);
-    const fingerSpread = clamp(lerpVal(det0?.finger_spread, det1?.finger_spread) * poseMix, -this.limits.spreadMax, this.limits.spreadMax);
+    const mix = clamp(poseMix ?? 1.0, 0, 1);
+    const thumbAbd = clamp(lerpVal(det0?.thumb_abduction, det1?.thumb_abduction) * mix, 0, this.limits.thumbAbdMax);
+    const thumbOpp = clamp(lerpVal(det0?.thumb_opposition, det1?.thumb_opposition) * mix, 0, this.limits.thumbOppMax);
+    const fingerSpread = clamp(lerpVal(det0?.finger_spread, det1?.finger_spread) * mix, -this.limits.spreadMax, this.limits.spreadMax);
     const signMul = side === 'right' ? -1 : 1;
     const spreadBase = { index: 0.14, middle: 0.0, ring: -0.10, pinky: -0.20 };
 
     for (const [digit, bones] of Object.entries(fingerMap)) {
       if (!bones || bones.length === 0) continue;
-      const avgCurl = lerpVal(fin0?.[digit], fin1?.[digit]) * poseMix;
+      const avgCurl = lerpVal(fin0?.[digit], fin1?.[digit]) * mix;
       const mcpCurl = det0?.mcp_curls?.[digit] !== undefined
-        ? lerpVal(det0.mcp_curls[digit], det1?.mcp_curls[digit]) * poseMix
+        ? lerpVal(det0.mcp_curls[digit], det1?.mcp_curls[digit]) * mix
         : avgCurl * 0.65;
       const pipCurl = det0?.pip_curls?.[digit] !== undefined
-        ? lerpVal(det0.pip_curls[digit], det1?.pip_curls[digit]) * poseMix
+        ? lerpVal(det0.pip_curls[digit], det1?.pip_curls[digit]) * mix
         : avgCurl;
       const dSpread = det0?.spreads?.[digit] !== undefined
-        ? clamp(lerpVal(det0.spreads[digit], det1?.spreads[digit]) * poseMix, -this.limits.spreadMax, this.limits.spreadMax)
+        ? clamp(lerpVal(det0.spreads[digit], det1?.spreads[digit]) * mix, -this.limits.spreadMax, this.limits.spreadMax)
         : fingerSpread * (spreadBase[digit] || 0);
 
       bones.forEach((b, bIdx) => {
         const rawX = bIdx === 0 ? mcpCurl * 0.65 : (bIdx <= 2 ? pipCurl : pipCurl * 0.6);
         const targetX = clamp(rawX, this.limits.flexMin, this.limits.flexMax);
-        b.rotation.x = THREE.MathUtils.lerp(b.rotation.x, targetX, 0.42);
+        let targetY = 0;
+        let targetZ = 0;
         if (digit === 'thumb' && bIdx === 0) {
-          b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, signMul * thumbAbd, 0.40);
-          b.rotation.y = THREE.MathUtils.lerp(b.rotation.y, signMul * (thumbOpp || mcpCurl * 0.35), 0.40);
+          targetZ = signMul * thumbAbd;
+          targetY = signMul * (thumbOpp || mcpCurl * 0.35);
         } else if (bIdx === 0 && digit !== 'thumb') {
-          b.rotation.z = THREE.MathUtils.lerp(b.rotation.z, signMul * dSpread, 0.38);
+          targetZ = signMul * dSpread;
         }
+        const qBase = b.userData?.bindQuat || new THREE.Quaternion();
+        const qRelaxed = this._getRelaxedDeltaQuat(digit, bIdx, side);
+        this._tmpEuler.set(targetX, targetY, targetZ, 'XYZ');
+        const qSignDelta = this._tmpQuat.clone().setFromEuler(this._tmpEuler);
+        const qDelta = qRelaxed.slerp(qSignDelta, mix);
+        const qTarget = qBase.clone().multiply(qDelta);
+        b.quaternion.slerp(qTarget, 0.42);
       });
     }
   }
@@ -833,25 +859,25 @@ class AvatarRenderer {
       this._mapSkeletonBones(root);
 
       if (this._isRiggedGLB) {
-        // Natural relaxed resting posture (arms hanging naturally along torso sides, neutral Z)
-        this._bindPose.lUX = 1.35;
-        this._bindPose.rUX = 1.35;
-        this._bindPose.lUZ = 0.0;
-        this._bindPose.rUZ = 0.0;
-        this._bindPose.lUY = 0.0;
-        this._bindPose.rUY = 0.0;
-        this._bindPose.lFX = 0.05;
-        this._bindPose.rFX = 0.05;
+        // Natural relaxed human standing posture (arms beside torso with clearance, slight elbow bend, inward palms)
+        this._bindPose.lUX = 1.42;
+        this._bindPose.rUX = 1.42;
+        this._bindPose.lUZ = 0.05;
+        this._bindPose.rUZ = -0.05;
+        this._bindPose.lUY = -0.05;
+        this._bindPose.rUY = 0.05;
+        this._bindPose.lFX = 0.02;
+        this._bindPose.rFX = 0.02;
         this._bindPose.lFY = 0.0;
         this._bindPose.rFY = 0.0;
-        this._bindPose.lFZ = 0.0;
-        this._bindPose.rFZ = 0.0;
+        this._bindPose.lFZ = 0.22;
+        this._bindPose.rFZ = -0.22;
         this._bindPose.lHX = 0.0;
         this._bindPose.rHX = 0.0;
         this._bindPose.lHY = 0.0;
         this._bindPose.rHY = 0.0;
-        this._bindPose.lHZ = 0.0;
-        this._bindPose.rHZ = 0.0;
+        this._bindPose.lHZ = -0.08;
+        this._bindPose.rHZ = 0.08;
         this.resetPose(true);
       }
 
@@ -1087,10 +1113,15 @@ class AvatarRenderer {
       }
     }
 
-    // Sort every digit's bones in anatomical order (base to tip)
+    // Sort every digit's bones in anatomical order (base to tip) and preserve GLTF bind quaternions
     for (const side of ['left', 'right']) {
       for (const digit of ['thumb', 'index', 'middle', 'ring', 'pinky']) {
         this._fingers[side][digit] = sortFingerBones(this._fingers[side][digit]);
+        this._fingers[side][digit].forEach(b => {
+          if (!b.userData.bindQuat) {
+            b.userData.bindQuat = b.quaternion.clone();
+          }
+        });
       }
     }
 
@@ -1977,7 +2008,7 @@ class AvatarRenderer {
           if (!fingerMap) continue;
           const handActive = side === 'left' ? hasLeftHand : hasRightHand;
           if (!handActive) {
-            this._handController.applyRelaxedPose(fingerMap, 0.35);
+            this._handController.applyRelaxedPose(fingerMap, 0.35, side);
             continue;
           }
           const fin0 = side === 'right' ? r0.right_fingers : r0.left_fingers;
@@ -2436,9 +2467,7 @@ class AvatarRenderer {
       if (this._rEye) this._rEye.rotation.set(REST.rEyeX || 0, REST.rEyeY || 0, 0);
       if (this._fingers) {
         for (const side of ['left', 'right']) {
-          for (const bones of Object.values(this._fingers[side])) {
-            bones.forEach(b => b.rotation.set(0, 0, 0));
-          }
+          this._handController.applyRelaxedPose(this._fingers[side], 1.0, side);
         }
       }
       return;
@@ -2468,9 +2497,7 @@ class AvatarRenderer {
         if (this._rEye) this._rEye.rotation.set(REST.rEyeX || 0, REST.rEyeY || 0, 0);
         if (this._fingers) {
           for (const side of ['left', 'right']) {
-            for (const bones of Object.values(this._fingers[side])) {
-              bones.forEach(b => b.rotation.set(0, 0, 0));
-            }
+            this._handController.applyRelaxedPose(this._fingers[side], 1.0, side);
           }
         }
         return;
@@ -2514,6 +2541,11 @@ class AvatarRenderer {
       }
       if (this.headGroup) {
         this.headGroup.rotation.set(curr.hdX * (1 - t) + (REST.hdX || 0) * t, curr.hdY * (1 - t) + (REST.hdY || 0) * t, curr.hdZ * (1 - t) + (REST.hdZ || 0) * t);
+      }
+      if (this._fingers) {
+        for (const side of ['left', 'right']) {
+          this._handController.applyRelaxedPose(this._fingers[side], 0.22, side);
+        }
       }
       requestAnimationFrame(tick);
     };
@@ -3571,6 +3603,8 @@ class SignAIApp {
       if (ib) ib.hidden = true;
       this._pendingText = '';
       if (finalText) {
+        const mi = $('manual-input');
+        if (mi && document.activeElement !== mi) mi.value = finalText;
         // In live mode use interrupt for snappier response; otherwise use load
         this._translate(finalText, this._liveMode);
         showToast(`Signing: "${finalText}"`, 'info', 2000);
@@ -3585,10 +3619,23 @@ class SignAIApp {
   }
 
   _onSpeechStart() {
+    if (this._recTimer) { clearInterval(this._recTimer); this._recTimer = null; }
+    const rd = $('rec-duration');
+    if (rd) {
+      let sec = 0;
+      rd.textContent = '00:00';
+      rd.hidden = false;
+      this._recTimer = setInterval(() => {
+        sec += 1;
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        rd.textContent = `${mm}:${ss}`;
+      }, 1000);
+    }
     const mb = $('btn-mic');
     if (mb) mb.classList.add('recording');
     const mh = $('mic-hint');
-    if (mh) mh.textContent = 'Listening…';
+    if (mh) mh.textContent = 'Recording… click to stop';
     const lb = $('listening-bar');
     if (lb) lb.hidden = false;
     const cb = $('cursor-blink');
@@ -3596,10 +3643,13 @@ class SignAIApp {
   }
 
   _onSpeechStop() {
+    if (this._recTimer) { clearInterval(this._recTimer); this._recTimer = null; }
+    const rd = $('rec-duration');
+    if (rd) rd.hidden = true;
     const mb = $('btn-mic');
     if (mb) mb.classList.remove('recording');
     const mh = $('mic-hint');
-    if (mh) mh.innerHTML = 'Click to start <strong>continuous</strong> listening';
+    if (mh) mh.innerHTML = 'Click to start <strong>recording</strong> (Whisper ASR)';
     const lb = $('listening-bar');
     if (lb) lb.hidden = true;
     const cb = $('cursor-blink');
@@ -3608,6 +3658,25 @@ class SignAIApp {
     if (sb) sb.classList.remove('active');
     const ib = $('interim-badge');
     if (ib) ib.hidden = true;
+  }
+
+  _showErrorBanner(msg) {
+    const eb = $('error-banner');
+    const et = $('error-banner-text');
+    if (et) et.textContent = msg || 'An unexpected error occurred.';
+    if (eb) eb.hidden = false;
+  }
+
+  _hideErrorBanner() {
+    const eb = $('error-banner');
+    if (eb) eb.hidden = true;
+  }
+
+  _setPlaybackStatus(label, isWarn = false) {
+    const pill = $('playback-status-pill');
+    if (!pill) return;
+    pill.textContent = `Playback: ${label}`;
+    pill.className = `prov-chip ${isWarn ? 'prov-chip-warn' : 'prov-chip-info'}`;
   }
 
   // ── Translation ───────────────────────────────────────────
@@ -3622,54 +3691,66 @@ class SignAIApp {
     text = text.trim();
     if (!text) return;
 
+    this._hideErrorBanner();
+    const ldEl = $('translation-loading');
+    if (ldEl) ldEl.hidden = false;
+    this._setPlaybackStatus('Translating…');
     this._wsSendTime = now();
     const mode = $('translation-mode-select')?.value || 'ASL_GRAMMATICAL';
     const targetLanguage = $('target-language-select')?.value || 'ISL';
     let data;
 
-    // ── Tier 1: WebSocket (already connected → hybrid result from server) ────
-    if (!this.demoMode && this.ws?.connected) {
-      this.ws.sendText(text, mode, targetLanguage);
-      return;
-    }
+    try {
+      // ── Tier 1: WebSocket (already connected → hybrid result from server) ────
+      if (!this.demoMode && this.ws?.connected) {
+        this.ws.sendText(text, mode, targetLanguage);
+        return;
+      }
 
-    if (!this.demoMode) {
-      // ── Tier 2: POST /process-text  (hybrid dataset: phrase→word→spell) ───
-      try {
-        const res = await fetch(`${CFG.API_BASE}/process-text`, {
-          method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ text, translation_mode: mode, target_language: targetLanguage }),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const body = await res.json();
+      if (!this.demoMode) {
+        // ── Tier 2: POST /process-text  (hybrid dataset: phrase→word→spell) ───
+        try {
+          const res = await fetch(`${CFG.API_BASE}/process-text`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify({ text, translation_mode: mode, target_language: targetLanguage }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const body = await res.json();
 
-        const animations = body.animations || [];
-        const urls       = body.urls       || [];
-        const all_tokens = body.play_tokens || body.all_tokens || body.tokens || animations.map(f => f.replace(/\.glb$/i, ''));
+          const animations = body.animations || [];
+          const urls       = body.urls       || [];
+          const all_tokens = body.play_tokens || body.all_tokens || body.tokens || animations.map(f => f.replace(/\.glb$/i, ''));
 
-        data = {
-          sentence:           text,
-          target_language:    body.target_language || targetLanguage,
-          chunks:             body.chunks || [all_tokens.join(' ')],
-          all_tokens,
-          animations,
-          urls,
-          sign_status:        body.sign_status || {},
-          unsupported_words:  body.unsupported_words || [],
-          fingerspelled_words: body.fingerspelled_words || [],
-          facial:             body.facial || null,
-          _source: 'hybrid',
-        };
+          data = {
+            sentence:           text,
+            normalized_text:    body.normalized_text || body.truetext?.cleaned_text || text,
+            target_language:    body.target_language || targetLanguage,
+            chunks:             body.chunks || [all_tokens.join(' ')],
+            all_tokens,
+            gloss_tokens:       body.gloss_tokens || all_tokens,
+            animations,
+            urls,
+            sign_status:        body.sign_status || {},
+            vocabulary_resolution: body.vocabulary_resolution || [],
+            bridgeconn_supported_concepts: body.bridgeconn_supported_concepts || [],
+            bridgeconn_motions: body.bridgeconn_motions || {},
+            expert_validated:   Boolean(body.expert_validated),
+            unsupported_words:  body.unsupported_words || [],
+            fingerspelled_words: body.fingerspelled_words || [],
+            facial:             body.facial || null,
+            _source: 'hybrid',
+          };
 
-        if (body.telemetry) {
-          this._updateTelemetry(body.telemetry, body.truetext, body.sign_status, mode);
-        }
+          if (body.telemetry) {
+            this._updateTelemetry(body.telemetry, body.truetext, body.sign_status, mode);
+          }
 
-        console.log(`[SignAI] ✅ Hybrid /process-text → ${animations.length} animations`);
+          console.log(`[SignAI] ✅ Hybrid /process-text → ${animations.length} animations`);
 
-      } catch (hybridErr) {
-        console.warn('[SignAI] /process-text failed, trying T5 fallback:', hybridErr.message);
+        } catch (hybridErr) {
+          console.warn('[SignAI] /process-text failed, trying T5 fallback:', hybridErr.message);
+          this._showErrorBanner(`Translation error: ${hybridErr.message}. Check backend connection.`);
 
         // ── Tier 3: T5 gloss + animation mapping (original pipeline) ────────
         try {
@@ -3729,6 +3810,9 @@ class SignAIApp {
     else if (src === 't5') showToast(`⚙️ T5 pipeline (${data.animations?.length} signs)`, 'info', 2000);
 
     this._applyAnimations({ ...data, sentence: text, isLive });
+    } finally {
+      if (ldEl) ldEl.hidden = true;
+    }
   }
 
   _applyAnimations(data) {
@@ -3741,17 +3825,6 @@ class SignAIApp {
     // Normalize tokens to lowercase (prefer expanded play_tokens for two-handed ISL fingerspelling)
     const tokens = (play_tokens || all_tokens || []).map(t => String(t).toLowerCase());
 
-    if (!tokens.length) {
-      if (unsupported_words.length) {
-        const gs = $('gloss-section'); if (gs) gs.hidden = false;
-        this._renderChunks([], [], sign_status, unsupported_words, fingerspelled_words, activeLang);
-        showToast(`Unsupported words in ${activeLang}: ${unsupported_words.join(', ')}`, 'warning', 3500);
-      } else {
-        showToast('No signable words found.', 'warning');
-      }
-      return;
-    }
-
     const vocabResMap = {};
     if (Array.isArray(data.vocabulary_resolution)) {
       data.vocabulary_resolution.forEach(item => {
@@ -3759,37 +3832,174 @@ class SignAIApp {
       });
     }
 
-    const queue = tokens.map((name, i) => {
-      const animFile = animations?.[i] || `${name}.glb`;
-      const animUrl  = urls?.[i]
-        ? (urls[i].startsWith('http') ? urls[i] : `${CFG.API_BASE}${urls[i]}`)
-        : `${CFG.API_BASE}${CFG.ANIM_BASE}${animFile}`;
-      const isFS = name.startsWith('fs:');
-      const vr = vocabResMap[name] || null;
-      const legacyStatus = sign_status?.[name] || null;
-      const provenance = vr?.provenance || (isFS ? 'FINGERSPELLING_REFERENCE_ONLY' : (legacyStatus === 'verified_isl_include' ? 'ISL_SOURCE_BACKED' : (legacyStatus === 'unsupported' ? 'UNSUPPORTED' : null)));
-      const sourceLanguage = isFS ? 'BANZSL_REFERENCE' : (provenance === 'ISL_SOURCE_BACKED' ? 'ISL_SOURCE_BACKED' : null);
-      return {
-        name,
-        file: animFile,
-        url: animUrl,
-        status: legacyStatus || (isFS ? 'fingerspell' : 'unknown'),
-        provenance,
-        sourceLanguage,
-        expertValidated: Boolean(data.expert_validated && vr?.expert_validated),
-        reviewRecord: vr?.review_record || null,
-        targetLanguage: activeLang,
-      };
-    });
+    const bcMotions = (activeLang === 'ISL' && data.bridgeconn_motions && typeof data.bridgeconn_motions === 'object')
+      ? data.bridgeconn_motions
+      : null;
+    const hasNonAmbBc = Boolean(bcMotions && Object.values(bcMotions).some(m => m && !m.ambiguous));
+    const canUseBcQueue = hasNonAmbBc && Array.isArray(data.gloss_tokens) && data.gloss_tokens.length > 0;
+
+    if (!tokens.length && !canUseBcQueue) {
+      if (unsupported_words.length) {
+        const gs = $('gloss-section'); if (gs) gs.hidden = false;
+        this._renderChunks([], [], sign_status, unsupported_words, fingerspelled_words, activeLang);
+        showToast(`Unsupported words in ${activeLang}: ${unsupported_words.join(', ')}`, 'warning', 3500);
+      } else {
+        showToast('No signable words found.', 'warning');
+      }
+      this._setPlaybackStatus('No Motion', true);
+      return;
+    }
+
+    let effectiveTokens = tokens;
+    let effectiveStatus = sign_status || {};
+    let effectiveFingerspelled = fingerspelled_words;
+    let effectiveUnsupported = unsupported_words || [];
+    let queue;
+
+    if (canUseBcQueue) {
+      effectiveTokens = [];
+      effectiveStatus = { ...(sign_status || {}) };
+      effectiveFingerspelled = [];
+      const resolvedByBc = new Set();
+      queue = [];
+
+      data.gloss_tokens.forEach(rawG => {
+        const g = String(rawG).toLowerCase();
+        const vr = vocabResMap[g] || null;
+        const bc = bcMotions[g] || null;
+
+        // Priority 1: Verified INCLUDE motion
+        if (effectiveStatus[g] === 'verified_isl_include') {
+          effectiveTokens.push(g);
+          queue.push({
+            name: g,
+            file: `${g}.glb`,
+            url: `${CFG.API_BASE}/api/isl/sign-motion/${g}`,
+            status: 'verified_isl_include',
+            provenance: vr?.provenance || 'ISL_SOURCE_BACKED',
+            sourceLanguage: 'ISL_SOURCE_BACKED',
+            expertValidated: Boolean(data.expert_validated && vr?.expert_validated),
+            reviewRecord: vr?.review_record || null,
+            targetLanguage: activeLang,
+          });
+          return;
+        }
+
+        // Priority 2: BridgeConn dataset-derived motion (skip ambiguous GLASS for auto-playback)
+        if (bc && bc.url && !bc.ambiguous) {
+          resolvedByBc.add(g);
+          effectiveTokens.push(g);
+          effectiveStatus[g] = 'bridgeconn_isl_unreviewed';
+          vocabResMap[g] = {
+            ...(vr || {}),
+            gloss: g,
+            provenance: bc.provenance || 'ISL_BRIDGECONN_SOURCE_BACKED',
+            expert_validated: false,
+          };
+          queue.push({
+            name: g,
+            file: `${g}.glb`,
+            url: bc.url.startsWith('http') ? bc.url : `${CFG.API_BASE}${bc.url}`,
+            status: 'bridgeconn_isl_unreviewed',
+            provenance: bc.provenance || 'ISL_BRIDGECONN_SOURCE_BACKED',
+            sourceLanguage: 'ISL_SOURCE_BACKED',
+            expertValidated: false,
+            reviewRecord: null,
+            targetLanguage: activeLang,
+          });
+          return;
+        }
+
+        // Skip grammatical metadata markers that have no dataset-backed ISL sign (never fake-fingerspell CAN/WILL/SHOULD/MUST)
+        if (vr?.provenance === 'GRAMMATICAL_MARKER_NO_MOTION' || effectiveStatus[g] === 'grammatical_marker_no_motion') {
+          return;
+        }
+
+        // Priority 3: Existing BANZSL fingerspelling fallback or unsupported
+        if (/^[a-z0-9 ]+$/.test(g)) {
+          effectiveFingerspelled.push(g);
+          for (const ch of g.replace(/\s+/g, '')) {
+            const fsTok = `fs:${ch}`;
+            effectiveTokens.push(fsTok);
+            effectiveStatus[fsTok] = 'fingerspell';
+            queue.push({
+              name: fsTok,
+              file: `${fsTok}.glb`,
+              url: `${CFG.API_BASE}/api/isl/fingerspell/${ch}`,
+              status: 'fingerspell',
+              provenance: 'FINGERSPELLING_REFERENCE_ONLY',
+              sourceLanguage: 'BANZSL_REFERENCE',
+              expertValidated: false,
+              reviewRecord: null,
+              targetLanguage: activeLang,
+            });
+          }
+        } else {
+          effectiveTokens.push(g);
+          queue.push({
+            name: g,
+            file: `${g}.glb`,
+            url: `${CFG.API_BASE}/api/isl/sign-motion/${g}`,
+            status: 'unsupported',
+            provenance: 'UNSUPPORTED',
+            sourceLanguage: null,
+            expertValidated: false,
+            reviewRecord: null,
+            targetLanguage: activeLang,
+          });
+        }
+      });
+      effectiveUnsupported = (unsupported_words || []).filter(w => !resolvedByBc.has(String(w).toLowerCase()));
+    } else {
+      queue = tokens.map((name, i) => {
+        const animFile = animations?.[i] || `${name}.glb`;
+        const animUrl  = urls?.[i]
+          ? (urls[i].startsWith('http') ? urls[i] : `${CFG.API_BASE}${urls[i]}`)
+          : `${CFG.API_BASE}${CFG.ANIM_BASE}${animFile}`;
+        const isFS = name.startsWith('fs:');
+        const vr = vocabResMap[name] || null;
+        const legacyStatus = sign_status?.[name] || null;
+        const provenance = vr?.provenance || (isFS ? 'FINGERSPELLING_REFERENCE_ONLY' : (legacyStatus === 'verified_isl_include' ? 'ISL_SOURCE_BACKED' : (legacyStatus === 'unsupported' ? 'UNSUPPORTED' : null)));
+        const sourceLanguage = isFS ? 'BANZSL_REFERENCE' : (provenance === 'ISL_SOURCE_BACKED' ? 'ISL_SOURCE_BACKED' : null);
+        return {
+          name,
+          file: animFile,
+          url: animUrl,
+          status: legacyStatus || (isFS ? 'fingerspell' : 'unknown'),
+          provenance,
+          sourceLanguage,
+          expertValidated: Boolean(data.expert_validated && vr?.expert_validated),
+          reviewRecord: vr?.review_record || null,
+          targetLanguage: activeLang,
+        };
+      });
+    }
 
     // Render gloss chunks in UI with honest provenance badges and unsupported warning
     const chunkStrs = Array.isArray(chunks)
       ? chunks.map(c => (typeof c === 'string' ? c : (c.gloss || '')))
       : [];
-    this._renderChunks(chunkStrs, tokens, sign_status, unsupported_words, fingerspelled_words, activeLang, {
+    this._renderChunks(chunkStrs, effectiveTokens, effectiveStatus, effectiveUnsupported, effectiveFingerspelled, activeLang, {
       vocabResMap,
       expertValidated: Boolean(data.expert_validated),
     });
+
+    // Hide empty hint & loading, update normalized English & provenance bar
+    const emptyHint = $('avatar-empty-hint');
+    if (emptyHint) emptyHint.hidden = true;
+    const ldEl = $('translation-loading');
+    if (ldEl) ldEl.hidden = true;
+    const normRow = $('normalized-text-row');
+    const normVal = $('normalized-text-val');
+    if (normVal && (data.normalized_text || sentence)) {
+      normVal.textContent = data.normalized_text || sentence;
+      if (normRow) normRow.hidden = false;
+    }
+    const expChip = $('prov-expert-status');
+    if (expChip) {
+      expChip.textContent = data.expert_validated ? 'Expert Validated: Yes' : 'Expert Validated: No (Unreviewed)';
+    }
+    this._setPlaybackStatus(queue.length ? 'Playing' : 'No Motion', queue.length === 0);
 
     if (isLive) {
       this.engine.append(queue);
@@ -3939,7 +4149,10 @@ class SignAIApp {
           targetLanguage: item.targetLanguage,
         });
         const cleanDisp = item.name.startsWith('fs:') ? item.name.slice(3).toUpperCase() : item.name.toUpperCase();
-        const prefix = this.engine.isPaused ? 'Paused' : 'Signing';
+        const isUnsuppItem = item.provenance === 'UNSUPPORTED' || item.status === 'unsupported';
+        const prefix = this.engine.isPaused
+          ? 'Paused'
+          : (isUnsuppItem ? 'Neutral Pose (No Motion)' : 'Signing');
         if (npTxt) npTxt.textContent = `${prefix}: ${cleanDisp} (${dispInfo.label})`;
       } else {
         np.hidden = true;
@@ -3951,6 +4164,14 @@ class SignAIApp {
       ch.classList.toggle('active', i === cur);
       ch.classList.toggle('done',   i < cur);
     });
+
+    if (this.engine.isPaused) {
+      this._setPlaybackStatus('Paused', true);
+    } else if (this.engine.isPlaying && cur >= 0 && cur < total) {
+      this._setPlaybackStatus('Playing');
+    } else if (total > 0 && cur >= total && !this.engine.isPlaying) {
+      this._setPlaybackStatus('Completed');
+    }
   }
 
   // ── API health check ──────────────────────────────────────
@@ -4055,10 +4276,31 @@ class SignAIApp {
     });
 
     // Playback controls
-    $('pb-play')?.addEventListener('click',   () => this.engine.play());
-    $('pb-pause')?.addEventListener('click',  () => { this.engine.isPlaying ? this.engine.pause() : this.engine.play(); });
-    $('pb-stop')?.addEventListener('click',   () => { this.speech.cancelPendingAudio?.(); this.engine.stop(); const np = $('now-playing'); if (np) np.hidden = true; });
-    $('pb-replay')?.addEventListener('click', () => this.engine.replay());
+    $('pb-play')?.addEventListener('click',   () => { this._setPlaybackStatus('Playing'); this.engine.play(); });
+    $('pb-pause')?.addEventListener('click',  () => {
+      if (this.engine.isPlaying) { this.engine.pause(); this._setPlaybackStatus('Paused', true); }
+      else { this.engine.play(); this._setPlaybackStatus('Playing'); }
+    });
+    $('pb-stop')?.addEventListener('click',   () => { this.speech.cancelPendingAudio?.(); this.engine.stop(); this._setPlaybackStatus('Stopped / Cancelled', true); const np = $('now-playing'); if (np) np.hidden = true; });
+    $('pb-replay')?.addEventListener('click', () => { this._setPlaybackStatus('Replaying'); this.engine.replay(); });
+
+    // Error banner dismiss, Theme toggle, How It Works & About modals
+    $('error-dismiss')?.addEventListener('click', () => this._hideErrorBanner());
+    const savedTheme = localStorage.getItem('signai_theme');
+    if (savedTheme === 'slate') document.body.classList.add('theme-slate');
+    $('btn-theme')?.addEventListener('click', () => {
+      const isSlate = document.body.classList.toggle('theme-slate');
+      localStorage.setItem('signai_theme', isSlate ? 'slate' : 'navy');
+    });
+    const bindModal = (navId, modalId, closeId) => {
+      const modal = $(modalId);
+      $(navId)?.addEventListener('click', () => { if (modal) modal.hidden = false; });
+      $(closeId)?.addEventListener('click', () => { if (modal) modal.hidden = true; });
+      modal?.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+    };
+    bindModal('nav-how-it-works', 'how-it-works-modal', 'how-it-works-close');
+    bindModal('nav-about', 'about-modal', 'about-close');
+    $('nav-home')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
     // Speed slider
     $('speed-slider')?.addEventListener('input', e => {

@@ -258,19 +258,25 @@ def build_english_understanding(
     modals_found = [w for w in re.findall(r"[a-z]+", raw_low) if w in _MODALITY_MAP]
     modal_details = [{"token": m, "semantic_class": _MODALITY_MAP[m]} for m in modals_found]
 
-    if any(w in raw_low.split() for w in ("will", "shall", "tomorrow")) or "next week" in raw_low:
+    raw_toks = re.findall(r"[a-z']+", raw_low)
+    non_mwe_low = raw_low
+    for mwe in TECHNICAL_MULTIWORD_TERMS:
+        non_mwe_low = non_mwe_low.replace(mwe, " ")
+    non_mwe_toks = re.findall(r"[a-z']+", non_mwe_low)
+    has_prog_aux = any(w in raw_toks for w in ("am", "is", "are", "was", "were", "been"))
+    if any(w in raw_toks for w in ("will", "shall", "tomorrow")) or "next week" in raw_low or "next year" in raw_low:
         tense_aspect = "future"
-    elif any(w in raw_low.split() for w in ("yesterday", "visited", "went", "came", "studied", "completed", "did", "left")):
+    elif any(w in raw_toks for w in ("yesterday", "visited", "went", "came", "studied", "completed", "did", "didn't", "was", "were", "had", "left", "already", "ago")) or "last week" in raw_low or "last year" in raw_low:
         tense_aspect = "past"
-    elif any(w.endswith("ing") for w in raw_low.split()):
+    elif has_prog_aux and any(w.endswith("ing") for w in non_mwe_toks):
         tense_aspect = "progressive"
     else:
         tense_aspect = "present"
 
     has_q_mark = "?" in original_text
-    first_tok = raw_low.split()[0] if raw_low.split() else ""
+    first_tok = raw_toks[0] if raw_toks else ""
     yes_no_aux = first_tok in {"am", "is", "are", "was", "were", "do", "does", "did", "can", "could", "will", "would", "should"}
-    if wh_markers:
+    if wh_markers or (has_q_mark and first_tok in {"what", "where", "when", "why", "who", "whom", "whose", "which", "how"}):
         sentence_type = "wh_question"
         q_type = "wh"
     elif has_q_mark or yes_no_aux:
@@ -289,11 +295,16 @@ def build_english_understanding(
     semantic_roles: List[Dict[str, Any]] = []
     structured_clauses: List[Dict[str, Any]] = []
     pronoun_refs: List[str] = []
+    non_subject_tokens = {"ME", "HIM", "HER", "US", "THEM", "MY", "YOUR", "HIS", "OUR", "THEIR", "HERE", "THERE", "GOODMORNING", "HELLO", "THANKYOU", "HOWAREYOU"}
     for cl in parsed_clauses:
         non_verbs = cl.get("non_verbs", [])
         verbs = cl.get("verbs", [])
-        subj = non_verbs[0] if non_verbs else None
-        obj = " ".join(non_verbs[1:]) if len(non_verbs) > 1 else None
+        if non_verbs and non_verbs[0] in non_subject_tokens:
+            subj = None
+            obj = " ".join(non_verbs)
+        else:
+            subj = non_verbs[0] if non_verbs else None
+            obj = " ".join(non_verbs[1:]) if len(non_verbs) > 1 else None
         act = " ".join(verbs) if verbs else None
         for nv in non_verbs:
             if nv.lower() in {"i", "me", "my", "you", "your", "he", "she", "it", "we", "they"} and nv not in pronoun_refs:
