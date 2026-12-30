@@ -1627,6 +1627,7 @@ class AvatarRenderer {
    */
   async _playLandmarkSign(signName, speed = 1.0, durationMs = CFG.SIGN_DURATION, targetLanguage = 'ASL', customUrl = null, opts = {}) {
     if (!this._isRiggedGLB || !this._fingers) return false;
+    const entryAnimToken = this._animToken;
     const rawStr = (signName || '').trim().toLowerCase();
     const isFS = rawStr.startsWith('fs:') || (customUrl && String(customUrl).includes('/api/isl/fingerspell/'));
     const cleanKey = rawStr.replace(/^fs:/, '').replace(/[^a-z0-9]/g, '');
@@ -1675,6 +1676,7 @@ class AvatarRenderer {
       }
     }
 
+    if (this._animToken !== entryAnimToken) return 'preempted';
     if (!motionData) return false;
 
     const rawFrames = Array.isArray(motionData.frames) ? motionData.frames : (Array.isArray(motionData) ? motionData : []);
