@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SignAI – Real-Time Speech to Sign Language Avatar</title>
+  <title>SignAI – AI Speech to Indian Sign Language Translator</title>
   <link rel="icon" href="data:," />
-  <meta name="description" content="Real-time speech-to-sign-language avatar. Speak continuously and watch the 3D avatar sign instantly." />
+  <meta name="description" content="SignAI converts spoken and written English into Indian Sign Language performed by a 3D avatar." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script type="importmap">
     {
@@ -20,719 +20,443 @@
     }
   </script>
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=27" />
 </head>
 <body>
 
-  <canvas id="bg-canvas"></canvas>
+  <!-- Hidden legacy background canvas kept inert for compatibility -->
+  <canvas id="bg-canvas" hidden aria-hidden="true"></canvas>
 
-  <!-- ══════════ HEADER ══════════ -->
-  <header class="header">
-    <div class="header-inner">
-      <div class="logo">
-        <span class="logo-icon">🤟</span>
-        <span class="logo-text">Sign<span class="accent">AI</span></span>
-        <span class="version-badge">v2.0</span>
-      </div>
+  <div class="app-shell" id="app-shell">
+  <!-- ══════════ TOP NAVIGATION ══════════ -->
+  <header class="topbar top-navigation" id="top-navigation">
+    <div class="topbar-inner">
+      <a href="#translator" class="brand" id="brand-logo" aria-label="SignAI Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v0"/>
+            <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v6"/>
+            <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+          </svg>
+        </span>
+        <span class="brand-name">SignAI</span>
+        <span class="brand-version">2.2</span>
+      </a>
 
-      <!-- Live mode toggle -->
-      <div class="live-mode-toggle" id="live-toggle">
-        <span class="live-dot" id="live-dot"></span>
-        <span id="live-label">Live Mode OFF</span>
-      </div>
-
-      <nav class="nav-pills" aria-label="Primary navigation">
-        <span class="pill active" id="nav-home" tabindex="0" role="button" title="Translator Workspace">Translator</span>
-        <span class="pill" id="nav-how-it-works" tabindex="0" role="button" title="How the Speech-to-ISL Pipeline Works">How It Works</span>
-        <span class="pill" id="nav-about" tabindex="0" role="button" title="About Project, Provenance & Limitations">About</span>
-        <span class="pill" id="nav-live">Live</span>
-        <span class="pill" id="nav-demo">Demo</span>
-        <span class="pill" id="nav-recognizer" title="Upload ISL Sign Video or Holistic Landmarks for AI Recognition">Sign Recognizer</span>
-        <span class="pill" id="nav-dataset">Dataset Hub</span>
-        <span class="pill" id="nav-telemetry" title="Microsoft-Style Pipeline Observability & Structured Telemetry">Telemetry</span>
-        <span class="pill" id="nav-debug" title="Toggle Skeleton Rig & ASL Signing Space">Debug Rig</span>
-        <span class="pill" id="nav-v3" tabindex="0" role="button" title="Validated Stage 3D/3E V3 Pipeline Workspace">V3 Pipeline</span>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-link active" id="nav-home" data-view="translator">Translator</button>
+        <button type="button" class="nav-link" id="nav-how-it-works" data-view="how-it-works">How It Works</button>
+        <button type="button" class="nav-link" id="nav-about" data-view="about">About</button>
       </nav>
 
-      <button class="btn-theme-toggle" id="btn-theme" type="button" title="Toggle Dark Navy / Slate Theme" aria-label="Toggle color theme">◐</button>
+      <div class="topbar-actions">
+        <button type="button" class="live-toggle-btn" id="live-toggle" aria-pressed="false" title="Toggle continuous Live Mode">
+          <span class="live-dot" id="live-dot"></span>
+          <span id="live-label">Live Mode OFF</span>
+        </button>
 
+        <div class="settings-anchor">
+          <button type="button" class="icon-btn" id="btn-settings" aria-label="Open settings" aria-expanded="false" aria-controls="settings-popover" title="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
 
-      <div class="status-dot" id="api-status" title="API / WebSocket Status">
-        <span class="dot"></span>
-        <span class="status-label">Connecting…</span>
+          <div class="settings-popover" id="settings-popover" role="dialog" aria-label="Translator Settings" hidden>
+            <div class="settings-header">
+              <span class="settings-title">Settings</span>
+              <button type="button" class="settings-close" id="settings-close" aria-label="Close settings">✕</button>
+            </div>
+            <div class="settings-body">
+              <div class="field-group">
+                <label class="field-label" for="target-language-select">Target Sign Language</label>
+                <select class="select-input" id="target-language-select">
+                  <option value="ISL" selected>Indian Sign Language (ISL)</option>
+                  <option value="ASL">American Sign Language (ASL)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="translation-mode-select">Translation Style</label>
+                <select class="select-input" id="translation-mode-select">
+                  <option value="ASL_GRAMMATICAL" selected>Natural Sign Grammar</option>
+                  <option value="WORD_BY_WORD_DEMO">Word-by-Word</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="speech-provider-select">Speech Recognition</label>
+                <select class="select-input" id="speech-provider-select">
+                  <option value="local_whisper" selected>Local Speech Engine (Default)</option>
+                  <option value="azure_speech">Cloud Speech Service</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="blend-slider">Sign Transition Blend: <span id="blend-val">0.3s</span></label>
+                <input type="range" id="blend-slider" min="0" max="0.6" step="0.1" value="0.3" class="range-input" />
+              </div>
+              <div class="field-group checkbox-group">
+                <label class="checkbox-label" for="experimental-banzsl-toggle">
+                  <input type="checkbox" id="experimental-banzsl-toggle" />
+                  <span>Experimental fingerspelling fallback for unsupported words</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
       </div>
+    </div>
+
+    <!-- Mobile navigation drawer -->
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+      <button type="button" class="mobile-nav-link active" data-view="translator">Translator</button>
+      <button type="button" class="mobile-nav-link" data-view="how-it-works">How It Works</button>
+      <button type="button" class="mobile-nav-link" data-view="about">About</button>
     </div>
   </header>
 
-  <!-- ══════════ MAIN GRID ══════════ -->
-  <main class="main-grid">
+  <!-- ══════════ VIEW 1: TRANSLATOR WORKSPACE ══════════ -->
+  <main class="workspace-view" id="view-translator">
+    <div class="translator-grid translator-workspace" id="translator-workspace">
 
-    <!-- ── LEFT: Speech Controls ── -->
-    <aside class="control-panel glass">
-      <h2 class="panel-title">Speech Input</h2>
+      <!-- ── LEFT COLUMN (~35%): Speech, Text Input & Translation Results ── -->
+      <section class="panel left-column translator-left-panel" id="translator-left-panel" aria-label="Speech input and translation results">
+        <div class="panel-header">
+          <h1 class="panel-heading">Translate to Indian Sign Language</h1>
+          <p class="panel-subtext">Speak into your microphone or type in English to generate an ISL sign sequence.</p>
+        </div>
 
-      <!-- Mic button -->
-      <div class="mic-wrapper">
-        <button id="btn-mic" class="mic-btn" aria-label="Toggle continuous listening">
-          <svg class="mic-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 1 0 6 0V4a3 3 0 0 0-3-3z"/>
-            <path d="M19 10a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-3.08A7 7 0 0 0 19 10z"/>
-          </svg>
-          <span class="mic-ring ring-1"></span>
-          <span class="mic-ring ring-2"></span>
-          <span class="mic-ring ring-3"></span>
-        </button>
-        <p class="mic-hint" id="mic-hint">Click to start <strong>recording</strong> (Whisper ASR)</p>
-        <!-- Live listening indicator + duration timer -->
-        <div class="listening-meta">
-          <div class="listening-bar" id="listening-bar" hidden>
-            <span></span><span></span><span></span><span></span><span></span>
+        <!-- Microphone Recorder Card -->
+        <div class="mic-card">
+          <div class="mic-control-row">
+            <button id="btn-mic" type="button" class="mic-btn" aria-label="Start or stop microphone recording">
+              <svg class="mic-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 1 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-3.08A7 7 0 0 0 19 10z"/>
+              </svg>
+            </button>
+            <div class="mic-status-info">
+              <div class="mic-state-row">
+                <span class="user-state-badge" id="user-state-badge">Ready</span>
+                <span class="rec-duration" id="rec-duration" hidden aria-live="polite">00:00</span>
+              </div>
+              <p class="mic-hint" id="mic-hint">Click the microphone to start speaking</p>
+              <div class="listening-bar" id="listening-bar" hidden aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
           </div>
-          <span class="rec-duration" id="rec-duration" hidden aria-live="polite">00:00</span>
+
+          <!-- Hidden legacy subtitle elements kept synced for speech pipeline -->
+          <div class="live-transcript-preview" id="subtitle-box" aria-live="polite" hidden>
+            <span class="interim-badge" id="interim-badge" hidden>Listening</span>
+            <span class="subtitle-text" id="subtitle-final"></span><span class="subtitle-interim" id="subtitle-interim"></span>
+            <span class="cursor-blink" id="cursor-blink" hidden>|</span>
+          </div>
         </div>
-      </div>
 
-      <!-- Real-time subtitles box -->
-      <div class="field-group">
-        <label class="field-label">
-          Live Subtitles
-          <span class="interim-badge" id="interim-badge" hidden>● interim</span>
-        </label>
-        <div class="subtitle-box glass-inner" id="subtitle-box">
-          <span class="subtitle-text" id="subtitle-final"></span><span class="subtitle-interim" id="subtitle-interim"></span>
-          <span class="cursor-blink" id="cursor-blink" hidden>|</span>
+        <!-- Error / Permission Banner -->
+        <div class="error-banner" id="error-banner" role="alert" hidden>
+          <span class="error-icon" aria-hidden="true">!</span>
+          <span id="error-banner-text"></span>
+          <button type="button" class="error-dismiss" id="error-dismiss" aria-label="Dismiss message">✕</button>
         </div>
-      </div>
 
-      <!-- Target Sign Language & Translation Engine Mode -->
-      <div class="field-group">
-        <label class="field-label" for="target-language-select">Target Sign Language</label>
-        <select class="text-input select-input" id="target-language-select">
-          <option value="ISL" selected>Indian Sign Language (ISL · INCLUDE)</option>
-          <option value="ASL">American Sign Language (ASL · WLASL)</option>
-        </select>
-      </div>
+        <!-- English Text Input -->
+        <div class="field-group">
+          <label class="field-label" for="manual-input">English Text</label>
+          <textarea
+            class="text-area-input"
+            id="manual-input"
+            rows="2"
+            placeholder="Type or speak something in English..."
+            aria-label="English text to translate"></textarea>
+        </div>
 
-      <div class="field-group">
-        <label class="field-label" for="translation-mode-select">Translation Engine Mode</label>
-        <select class="text-input select-input" id="translation-mode-select">
-          <option value="ASL_GRAMMATICAL" selected>Grammatical (Natural Sign Grammar)</option>
-          <option value="WORD_BY_WORD_DEMO">Word-by-Word Demo (Verbatim)</option>
-        </select>
-      </div>
+        <!-- Loading indicator -->
+        <div class="translation-loading" id="translation-loading" hidden aria-live="polite">
+          <span class="mini-spinner" aria-hidden="true"></span>
+          <span id="translation-loading-text">Translating…</span>
+        </div>
 
-      <div class="field-group">
-        <label class="field-label" for="speech-provider-select">Speech Provider (ASR)</label>
-        <select class="text-input select-input" id="speech-provider-select">
-          <option value="local_whisper" selected>Local Whisper (Offline, Default)</option>
-          <option value="azure_speech">Microsoft Azure Speech SDK</option>
-        </select>
-      </div>
-
-      <!-- Manual / Editable Recognized Input -->
-      <div class="field-group">
-        <label class="field-label" for="manual-input">Recognized / Manual English Text (Editable)</label>
-        <input class="text-input" id="manual-input" type="text"
-               placeholder="e.g. Good morning how are you" aria-label="English input text" />
-      </div>
-
-      <div class="translation-loading" id="translation-loading" hidden aria-live="polite">
-        <span class="mini-spinner"></span>
-        <span id="translation-loading-text">Translating to ISL glosses…</span>
-      </div>
-
-      <div class="error-banner" id="error-banner" role="alert" hidden>
-        <span id="error-banner-text"></span>
-        <button type="button" class="error-dismiss" id="error-dismiss" aria-label="Dismiss error">✕</button>
-      </div>
-
-      <!-- Audio Upload -->
-      <div class="field-group audio-upload-group">
-        <label class="field-label">Or Upload Audio (.wav, .mp3, .m4a, .webm, .ogg, .flac)</label>
-        <div class="audio-upload-row">
-          <input type="file" id="audio-file-input"
-                 accept=".wav,.mp3,.m4a,.webm,.ogg,.flac,.aac,.mp4" hidden />
-          <button class="btn btn-ghost" id="btn-upload-audio" type="button">
-            📁 Upload Speech Audio
+        <!-- Primary Actions -->
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-translate">
+            Translate
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-clear">
+            Clear
           </button>
         </div>
-        <div class="audio-upload-status" id="audio-upload-status" hidden></div>
-      </div>
 
-      <!-- Buttons -->
-      <div class="btn-row">
-        <button class="btn btn-primary" id="btn-translate">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="16">
-            <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
-          </svg>
-          Translate
-        </button>
-        <button class="btn btn-ghost" id="btn-clear">Clear</button>
-      </div>
-
-      <!-- Gloss + Chunks display -->
-      <div class="gloss-section" id="gloss-section" hidden>
-        <div class="normalized-row" id="normalized-text-row" hidden>
-          <span class="normalized-label">Normalized English:</span>
-          <span class="normalized-val" id="normalized-text-val"></span>
+        <!-- Audio Upload (compact secondary control) -->
+        <div class="upload-row">
+          <input type="file" id="audio-file-input" accept=".wav,.mp3,.m4a,.webm,.ogg,.flac,.aac,.mp4" hidden />
+          <button type="button" class="btn-link" id="btn-upload-audio">
+            Upload audio file (.wav, .mp3, .m4a)
+          </button>
+          <div class="audio-upload-status" id="audio-upload-status" hidden></div>
         </div>
-        <label class="field-label" id="gloss-section-label">ISL Gloss Chunks</label>
-        <div class="chunks-list" id="chunks-list"></div>
-        <div class="unsupported-warning" id="unsupported-warning" hidden></div>
-        <label class="field-label" style="margin-top:10px">Animation Queue</label>
-        <div class="queue-chips" id="queue-chips"></div>
-      </div>
 
-      <!-- WS latency display -->
-      <div class="latency-row" id="latency-row" hidden>
-        <span class="latency-label">Response</span>
-        <span class="latency-val" id="latency-val">– ms</span>
-      </div>
-    </aside>
-
-    <!-- ── CENTER: 3D Avatar ── -->
-    <section class="avatar-section">
-      <div class="provenance-summary-bar glass" id="provenance-summary-bar">
-        <span class="prov-chip prov-chip-neutral" id="prov-expert-status" title="Unreviewed dataset-derived signs require qualified ISL expert validation">Expert Validated: No</span>
-        <span class="prov-chip prov-chip-muted" id="prov-facial-status" title="Tahin 3D GLB rig has 0 facial morph targets">Facial NMMs: 0 Morph Targets</span>
-        <span class="prov-chip prov-chip-info" id="playback-status-pill" aria-live="polite">Playback: Idle</span>
-      </div>
-      <div class="avatar-canvas-wrapper" id="canvas-wrapper">
-        <canvas id="avatar-canvas"></canvas>
-
-        <!-- Top overlay: now playing + live indicator -->
-        <div class="avatar-overlay">
-          <div class="now-playing" id="now-playing" hidden>
-            <span class="np-dot"></span>
-            <span id="np-text">Signing: hello</span>
+        <!-- Compact Examples -->
+        <div class="examples-section" aria-label="Example phrases">
+          <span class="examples-label">Examples</span>
+          <div class="examples-chips">
+            <button type="button" class="example-chip ref-item"><span class="ref-word">Hello.</span></button>
+            <button type="button" class="example-chip ref-item"><span class="ref-word">Good morning.</span></button>
+            <button type="button" class="example-chip ref-item"><span class="ref-word">Thank you.</span></button>
+            <button type="button" class="example-chip ref-item"><span class="ref-word">How are you?</span></button>
           </div>
-          <div class="rt-badge" id="rt-badge" hidden>
-            <span class="rt-pulse"></span> LIVE
+        </div>
+
+        <!-- Compact Translation Results (in Left Column) -->
+        <div class="results-section" aria-label="Translation results">
+          <div class="results-header">
+            <h2 class="panel-title">Translation Results</h2>
+            <span class="status-pill" id="playback-status-pill" aria-live="polite">Ready</span>
           </div>
 
-          <!-- Facial Expression HUD -->
-          <div class="expr-hud" id="expr-hud" hidden>
-            <span class="expr-icon" id="expr-icon">😐</span>
-            <div class="expr-info">
-              <span class="expr-label" id="expr-label">NEUTRAL</span>
-              <div class="expr-intensity-bar">
-                <div class="expr-intensity-fill" id="expr-bar-fill"></div>
-              </div>
+          <div class="result-block">
+            <span class="result-label">Recognized English</span>
+            <div class="recognized-box" id="recognized-text-display">
+              <span class="muted-placeholder">No input translated yet.</span>
+            </div>
+            <div class="normalized-row" id="normalized-text-row" hidden>
+              <span class="normalized-label">Cleaned:</span>
+              <span class="normalized-val" id="normalized-text-val"></span>
             </div>
           </div>
+
+          <div class="result-block" id="gloss-section" hidden>
+            <span class="result-label" id="gloss-section-label">ISL Gloss Sequence</span>
+            <div class="chunks-list" id="chunks-list"></div>
+            <div class="queue-chips" id="queue-chips"></div>
+            <div class="unsupported-warning" id="unsupported-warning" hidden></div>
+          </div>
+
+          <div class="results-empty-state" id="results-empty-state">
+            <p>ISL signs and any unsupported concepts will appear here after you translate.</p>
+          </div>
+
+          <details class="history-collapsible" id="history-collapsible">
+            <summary class="history-summary">Session History</summary>
+            <div class="log-list" id="log-list">
+              <div class="log-empty">No translations in this session yet.</div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ── RIGHT COLUMN (~65%): Large 3D ISL Avatar Stage ── -->
+      <section class="panel avatar-panel right-column avatar-right-panel" id="avatar-right-panel" aria-label="3D Indian Sign Language Avatar">
+        <div class="avatar-stage" id="canvas-wrapper">
+          <canvas id="avatar-canvas"></canvas>
+
+          <!-- Top-left signing status badge -->
+          <div class="avatar-overlay">
+            <div class="now-playing" id="now-playing">
+              <span class="np-dot"></span>
+              <span id="np-text">Ready</span>
+            </div>
+            <div class="rt-badge" id="rt-badge" hidden>
+              <span class="rt-pulse"></span> Live
+            </div>
+          </div>
+
+          <!-- Minimal expression HUD (hidden by default) -->
+          <div class="expr-hud" id="expr-hud" hidden aria-hidden="true">
+            <span class="expr-icon" id="expr-icon"></span>
+            <span class="expr-label" id="expr-label">NEUTRAL</span>
+            <div class="expr-intensity-bar"><div class="expr-intensity-fill" id="expr-bar-fill"></div></div>
+          </div>
+
+          <!-- Subtitle ribbon at bottom of stage -->
+          <div class="avatar-subtitle" id="avatar-subtitle" hidden>
+            <span id="avatar-subtitle-text"></span>
+          </div>
+
+          <!-- Segment progress bar -->
+          <div class="anim-progress-bar" id="anim-progress" hidden>
+            <div class="anim-progress-fill" id="anim-progress-fill"></div>
+          </div>
+
+          <!-- First-time empty guidance -->
+          <div class="avatar-empty-hint" id="avatar-empty-hint">
+            <span>Speak or enter an English sentence and select <strong>Translate</strong>.</span>
+          </div>
+
+          <!-- Clean loading state -->
+          <div class="avatar-placeholder" id="avatar-placeholder">
+            <div class="placeholder-spinner"></div>
+            <p>Loading 3D Avatar…</p>
+          </div>
         </div>
 
-        <!-- Subtitle ribbon at bottom of avatar -->
-        <div class="avatar-subtitle" id="avatar-subtitle" hidden>
-          <span id="avatar-subtitle-text"></span>
+        <!-- Clean Playback Controls -->
+        <div class="playback-bar" aria-label="Avatar playback controls">
+          <div class="playback-buttons">
+            <button type="button" class="pb-btn" id="pb-play" title="Play" aria-label="Play" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <button type="button" class="pb-btn" id="pb-pause" title="Pause" aria-label="Pause" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <button type="button" class="pb-btn" id="pb-stop" title="Stop" aria-label="Stop" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+            </button>
+            <button type="button" class="pb-btn" id="pb-replay" title="Replay" aria-label="Replay" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="pb-speed">
+            <label for="speed-slider">Speed</label>
+            <input type="range" id="speed-slider" min="0.25" max="2" step="0.25" value="1" />
+            <span id="speed-val">1×</span>
+          </div>
+
+          <div class="pb-counter" aria-label="Sign progress">
+            <span id="anim-current">0</span> / <span id="anim-total">0</span>
+          </div>
         </div>
+      </section>
 
-        <!-- Segment progress bar -->
-        <div class="anim-progress-bar" id="anim-progress" hidden>
-          <div class="anim-progress-fill" id="anim-progress-fill"></div>
-        </div>
-
-        <!-- Empty-state first-time guidance -->
-        <div class="avatar-empty-hint" id="avatar-empty-hint">
-          <span>Speak via Mic or enter an English sentence (e.g. <strong>"Hello, how are you?"</strong>) and click <strong>Translate</strong>.</span>
-        </div>
-
-        <!-- Loading placeholder -->
-        <div class="avatar-placeholder" id="avatar-placeholder">
-          <div class="placeholder-spinner"></div>
-          <p>Building 3D Avatar…</p>
-        </div>
-      </div>
-
-      <!-- Playback bar -->
-      <div class="playback-bar glass">
-        <button class="pb-btn" id="pb-play"   title="Play / Resume" disabled>▶</button>
-        <button class="pb-btn" id="pb-pause"  title="Pause"         disabled>⏸</button>
-        <button class="pb-btn" id="pb-stop"   title="Stop"          disabled>⏹</button>
-        <button class="pb-btn" id="pb-replay" title="Replay"        disabled>↻</button>
-        <div class="pb-speed">
-          <label>Speed</label>
-          <input type="range" id="speed-slider" min="0.25" max="2" step="0.25" value="1" />
-          <span id="speed-val">1×</span>
-        </div>
-        <div class="pb-crossfade">
-          <label>Blend</label>
-          <input type="range" id="blend-slider" min="0" max="0.6" step="0.1" value="0.3" />
-          <span id="blend-val">0.3s</span>
-        </div>
-        <div class="pb-anim-counter">
-          <span id="anim-current">0</span> / <span id="anim-total">0</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── RIGHT: Session log + reference ── -->
-    <aside class="info-panel glass">
-      <h2 class="panel-title">Session Log</h2>
-      <div class="log-list" id="log-list">
-        <div class="log-empty">No translations yet.<br/>Start speaking!</div>
-      </div>
-
-      <div class="divider"></div>
-
-      <h2 class="panel-title" style="margin-top:0">Quick Reference</h2>
-      <div class="ref-grid">
-        <div class="ref-item"><span class="ref-word">Hello</span><span class="ref-sign">👋</span></div>
-        <div class="ref-item"><span class="ref-word">I / Me</span><span class="ref-sign">👆</span></div>
-        <div class="ref-item"><span class="ref-word">You</span><span class="ref-sign">☝️</span></div>
-        <div class="ref-item"><span class="ref-word">Go</span><span class="ref-sign">🚶</span></div>
-        <div class="ref-item"><span class="ref-word">School</span><span class="ref-sign">🏫</span></div>
-        <div class="ref-item"><span class="ref-word">Love</span><span class="ref-sign">❤️</span></div>
-        <div class="ref-item"><span class="ref-word">Help</span><span class="ref-sign">🤝</span></div>
-        <div class="ref-item"><span class="ref-word">Happy</span><span class="ref-sign">😊</span></div>
-        <div class="ref-item"><span class="ref-word">Thanks</span><span class="ref-sign">🙏</span></div>
-        <div class="ref-item"><span class="ref-word">Sorry</span><span class="ref-sign">🙇</span></div>
-      </div>
-
-      <div class="divider"></div>
-      <h2 class="panel-title" style="margin-top:0">Tips</h2>
-      <ul class="tips-list">
-        <li>Use <kbd>continuous mode</kbd> for real-time signing</li>
-        <li>Speak clearly with short pauses between clauses</li>
-        <li><kbd>and</kbd>, <kbd>but</kbd>, <kbd>then</kbd> split chunks</li>
-      </ul>
-    </aside>
-
+    </div>
   </main>
 
-  <!-- ══════════ DATASET DASHBOARD MODAL ══════════ -->
-  <div class="modal-backdrop" id="dataset-modal" hidden>
-    <div class="modal-card glass">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <span class="modal-badge">DATASET v2.0</span>
-          <h2 class="modal-title">ASL Video Dataset & Training Hub</h2>
-        </div>
-        <button class="modal-close-btn" id="modal-close" aria-label="Close modal">✕</button>
+  <!-- ══════════ VIEW 2: HOW IT WORKS PAGE ══════════ -->
+  <main class="info-page" id="view-how-it-works" hidden>
+    <div class="info-container">
+      <div class="info-page-header">
+        <span class="page-eyebrow">Workflow</span>
+        <h1 class="page-title">How SignAI Works</h1>
+        <p class="page-subtitle">Four simple steps from spoken or written English to Indian Sign Language.</p>
       </div>
 
-      <div class="modal-body" id="modal-body">
-        <div class="dashboard-loading" id="dash-loading">
-          <div class="placeholder-spinner"></div>
-          <p>Querying dataset metadata & training status…</p>
-        </div>
-
-        <div class="dashboard-content" id="dash-content" hidden>
-          <div class="dash-metrics-grid">
-            <div class="dash-metric-card">
-              <span class="dash-metric-num" id="dash-total-vids">74</span>
-              <span class="dash-metric-label">Verified MP4 Videos</span>
-            </div>
-            <div class="dash-metric-card">
-              <span class="dash-metric-num" id="dash-unique-signs">61</span>
-              <span class="dash-metric-label">Unique ASL Signs</span>
-            </div>
-            <div class="dash-metric-card">
-              <span class="dash-metric-num" id="dash-categories-count">14</span>
-              <span class="dash-metric-label">Vocabulary Categories</span>
-            </div>
-            <div class="dash-metric-card">
-              <span class="dash-metric-num text-success" id="dash-duplicates">0</span>
-              <span class="dash-metric-label">Duplicate Videos (SHA-256)</span>
-            </div>
-            <div class="dash-metric-card">
-              <span class="dash-metric-num text-amber" id="dash-missing-count">105</span>
-              <span class="dash-metric-label">Missing Words Tracked</span>
-            </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
           </div>
+          <span class="step-number">Step 1</span>
+          <h2 class="step-title">Speak or enter English text</h2>
+          <p class="step-desc">Use your microphone, turn on Live Mode for continuous speech, upload an audio clip, or type an English sentence.</p>
+        </article>
 
-          <div class="dash-sections-grid">
-            <div class="dash-panel glass-inner">
-              <h3 class="dash-panel-title">Vocabulary Coverage by Category (A–N)</h3>
-              <div class="category-bars" id="category-bars"></div>
-            </div>
-
-            <div class="dash-panel glass-inner">
-              <h3 class="dash-panel-title">Signer-Disjoint Splits & Model Readiness</h3>
-              <div class="splits-card">
-                <div class="split-pill train">Train: <strong id="dash-train-samples">17</strong></div>
-                <div class="split-pill val">Validation: <strong id="dash-val-samples">7</strong></div>
-                <div class="split-pill test">Held-out Test: <strong id="dash-test-samples">50</strong></div>
-              </div>
-              <p class="dash-subtext"><strong>Signer Leakage:</strong> <span class="text-success">0.0% (Zero cross-split signer overlap)</span></p>
-              
-              <div class="model-readiness-box">
-                <h4 class="box-heading">Baseline Temporal Classifier</h4>
-                <div class="model-spec-row">
-                  <span>Architecture:</span>
-                  <code>Conv1D + BiGRU + MaxPool</code>
-                </div>
-                <div class="model-spec-row">
-                  <span>Classes Evaluated:</span>
-                  <span id="dash-model-classes">61</span>
-                </div>
-                <div class="model-spec-row">
-                  <span>Signer Generalization:</span>
-                  <span class="badge-success">Evaluated on Unseen Signers</span>
-                </div>
-                <div class="model-spec-row">
-                  <span>Artifacts Saved:</span>
-                  <code>checkpoint.pt, eval_metrics.json</code>
-                </div>
-              </div>
-
-              <h3 class="dash-panel-title" style="margin-top:16px;">Legal Attribution & Licenses</h3>
-              <div class="licenses-list" id="dash-licenses-list"></div>
-            </div>
+        <article class="step-card">
+          <div class="step-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
           </div>
-        </div>
+          <span class="step-number">Step 2</span>
+          <h2 class="step-title">AI recognizes the English input</h2>
+          <p class="step-desc">Spoken audio is transcribed into clear English text so you can review or edit the recognized sentence.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
+            </svg>
+          </div>
+          <span class="step-number">Step 3</span>
+          <h2 class="step-title">The system prepares an ISL translation</h2>
+          <p class="step-desc">The sentence is structured into an Indian Sign Language concept sequence, clearly noting any unsupported words.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="3"/><path d="M12 8v8"/><path d="M6 12l6-2 6 2"/><path d="M9 21l3-5 3 5"/>
+            </svg>
+          </div>
+          <span class="step-number">Step 4</span>
+          <h2 class="step-title">The 3D avatar performs the available sign sequence</h2>
+          <p class="step-desc">The 3D avatar signs each matched concept in order with play, pause, stop, replay, and speed controls.</p>
+        </article>
+      </div>
+
+      <div class="info-cta">
+        <button type="button" class="btn btn-primary" id="btn-go-translator-from-how">Open Translator</button>
       </div>
     </div>
+  </main>
+
+  <!-- ══════════ VIEW 3: ABOUT PAGE ══════════ -->
+  <main class="info-page" id="view-about" hidden>
+    <div class="info-container">
+      <div class="info-page-header">
+        <span class="page-eyebrow">About SignAI</span>
+        <h1 class="page-title">Accessible Communication in Indian Sign Language</h1>
+        <p class="page-subtitle">Bridging spoken and written English with visual sign language output.</p>
+      </div>
+
+      <div class="about-grid">
+        <article class="about-card">
+          <h2>What SignAI Does</h2>
+          <p>SignAI is a speech-to-sign translation application that converts spoken or typed English into Indian Sign Language (ISL) sequences performed by a 3D avatar.</p>
+        </article>
+
+        <article class="about-card">
+          <h2>Improving Accessibility</h2>
+          <p>Designed for classrooms, organizations, and everyday conversations, SignAI helps make spoken English communication more visually accessible for Deaf and hard-of-hearing audiences.</p>
+        </article>
+
+        <article class="about-card">
+          <h2>Focus on Indian Sign Language</h2>
+          <p>SignAI prioritizes verified dataset-backed Indian Sign Language signs and transparently discloses when a word or concept is not yet available, rather than substituting unrelated gestures.</p>
+        </article>
+
+        <article class="about-card">
+          <h2>Speech &amp; Text to Avatar Output</h2>
+          <p>Spoken audio or typed text is recognized, structured into ISL glosses, matched to available sign motions, and played sequentially on the 3D avatar. SignAI is a developing assistive tool and does not claim complete ISL coverage or formal expert certification.</p>
+        </article>
+      </div>
+
+      <div class="info-cta">
+        <button type="button" class="btn btn-primary" id="btn-go-translator-from-about">Try the Translator</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════ TOAST ══════════ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ══════════ INERT LEGACY / DEVELOPER ELEMENTS (HIDDEN FROM CUSTOMER UI) ══════════ -->
+  <div hidden aria-hidden="true">
+    <div id="api-status"><span class="status-label"></span></div>
+    <div id="latency-row"><span id="latency-val"></span></div>
+    <div id="prov-expert-status"></div>
+    <div id="prov-facial-status"></div>
+    <button id="btn-theme" type="button"></button>
+    <span id="nav-live"></span><span id="nav-demo"></span>
+    <span id="nav-recognizer"></span><span id="nav-dataset"></span>
+    <span id="nav-telemetry"></span><span id="nav-debug"></span><span id="nav-v3"></span>
+    <div id="dataset-modal" hidden></div>
+    <div id="telemetry-modal" hidden></div>
+    <div id="recognizer-modal" hidden>
+      <span id="btn-webcam-start"></span><span id="btn-webcam-stop"></span>
+      <span id="rec-sign-transcript"></span><span id="rec-model-version-select"></span>
+    </div>
+    <section id="v3-panel" hidden></section>
   </div>
 
-  <!-- ══════════ MICROSOFT PIPELINE TELEMETRY MODAL ══════════ -->
-  <div class="modal-backdrop" id="telemetry-modal" hidden>
-    <div class="modal-card glass telemetry-modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <span class="modal-badge msft-badge">MICROSOFT RESEARCH ARCHITECTURE</span>
-          <h2 class="modal-title">Speech-to-Sign Pipeline Telemetry Inspector</h2>
-        </div>
-        <button class="modal-close-btn" id="telemetry-modal-close" aria-label="Close modal">✕</button>
-      </div>
+  </div><!-- /.app-shell -->
 
-      <div class="modal-body">
-        <div class="telemetry-summary-banner">
-          <div class="tsb-item">
-            <span class="tsb-label">Active Speech Provider</span>
-            <span class="tsb-val badge-provider" id="telem-provider-badge">Local Whisper (Offline)</span>
-          </div>
-          <div class="tsb-item">
-            <span class="tsb-label">TrueText Status</span>
-            <span class="tsb-val text-success" id="telem-truetext-badge">Active & Ready</span>
-          </div>
-          <div class="tsb-item">
-            <span class="tsb-label">Signing Space</span>
-            <span class="tsb-val text-success">Frontal Z > +0.15m</span>
-          </div>
-          <div class="tsb-item">
-            <span class="tsb-label">Total Latency</span>
-            <span class="tsb-val font-mono" id="telem-latency-total">– ms</span>
-          </div>
-        </div>
-
-        <div class="stages-timeline" id="stages-timeline">
-          <!-- Stage 1 -->
-          <div class="stage-card glass-inner" id="stage-card-1">
-            <div class="stage-header">
-              <span class="stage-num">STAGE 1</span>
-              <span class="stage-name">Audio Microphone Capture</span>
-              <span class="stage-status-chip chip-success" id="stg-1-status">READY</span>
-            </div>
-            <div class="stage-details font-mono" id="stg-1-details">
-              16kHz Mono PCM AudioContext Stream. Ready for speech input.
-            </div>
-          </div>
-
-          <!-- Stage 2 -->
-          <div class="stage-card glass-inner" id="stage-card-2">
-            <div class="stage-header">
-              <span class="stage-num">STAGE 2</span>
-              <span class="stage-name">Speech-to-Text Recognition (ASR)</span>
-              <span class="stage-status-chip chip-neutral" id="stg-2-status">IDLE</span>
-            </div>
-            <div class="stage-details font-mono" id="stg-2-details">
-              Raw transcript will appear here upon speaking.
-            </div>
-          </div>
-
-          <!-- Stage 3 -->
-          <div class="stage-card glass-inner" id="stage-card-3">
-            <div class="stage-header">
-              <span class="stage-num">STAGE 3</span>
-              <span class="stage-name">Microsoft TrueText Conversational Cleaning</span>
-              <span class="stage-status-chip chip-neutral" id="stg-3-status">IDLE</span>
-            </div>
-            <div class="stage-details font-mono" id="stg-3-details">
-              Strips conversational disfluencies ("um", "uh", "like") and repetition false starts.
-            </div>
-          </div>
-
-          <!-- Stage 4 -->
-          <div class="stage-card glass-inner" id="stage-card-4">
-            <div class="stage-header">
-              <span class="stage-num">STAGE 4</span>
-              <span class="stage-name">Context-Aware ASL Translation Planning</span>
-              <span class="stage-status-chip chip-neutral" id="stg-4-status">IDLE</span>
-            </div>
-            <div class="stage-details font-mono" id="stg-4-details">
-              Contextual grammar translation: copula drop, article removal, verb lemmatization.
-            </div>
-          </div>
-
-          <!-- Stage 5 -->
-          <div class="stage-card glass-inner" id="stage-card-5">
-            <div class="stage-header">
-              <span class="stage-num">STAGE 5</span>
-              <span class="stage-name">Dataset Reference Video & Signing Space Audit</span>
-              <span class="stage-status-chip chip-neutral" id="stg-5-status">IDLE</span>
-            </div>
-            <div class="stage-details font-mono" id="stg-5-details">
-              Verifies each sign against raw reference MP4s and canonical landmark sequences.
-            </div>
-          </div>
-
-          <!-- Stage 6 -->
-          <div class="stage-card glass-inner" id="stage-card-6">
-            <div class="stage-header">
-              <span class="stage-num">STAGE 6</span>
-              <span class="stage-name">Avatar Playback Controller Dispatch</span>
-              <span class="stage-status-chip chip-neutral" id="stg-6-status">IDLE</span>
-            </div>
-            <div class="stage-details font-mono" id="stg-6-details">
-              Dispatches animation sequence to 3D avatar rig with frontal space enforcement.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════ ISL SIGN RECOGNIZER MODAL ══════════ -->
-  <div class="modal-backdrop" id="recognizer-modal" hidden>
-    <div class="modal-card glass" style="max-width:760px;">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <span class="modal-badge">SIGN-TO-TEXT (ISL)</span>
-          <h2 class="modal-title">ISL Sign Recognition &amp; Live Webcam Inspector</h2>
-        </div>
-        <button class="modal-close-btn" id="recognizer-modal-close" aria-label="Close modal">✕</button>
-      </div>
-      <div class="modal-body">
-        <!-- Model Version Selector + Threshold -->
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
-          <div style="flex:1;min-width:220px;">
-            <label class="field-label" for="rec-model-version-select" style="margin-bottom:4px;display:block;">Active ISL Checkpoint</label>
-            <select class="text-input select-input" id="rec-model-version-select">
-              <option value="v2" selected>V2 BiLSTM · 360-dim Hands+Pose (Recommended)</option>
-              <option value="v1">V1 CNN-LSTM · 426-dim Hands+Pose+Face (Legacy)</option>
-            </select>
-          </div>
-          <div style="min-width:160px;">
-            <label class="field-label" for="rec-conf-threshold" style="margin-bottom:4px;display:block;">
-              Unknown Threshold: <span id="rec-conf-threshold-val" class="font-mono">45%</span>
-            </label>
-            <input type="range" id="rec-conf-threshold" min="20" max="80" value="45" style="width:100%;" />
-          </div>
-        </div>
-
-        <!-- Mode Switcher (Sign-to-Text Webcam vs File Upload) -->
-        <div style="display:flex;gap:8px;margin-bottom:14px;">
-          <button class="btn btn-primary" id="btn-tab-webcam" type="button">Live Webcam (Sign-to-Text)</button>
-          <button class="btn btn-ghost" id="btn-tab-upload" type="button">Upload Video / Parquet</button>
-        </div>
-
-        <!-- Panel 1: Live Webcam Sign-to-Text -->
-        <div id="rec-webcam-panel">
-          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px;">
-            <div style="flex:1;min-width:260px;background:rgba(0,0,0,0.35);border-radius:12px;overflow:hidden;position:relative;aspect-ratio:4/3;">
-              <video id="rec-webcam-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;"></video>
-              <canvas id="rec-webcam-canvas" width="320" height="240" hidden></canvas>
-              <div id="rec-webcam-overlay" style="position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;">
-                <span id="rec-webcam-status" class="chip" style="background:rgba(15,23,42,0.85);">Camera OFF</span>
-                <span id="rec-webcam-hand-badge" class="chip" style="background:rgba(15,23,42,0.85);">Hands: –</span>
-              </div>
-            </div>
-
-            <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px;">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-primary" id="btn-webcam-start" type="button">Start Webcam</button>
-                <button class="btn btn-ghost" id="btn-webcam-stop" type="button" disabled>Stop Webcam</button>
-                <button class="btn btn-ghost" id="btn-webcam-clear" type="button">Clear Text</button>
-              </div>
-              <div id="rec-webcam-metrics" class="font-mono" style="font-size:0.76rem;color:var(--clr-text-muted);">
-                Buffer: 0/64 | FPS: 0.0 | Pipeline: – ms
-              </div>
-              <div class="glass-inner" style="padding:12px;border-radius:10px;">
-                <span style="font-size:0.72rem;color:var(--clr-text-muted);display:block;">STABILIZED SIGN (SIGN-TO-TEXT)</span>
-                <strong id="rec-webcam-stable-sign" style="font-size:1.55rem;color:var(--clr-accent);display:block;margin:2px 0;">–</strong>
-                <div id="rec-webcam-raw-info" class="font-mono" style="font-size:0.76rem;color:var(--clr-text-muted);">
-                  Raw window: – | Conf: –
-                </div>
-              </div>
-              <div id="rec-webcam-top5" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-            </div>
-          </div>
-
-          <div class="glass-inner" style="padding:12px;border-radius:10px;margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span style="font-size:0.75rem;color:var(--clr-text-muted);">RECOGNIZED SIGN-TO-TEXT STREAM</span>
-              <button class="btn btn-ghost" id="btn-send-transcript-avatar" type="button" style="padding:4px 10px;font-size:0.76rem;" hidden>Send to Avatar</button>
-            </div>
-            <div id="rec-sign-transcript" class="font-mono" style="min-height:28px;font-size:0.95rem;color:var(--clr-text);">
-              Start webcam and perform an ISL sign in front of the camera…
-            </div>
-          </div>
-        </div>
-
-        <!-- Panel 2: Upload Video / Parquet -->
-        <div id="rec-upload-panel" hidden>
-          <p style="color:var(--clr-text-muted);font-size:0.9rem;margin-bottom:14px;">
-            Upload an Indian Sign Language video (<code>.mp4</code>, <code>.webm</code>) or Holistic landmark file (<code>.parquet</code>) to run classification with confidence thresholding.
-          </p>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;">
-            <input type="file" id="rec-file-input" accept=".mp4,.webm,.avi,.mov,.parquet" class="text-input" style="flex:1;min-width:220px;" />
-            <button class="btn btn-primary" id="btn-run-recognize" type="button">Recognize Sign</button>
-          </div>
-          <div id="rec-result-box" class="glass-inner" style="padding:16px;border-radius:12px;" hidden>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <div>
-                <span style="font-size:0.75rem;color:var(--clr-text-muted);display:block;">PREDICTED ISL SIGN</span>
-                <strong id="rec-pred-sign" style="font-size:1.5rem;color:var(--clr-accent);">–</strong>
-              </div>
-              <div style="text-align:right;">
-                <span style="font-size:0.75rem;color:var(--clr-text-muted);display:block;">CONFIDENCE / LATENCY</span>
-                <strong id="rec-pred-conf" class="font-mono">–</strong>
-              </div>
-            </div>
-            <div id="rec-pred-reason" style="font-size:0.82rem;color:var(--clr-text-muted);margin-bottom:10px;"></div>
-            <div id="rec-top5-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
-            <button class="btn btn-ghost" id="btn-play-recognized" type="button" hidden>Play Recognized Sign on Avatar</button>
-          </div>
-        </div>
-
-        <div id="rec-model-info" class="font-mono" style="margin-top:14px;font-size:0.76rem;color:var(--clr-text-muted);"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
-
-  <!-- Stage 3E: Additive V3 Speech-to-ISL Pipeline Workspace -->
-  <section class="v3-drawer glass" id="v3-panel" aria-label="V3 Speech-to-ISL Pipeline" hidden>
-    <div class="v3-header">
-      <div class="v3-title-group">
-        <h2>V3 ISL Pipeline <span class="v3-badge v3-badge-warn">Stage 3E</span></h2>
-        <span class="v3-badge v3-badge-info" id="v3-health-badge">V3 API Ready</span>
-      </div>
-      <button type="button" class="v3-btn v3-btn-ghost" id="v3-close-btn" aria-label="Close V3 Pipeline Panel">&times;</button>
-    </div>
-
-    <div class="v3-rig-bar" id="v3-rig-summary">Avatar state: inspecting...</div>
-
-    <div class="v3-alert" id="v3-alert-box" role="alert" aria-live="assertive" hidden></div>
-
-    <div class="v3-grid">
-      <div class="v3-card">
-        <label for="v3-text-input" class="v3-label">English Input (Text-to-ISL Gloss)</label>
-        <textarea id="v3-text-input" class="v3-textarea" rows="3" maxlength="2000" placeholder="Enter an English sentence (Ctrl+Enter to translate)..."></textarea>
-        <div class="v3-input-meta">
-          <span id="v3-char-count">0 / 2000</span>
-          <label class="v3-inline-label" for="v3-mode-select">
-            Mode:
-            <select id="v3-mode-select" class="v3-select">
-              <option value="ISL_GRAMMATICAL">ISL_GRAMMATICAL</option>
-              <option value="WORD_BY_WORD_DEMO">WORD_BY_WORD_DEMO</option>
-            </select>
-          </label>
-        </div>
-        <div class="v3-btn-row">
-          <button type="button" class="v3-btn v3-btn-primary" id="v3-btn-translate">Translate (V3)</button>
-          <button type="button" class="v3-btn v3-btn-secondary" id="v3-btn-clear">Clear</button>
-          <button type="button" class="v3-btn v3-btn-danger" id="v3-btn-cancel" disabled>Cancel</button>
-        </div>
-      </div>
-
-      <div class="v3-card">
-        <div class="v3-section-row">
-          <span class="v3-label">Microphone &amp; V3 WebSocket</span>
-          <span class="v3-badge v3-badge-info" id="v3-ws-badge">WS: DISCONNECTED</span>
-        </div>
-        <div class="v3-btn-row">
-          <button type="button" class="v3-btn v3-btn-secondary" id="v3-btn-mic" aria-pressed="false">Record Speech (V3)</button>
-          <span class="v3-mono" id="v3-mic-dur">0s</span>
-          <span class="v3-badge v3-badge-info" id="v3-mic-status">IDLE</span>
-        </div>
-        <div class="v3-transcript-box" id="v3-mic-transcript">Transcript will appear here after speech capture.</div>
-        <div class="v3-btn-row">
-          <button type="button" class="v3-btn v3-btn-secondary" id="v3-btn-ws-toggle">Connect V3 WS</button>
-        </div>
-        <pre class="v3-ws-log" id="v3-ws-log" aria-label="WebSocket event log"></pre>
-      </div>
-    </div>
-
-    <div class="v3-card v3-result-card" id="v3-result-card" hidden>
-      <div class="v3-section-row">
-        <span class="v3-label">Translation Result &amp; Provenance</span>
-        <span class="v3-badge v3-badge-warn" id="v3-out-provenance-badge">Dataset-derived — Expert review pending</span>
-      </div>
-      <div class="v3-kv"><strong>Original:</strong> <span id="v3-out-original"></span></div>
-      <div class="v3-kv"><strong>Normalized:</strong> <span id="v3-out-normalized"></span></div>
-      <div class="v3-kv"><strong>Status:</strong> <span id="v3-out-status"></span></div>
-      <div class="v3-kv"><strong>ISL Glosses:</strong> <div class="v3-gloss-list" id="v3-out-glosses"></div></div>
-      <div class="v3-kv"><strong>Vocabulary Coverage:</strong> <span id="v3-out-coverage"></span></div>
-      <div class="v3-kv"><strong>Fingerspelling Fallback:</strong> <span id="v3-out-fallback"></span></div>
-      <div class="v3-kv"><strong>Unsupported Tokens:</strong> <span id="v3-out-unsupported"></span></div>
-      <div class="v3-kv"><strong>Warnings:</strong> <span id="v3-out-warnings"></span></div>
-      <div class="v3-kv"><strong>Playback Queue:</strong> <span id="v3-out-playback-summary"></span></div>
-    </div>
-
-    <div class="v3-card v3-playback-card">
-      <div class="v3-section-row">
-        <span class="v3-label">Avatar Playback Queue Controls</span>
-        <span class="v3-mono" id="v3-pb-state">Queue: IDLE (0 pending)</span>
-      </div>
-      <div class="v3-kv"><strong>Now Playing:</strong> <span id="v3-pb-now">Idle</span></div>
-      <div class="v3-btn-row">
-        <button type="button" class="v3-btn v3-btn-primary" id="v3-pb-play" disabled>Play</button>
-        <button type="button" class="v3-btn v3-btn-secondary" id="v3-pb-pause" disabled>Pause</button>
-        <button type="button" class="v3-btn v3-btn-secondary" id="v3-pb-resume" disabled>Resume</button>
-        <button type="button" class="v3-btn v3-btn-danger" id="v3-pb-stop" disabled>Stop</button>
-        <button type="button" class="v3-btn v3-btn-secondary" id="v3-pb-replay" disabled>Replay</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ HOW IT WORKS MODAL ══════════ -->
-  <div class="modal-backdrop" id="how-it-works-modal" hidden>
-    <div class="modal-card glass info-modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <span class="modal-badge">PIPELINE</span>
-          <h2 class="modal-title">How SignAI Works End-to-End</h2>
-        </div>
-        <button class="modal-close-btn" id="how-it-works-close" aria-label="Close modal">✕</button>
-      </div>
-      <div class="modal-body info-modal-body">
-        <ol class="pipeline-steps-list">
-          <li><strong>Speech / Text Input:</strong> Capture microphone audio (<code>/v3/process-audio</code>) or type/edit English text directly.</li>
-          <li><strong>Whisper ASR + VAD:</strong> Pure-NumPy VAD filters silence before running local CPU Whisper (<code>base</code>).</li>
-          <li><strong>Normalization &amp; ISL Grammar:</strong> Preserves Unicode, cleans disfluencies/repetitions, and generates SOV ISL glosses (<code>/process-text</code>, <code>expert_validated: false</code>).</li>
-          <li><strong>Motion Lookup:</strong> Retrieves MediaPipe Holistic INCLUDE 3D motions (<code>/api/isl/sign-motion/{gloss}</code>) or labels OOV words as <em>BANZSL Reference · Experimental</em>.</li>
-          <li><strong>Tahin 3D Avatar:</strong> Analytic two-bone IK + 40-joint hand controller animates upper body, arms, wrists, and fingers sequentially.</li>
-        </ol>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════ ABOUT PROJECT MODAL ══════════ -->
-  <div class="modal-backdrop" id="about-modal" hidden>
-    <div class="modal-card glass info-modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <span class="modal-badge">RESEARCH</span>
-          <h2 class="modal-title">About This Project &amp; Provenance</h2>
-        </div>
-        <button class="modal-close-btn" id="about-close" aria-label="Close modal">✕</button>
-      </div>
-      <div class="modal-body info-modal-body">
-        <p><strong>AI Speech-to-Indian Sign Language (ISL) Translator</strong> is an academic engineering research application running locally on CPU.</p>
-        <ul class="about-list">
-          <li><strong>Dataset Provenance:</strong> Direct ISL signs come from AI4Bharat INCLUDE (262 classes, CC BY 4.0) and are labeled <em>Dataset-derived · Unreviewed</em> until reviewed by a qualified Deaf/native ISL expert.</li>
-          <li><strong>Experimental Fallback:</strong> Out-of-vocabulary fingerspelling uses a two-handed <em>BANZSL Reference · Experimental</em> fallback and is never labeled as verified ISL.</li>
-          <li><strong>Avatar Rig:</strong> Tahin has 74 skeleton joints, 40 finger joints, and <strong>0 facial morph targets</strong> (facial non-manual markers are not simulated).</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
-  <script type="module" src="app.js?v=39"></script>
+  <script type="module" src="app.js?v=46"></script>
   <script type="module" src="services/v3Workspace.js"></script>
-
 </body>
 </html>

@@ -143,7 +143,207 @@ _BRIDGECONN_STAGE2B_MAP: Dict[str, str] = {
     "me": "BC_shard_00001-train_1237.parquet",
     "how": "BC_shard_00004-train_2390.parquet",
     "your": "BC_shard_00004-train_2481.parquet",
+    "drink": "BC_shard_00001-train_1160.parquet",
+    "give": "BC_shard_00006-train_397.parquet",
+    "next": "BC_shard_00001-train_1029.parquet",
+    "open": "BC_shard_00007-train_898.parquet",
+    "play": "BC_shard_00003-train_2037.parquet",
+    "sleep": "BC_shard_00007-train_902.parquet",
+    "tell": "BC_shard_00003-train_2231.parquet",
+    "wait": "BC_shard_00006-train_579.parquet",
+    "water": "BC_shard_00002-train_1581.parquet",
+    "work": "BC_shard_00005-train_3147.parquet",
+    "her": "BC_shard_00003-train_1994.parquet",
+    "his": "BC_shard_00002-train_1759.parquet",
+    "their": "BC_shard_00004-train_2452.parquet",
+    "early": "BC_shard_00005-train_2784.parquet",
+    "before": "BC_shard_00003-train_2183.parquet",
+    "class": "BC_shard_00006-train_652.parquet",
+    "exam": "BC_shard_00004-train_2673.parquet",
+    "forget": "BC_shard_00002-train_1708.parquet",
+    "leave": "BC_shard_00004-train_2577.parquet",
+    "arrive": "BC_shard_00005-train_2817.parquet",
+    "take": "BC_shard_00006-train_726.parquet",
+    "model": "BC_shard_00007-train_740.parquet",
+    # Task 10: 102 verified clean single-sense BridgeConn_ISL concepts (CC BY-SA 4.0)
+    "humans": "BC_shard_00001-train_100.parquet",
+    "agabus": "BC_shard_00001-train_1001.parquet",
+    "rehoboam": "BC_shard_00001-train_1002.parquet",
+    "confident": "BC_shard_00001-train_1004.parquet",
+    "manasseh": "BC_shard_00001-train_1005.parquet",
+    "fawns": "BC_shard_00001-train_1006.parquet",
+    "insulted": "BC_shard_00001-train_1007.parquet",
+    "barabbas": "BC_shard_00001-train_1008.parquet",
+    "capernaum": "BC_shard_00001-train_101.parquet",
+    "oh": "BC_shard_00001-train_1010.parquet",
+    "bribes": "BC_shard_00001-train_1012.parquet",
+    "beg": "BC_shard_00001-train_1014.parquet",
+    "wrestle": "BC_shard_00001-train_1015.parquet",
+    "pay": "BC_shard_00001-train_1017.parquet",
+    "coals": "BC_shard_00001-train_1018.parquet",
+    "kiriath jearim": "BC_shard_00001-train_1019.parquet",
+    "unlike": "BC_shard_00001-train_102.parquet",
+    "miletus": "BC_shard_00001-train_1020.parquet",
+    "secundus": "BC_shard_00001-train_1022.parquet",
+    "feels": "BC_shard_00001-train_1024.parquet",
+    "covenant box": "BC_shard_00001-train_1025.parquet",
+    "hear": "BC_shard_00001-train_1026.parquet",
+    "organizes": "BC_shard_00001-train_1027.parquet",
+    "king sihon": "BC_shard_00001-train_1028.parquet",
+    "arabia": "BC_shard_00001-train_1031.parquet",
+    "crete": "BC_shard_00001-train_1032.parquet",
+    "word": "BC_shard_00001-train_1033.parquet",
+    "fashion": "BC_shard_00001-train_1035.parquet",
+    "joseph carpenter": "BC_shard_00001-train_1036.parquet",
+    "done": "BC_shard_00001-train_1038.parquet",
+    "escape": "BC_shard_00001-train_1039.parquet",
+    "saved": "BC_shard_00001-train_104.parquet",
+    "honour": "BC_shard_00001-train_1042.parquet",
+    "fellow": "BC_shard_00001-train_1043.parquet",
+    "included": "BC_shard_00001-train_1045.parquet",
+    "king melchizedek": "BC_shard_00001-train_1046.parquet",
+    "order": "BC_shard_00001-train_1047.parquet",
+    "rage": "BC_shard_00001-train_1048.parquet",
+    "cream": "BC_shard_00001-train_1049.parquet",
+    "king nebuchadnezzar": "BC_shard_00001-train_105.parquet",
+    "murder": "BC_shard_00001-train_1051.parquet",
+    "juice": "BC_shard_00001-train_1053.parquet",
+    "cares": "BC_shard_00001-train_1054.parquet",
+    "ittai": "BC_shard_00001-train_1055.parquet",
+    "king of persia": "BC_shard_00001-train_1057.parquet",
+    "camp": "BC_shard_00001-train_1059.parquet",
+    "found": "BC_shard_00001-train_106.parquet",
+    "block": "BC_shard_00001-train_1060.parquet",
+    "sent": "BC_shard_00001-train_1061.parquet",
+    "abarim mountains": "BC_shard_00001-train_1062.parquet",
+    "storm": "BC_shard_00001-train_1063.parquet",
+    "shouting": "BC_shard_00001-train_1064.parquet",
+    "experience": "BC_shard_00001-train_1065.parquet",
+    "singer": "BC_shard_00001-train_1066.parquet",
+    "pet": "BC_shard_00001-train_1069.parquet",
+    "example": "BC_shard_00001-train_107.parquet",
+    "babylonia": "BC_shard_00001-train_1070.parquet",
+    "haran": "BC_shard_00001-train_1071.parquet",
+    "check": "BC_shard_00001-train_1072.parquet",
+    "feast & party": "BC_shard_00001-train_1075.parquet",
+    "tamar": "BC_shard_00001-train_1076.parquet",
+    "purple": "BC_shard_00001-train_1077.parquet",
+    "branches": "BC_shard_00001-train_1078.parquet",
+    "asia": "BC_shard_00001-train_1079.parquet",
+    "faithful": "BC_shard_00001-train_108.parquet",
+    "mordecai": "BC_shard_00001-train_1082.parquet",
+    "insects": "BC_shard_00001-train_1084.parquet",
+    "roof": "BC_shard_00001-train_1085.parquet",
+    "stayed": "BC_shard_00001-train_1086.parquet",
+    "earth": "BC_shard_00001-train_1089.parquet",
+    "stole": "BC_shard_00001-train_109.parquet",
+    "know well": "BC_shard_00001-train_1093.parquet",
+    "biggest": "BC_shard_00001-train_1094.parquet",
+    "ways": "BC_shard_00001-train_1095.parquet",
+    "naked": "BC_shard_00001-train_1098.parquet",
+    "one": "BC_shard_00001-train_1099.parquet",
+    "aristobulus": "BC_shard_00001-train_11.parquet",
+    "habit": "BC_shard_00001-train_110.parquet",
+    "rephidim": "BC_shard_00001-train_1100.parquet",
+    "salim": "BC_shard_00001-train_1101.parquet",
+    "person": "BC_shard_00001-train_1218.parquet",
+    "listen": "BC_shard_00001-train_1419.parquet",
+    "feel": "BC_shard_00002-train_1815.parquet",
+    "food": "BC_shard_00002-train_1826.parquet",
+    "try": "BC_shard_00003-train_1906.parquet",
+    "stop": "BC_shard_00003-train_2059.parquet",
+    "write": "BC_shard_00003-train_206.parquet",
+    "call": "BC_shard_00003-train_223.parquet",
+    "win": "BC_shard_00003-train_2284.parquet",
+    "like": "BC_shard_00004-train_2415.parquet",
+    "love": "BC_shard_00004-train_2484.parquet",
+    "stand": "BC_shard_00004-train_2513.parquet",
+    "wash": "BC_shard_00004-train_2595.parquet",
+    "ask": "BC_shard_00004-train_2644.parquet",
+    "walk": "BC_shard_00005-train_2813.parquet",
+    "think": "BC_shard_00005-train_3.parquet",
+    "close": "BC_shard_00005-train_3104.parquet",
+    "buy": "BC_shard_00006-train_382.parquet",
+    "speak": "BC_shard_00006-train_411.parquet",
+    "eat": "BC_shard_00006-train_59.parquet",
+    "cook": "BC_shard_00007-train_895.parquet",
+    "run": "BC_shard_00007-train_950.parquet",
+    # Task 13: 10 verified BridgeConn_ISL gap-closure concepts (CC BY-SA 4.0)
+    "very": "BC_shard_00006-train_72.parquet",
+    "everyone": "BC_shard_00004-train_2458.parquet",
+    "drop": "BC_shard_00002-train_1592.parquet",
+    "tonight": "BC_shard_00001-train_1318.parquet",
+    "dinner": "BC_shard_00004-train_2344.parquet",
+    "together": "BC_shard_00002-train_1726.parquet",
+    "clearly": "BC_shard_00004-train_2665.parquet",
+    "when": "BC_shard_00006-train_605.parquet",
+    "hands": "BC_shard_00001-train_1151.parquet",
+    "music": "BC_shard_00002-train_1516.parquet",
+    # Task 24: 19 verified everyday BridgeConn_ISL concepts (CC BY-SA 4.0)
+    "again": "BC_shard_00003-train_2115.parquet",
+    "all": "BC_shard_00003-train_2162.parquet",
+    "believe": "BC_shard_00001-train_1372.parquet",
+    "bread": "BC_shard_00003-train_2246.parquet",
+    "bring": "BC_shard_00002-train_1856.parquet",
+    "build": "BC_shard_00002-train_1712.parquet",
+    "busy": "BC_shard_00006-train_632.parquet",
+    "change": "BC_shard_00002-train_1777.parquet",
+    "choose": "BC_shard_00003-train_2038.parquet",
+    "correct": "BC_shard_00004-train_2320.parquet",
+    "country": "BC_shard_00003-train_193.parquet",
+    "different": "BC_shard_00004-train_2317.parquet",
+    "difficult": "BC_shard_00004-train_2692.parquet",
+    "enough": "BC_shard_00004-train_2601.parquet",
+    "people": "BC_shard_00001-train_1313.parquet",
+    "remember": "BC_shard_00006-train_651.parquet",
+    "send": "BC_shard_00006-train_643.parquet",
+    "share": "BC_shard_00006-train_527.parquet",
+    "welcome": "BC_shard_00007-train_786.parquet",
+    # Task 34 vetted AVATAR_PASS BridgeConn_ISL additions (+21 playable, unreviewed)
+    "teeth": "BC_shard_00003-train_1909.parquet",
+    "health": "BC_shard_00001-train_1256.parquet",
+    "born": "BC_shard_00003-train_1983.parquet",
+    "broke": "BC_shard_00006-train_538.parquet",
+    "couple": "BC_shard_00004-train_2370.parquet",
+    "cute": "BC_shard_00003-train_2249.parquet",
+    "divorced": "BC_shard_00006-train_458.parquet",
+    "eggs": "BC_shard_00006-train_675.parquet",
+    "eyes": "BC_shard_00005-train_2940.parquet",
+    "five": "BC_shard_00001-train_1211.parquet",
+    "fresh": "BC_shard_00005-train_2976.parquet",
+    "get": "BC_shard_00004-train_2541.parquet",
+    "hair": "BC_shard_00005-train_2914.parquet",
+    "hungry": "BC_shard_00002-train_1810.parquet",
+    "near": "BC_shard_00002-train_1626.parquet",
+    "out": "BC_shard_00007-train_747.parquet",
+    "room": "BC_shard_00004-train_2473.parquet",
+    "silver": "BC_shard_00001-train_1110.parquet",
+    "spoon": "BC_shard_00006-train_342.parquet",
+    "sun": "BC_shard_00001-train_1246.parquet",
+    "ticket": "BC_shard_00003-train_2157.parquet",
 }
+
+
+def is_bridgeconn_project_care_enabled() -> bool:
+    """Feature flag for controlled Stage 4F BridgeConn PROJECT and CARE integration (default OFF)."""
+    return os.getenv("ISL_ENABLE_BRIDGECONN_PROJECT_CARE", "0").strip().lower() in ("1", "true", "yes", "on")
+
+
+def is_bridgeconn_stage4g_enabled() -> bool:
+    """Feature flag for controlled Stage 4G BridgeConn FOLLOW, PLAN, and WATCH integration (default OFF)."""
+    return os.getenv("ISL_ENABLE_BRIDGECONN_STAGE4G", "0").strip().lower() in ("1", "true", "yes", "on")
+
+
+_BRIDGECONN_STAGE4F_MAP: Dict[str, str] = {
+    "project": "BC_shard_00004-train_2398.parquet",
+    "care": "BC_shard_00001-train_1351.parquet",
+}
+_BRIDGECONN_STAGE4G_MAP: Dict[str, str] = {
+    "follow": "BC_shard_00001-train_1423.parquet",
+    "plan": "BC_shard_00003-train_2154.parquet",
+    "watch": "BC_shard_00003-train_2083.parquet",
+}
+_BRIDGECONN_STAGE4F_DIR = Path(r"D:\ISL_Research_2026\experiments\stage4e_five_sign_motion_validation\parquets")
 
 
 def get_bridgeconn_stage2b_index() -> Dict[str, Path]:
@@ -151,23 +351,40 @@ def get_bridgeconn_stage2b_index() -> Dict[str, Path]:
     global _bridgeconn_stage2b_index
     if not ENABLE_BRIDGECONN_STAGE2B:
         return {}
-    if _bridgeconn_stage2b_index is not None:
+    if _bridgeconn_stage2b_index is None:
+        found: Dict[str, Path] = {}
+        search_dirs = [
+            Path(r"D:\ISL_Research_2026\experiments\stage2A_preprocessing\samples"),
+            Path(r"D:\ISL_Research_2026\experiments\stage2B_motion_generation\parquets"),
+            Path(r"D:\ISL_Research_2026\experiments\stage3_bridgeconn_motion_expansion\parquets"),
+            Path(r"D:\ISL_Research_2026\experiments\stage4_remaining_extraction\parquets"),
+            Path(r"D:\ISL_Research_2026\experiments\sentence_vocabulary_gap_closure\parquets"),
+            Path(r"D:\ISL_Research_2026\experiments\bridgeconn_vocabulary_expansion\parquets"),
+            Path(r"D:\ISL_Research_2026\experiments\bridgeconn_candidate_motion_extraction\parquets"),
+        ]
+        for gloss_key, fname in _BRIDGECONN_STAGE2B_MAP.items():
+            for sd in search_dirs:
+                cand = sd / fname
+                if cand.exists():
+                    found[gloss_key] = cand
+                    break
+        _bridgeconn_stage2b_index = found
+
+    if not is_bridgeconn_project_care_enabled() and not is_bridgeconn_stage4g_enabled():
         return _bridgeconn_stage2b_index
-    found: Dict[str, Path] = {}
-    search_dirs = [
-        Path(r"D:\ISL_Research_2026\experiments\stage2A_preprocessing\samples"),
-        Path(r"D:\ISL_Research_2026\experiments\stage2B_motion_generation\parquets"),
-        Path(r"D:\ISL_Research_2026\experiments\stage3_bridgeconn_motion_expansion\parquets"),
-        Path(r"D:\ISL_Research_2026\experiments\stage4_remaining_extraction\parquets"),
-    ]
-    for gloss_key, fname in _BRIDGECONN_STAGE2B_MAP.items():
-        for sd in search_dirs:
-            cand = sd / fname
-            if cand.exists():
-                found[gloss_key] = cand
-                break
-    _bridgeconn_stage2b_index = found
-    return found
+
+    merged = dict(_bridgeconn_stage2b_index)
+    if is_bridgeconn_project_care_enabled():
+        for gloss_key, fname in _BRIDGECONN_STAGE4F_MAP.items():
+            cand = _BRIDGECONN_STAGE4F_DIR / fname
+            if cand.exists() and gloss_key not in merged:
+                merged[gloss_key] = cand
+    if is_bridgeconn_stage4g_enabled():
+        for gloss_key, fname in _BRIDGECONN_STAGE4G_MAP.items():
+            cand = _BRIDGECONN_STAGE4F_DIR / fname
+            if cand.exists() and gloss_key not in merged:
+                merged[gloss_key] = cand
+    return merged
 
 
 # Scoped motion-stability feature flags (enabled ONLY for TEST_STABILITY_GLOSSES)
@@ -337,6 +554,8 @@ def get_isl_motion_sequence(
     avatar-compatible kinematics frames.
     """
     clean = gloss.lower().replace(".glb", "").strip()
+    if clean == "tv":
+        clean = "television"
     index = get_isl_word_index()
     takes = index.get(clean)
     source_dataset = "INCLUDE"
@@ -680,7 +899,7 @@ def get_isl_motion_sequence(
         frames_final = _apply_one_euro_to_frames(frames_final)
         one_euro_applied = True
 
-    if in_test_scope and palm_guard_enabled:
+    if (in_test_scope or (is_bridgeconn_stage4g_enabled() and clean in _BRIDGECONN_STAGE4G_MAP)) and palm_guard_enabled:
         frames_final, palm_guard_interventions = _apply_palm_continuity_guard(frames_final)
         palm_guard_applied = True
 

@@ -534,7 +534,7 @@ class TahinHandPoseController {
    * Apply world-space palm/finger orientation compensated for the actual forearm world rotation.
    * Tahin hand bone convention: +Y_local = finger_dir, +Z_local = palm_normal, +X_local = Y x Z.
    */
-  applyWorldCompensatedWrist(handBone, qHandBindLocal, qForeWorldNow, dir0, dir1, palm0, palm1, frac, poseMix, alpha = 0.55) {
+  applyWorldCompensatedWrist(handBone, qHandBindLocal, qForeWorldNow, dir0, dir1, palm0, palm1, frac, poseMix, alpha = 0.55, wristState = null, deterministic = true) {
     if (!handBone || !qForeWorldNow || !Array.isArray(dir0) || !Array.isArray(palm0)) return false;
     const d1 = Array.isArray(dir1) ? dir1 : dir0;
     const p1 = Array.isArray(palm1) ? palm1 : palm0;
@@ -551,17 +551,38 @@ class TahinHandPoseController {
       palm0[1] * (1 - frac) + p1[1] * frac,
       palm0[2] * (1 - frac) + p1[2] * frac
     );
-    const zAxis = pVec.clone().addScaledVector(yAxis, -pVec.dot(yAxis));
+    let zAxis = pVec.clone().addScaledVector(yAxis, -pVec.dot(yAxis));
     if (zAxis.lengthSq() < 1e-8) return false;
     zAxis.normalize();
 
-    const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
-    const basisMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
-    const qHandWorldTarget = new THREE.Quaternion().setFromRotationMatrix(basisMat).normalize();
-    const qHandLocalTarget = qForeWorldNow.clone().invert().multiply(qHandWorldTarget).normalize();
     const mix = THREE.MathUtils.clamp(poseMix ?? 1.0, 0, 1);
-    const qBlended = qHandBindLocal ? qHandBindLocal.clone().slerp(qHandLocalTarget, mix) : qHandLocalTarget;
-    handBone.quaternion.slerp(qBlended, alpha);
+    const buildBlended = (zVec) => {
+      const xVec = new THREE.Vector3().crossVectors(yAxis, zVec).normalize();
+      const basisMat = new THREE.Matrix4().makeBasis(xVec, yAxis, zVec);
+      const qWorld = new THREE.Quaternion().setFromRotationMatrix(basisMat).normalize();
+      const qLocal = qForeWorldNow.clone().invert().multiply(qWorld).normalize();
+      return qHandBindLocal ? qHandBindLocal.clone().slerp(qLocal, mix) : qLocal;
+    };
+
+    let qBlended = buildBlended(zAxis);
+    // Guard against 1-frame MediaPipe palm_normal cross-product sign flips (>100 deg)
+    // across the entire sign lifecycle (including lift and ending transitions).
+    const refQuat = wristState?.prevTarget || qHandBindLocal;
+    if (refQuat) {
+      const angDirect = refQuat.angleTo(qBlended);
+      if (angDirect > 1.75) {
+        const qFlipped = buildBlended(zAxis.clone().negate());
+        if (refQuat.angleTo(qFlipped) < angDirect * 0.55) {
+          qBlended = qFlipped;
+        }
+      }
+    }
+    if (wristState) wristState.prevTarget = qBlended.clone();
+    if (deterministic) {
+      handBone.quaternion.copy(qBlended);
+    } else {
+      handBone.quaternion.slerp(qBlended, alpha);
+    }
     return true;
   }
 
@@ -587,7 +608,7 @@ class TahinHandPoseController {
     }
   }
 
-  applyHandPose(side, fingerMap, fin0, fin1, det0, det1, frac, poseMix) {
+  applyHandPose(side, fingerMap, fin0, fin1, det0, det1, frac, poseMix, deterministic = true) {
     if (!fingerMap) return;
     const lerpVal = (a, b) => (a || 0) * (1 - frac) + (b || 0) * frac;
     const clamp = THREE.MathUtils.clamp;
@@ -628,7 +649,14 @@ class TahinHandPoseController {
         const qSignDelta = this._tmpQuat.clone().setFromEuler(this._tmpEuler);
         const qDelta = qRelaxed.slerp(qSignDelta, mix);
         const qTarget = qBase.clone().multiply(qDelta);
-        b.quaternion.slerp(qTarget, 0.42);
+        if (deterministic) {
+          b.quaternion.copy(qTarget);
+        } else {
+          // Motion-dependent SLERP only during cross-sign coarticulation blend-in
+          const angDelta = b.quaternion.angleTo(qTarget);
+          const dynAlpha = 0.42 + 0.26 * clamp((angDelta - 0.15) / 0.65, 0, 1);
+          b.quaternion.slerp(qTarget, dynAlpha);
+        }
       });
     }
   }
@@ -704,11 +732,11 @@ class AvatarRenderer {
     this.renderer.toneMappingExposure = 1.3;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0a0f1e);
-    this.scene.fog = new THREE.FogExp2(0x0a0f1e, 0.028);
+    this.scene.background = new THREE.Color(0xeff4fa);
+    this.scene.fog = new THREE.FogExp2(0xeff4fa, 0.015);
 
     const floorGeo = new THREE.PlaneGeometry(12, 12);
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0d1525, roughness: 0.95, metalness: 0.05 });
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.92, metalness: 0.02 });
     const floor    = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -716,6 +744,8 @@ class AvatarRenderer {
 
     this.camera = new THREE.PerspectiveCamera(36, w / h, 0.05, 50);
     this.camera.position.set(0, 1.25, 2.75);
+    const initDist = (w / h) < 0.95 ? 2.45 : 1.98;
+    this.camera.position.set(0, 1.18, initDist);
   }
 
   _initLights() {
@@ -739,18 +769,18 @@ class AvatarRenderer {
     const bounce = new THREE.PointLight(0xff9966, 0.4, 3);
     bounce.position.set(0, 0.1, 0.6);
     this.scene.add(bounce);
-    this.scene.add(new THREE.HemisphereLight(0x2a3a5a, 0x0a0810, 0.4));
+    this.scene.add(new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.65));
   }
 
   _initControls() {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping  = true;
-    this.controls.dampingFactor  = 0.05;
-    this.controls.minDistance    = 1.0;
-    this.controls.maxDistance    = 5.0;
-    this.controls.minPolarAngle  = Math.PI * 0.08;
-    this.controls.maxPolarAngle  = Math.PI * 0.7;
+    this.controls.enabled        = false;
+    this.controls.enableRotate   = false;
+    this.controls.enableZoom     = false;
+    this.controls.enablePan      = false;
+    this.controls.enableDamping  = false;
     this.controls.target.set(0, 1.15, 0);
+    this.controls.target.set(0, 1.13, 0);
     this.controls.update();
   }
 
@@ -1654,9 +1684,13 @@ class AvatarRenderer {
     const holdIntoNext = Boolean(opts?.holdIntoNext);
 
     // 2. Play Holistic Kinematics Retargeting Animation with Front Signing Space Enforcement & Smooth Coarticulation
+    if (!coarticulateFromPrev) {
+      this.resetPose(true);
+    }
     return new Promise(resolve => {
       this._proceduralActive = true;
       const myToken = ++this._animToken;
+      const wristState = { left: { prevTarget: null }, right: { prevTarget: null } };
 
       const REST = this._bindPose || {
         lUX: 1.35, rUX: 1.35, lUZ: 0.0, rUZ: 0.0,
@@ -1868,14 +1902,25 @@ class AvatarRenderer {
             lxTgt = midX + 0.045;
           }
 
+          const detArm = !coarticulateFromPrev || progress >= blendInFrac;
+          if (this._rClavicle) this._rClavicle.rotation.set(blendPrev(tgtRCLX, base.rCLX), REST.rCLY || 0, blendPrev(tgtRCLZ, base.rCLZ));
+          if (this._lClavicle) this._lClavicle.rotation.set(blendPrev(tgtLCLX, base.lCLX), REST.lCLY || 0, blendPrev(tgtLCLZ, base.lCLZ));
+          if (this._rForearmTwist) this._rForearmTwist.rotation.y = blendPrev(tgtRFTY, base.rFTY);
+          if (this._lForearmTwist) this._lForearmTwist.rotation.y = blendPrev(tgtLFTY, base.lFTY);
+
           let ikR = null;
           if (hasRightHand) {
             ikR = this._analyticIK.solve('right', new THREE.Vector3(rxTgt, ryTgt, rzTgt));
             if (ikR) {
               const qArmTarget = qRArmRest.clone().slerp(ikR.qArmLocal, poseMix);
               const qForeTarget = qRForeRest.clone().slerp(ikR.qForeLocal, poseMix);
-              this._rUpperArm.quaternion.slerp(qArmTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
-              if (this._rForearm) this._rForearm.quaternion.slerp(qForeTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
+              if (detArm) {
+                this._rUpperArm.quaternion.copy(qArmTarget);
+                if (this._rForearm) this._rForearm.quaternion.copy(qForeTarget);
+              } else {
+                this._rUpperArm.quaternion.slerp(qArmTarget, 1 - startBlend * 0.5);
+                if (this._rForearm) this._rForearm.quaternion.slerp(qForeTarget, 1 - startBlend * 0.5);
+              }
             }
           } else {
             this._rUpperArm.quaternion.slerp(qRArmRest, 0.25);
@@ -1888,16 +1933,19 @@ class AvatarRenderer {
             if (ikL) {
               const qArmTarget = qLArmRest.clone().slerp(ikL.qArmLocal, poseMix);
               const qForeTarget = qLForeRest.clone().slerp(ikL.qForeLocal, poseMix);
-              this._lUpperArm.quaternion.slerp(qArmTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
-              if (this._lForearm) this._lForearm.quaternion.slerp(qForeTarget, startBlend > 0 ? (1 - startBlend * 0.5) : 0.65);
+              if (detArm) {
+                this._lUpperArm.quaternion.copy(qArmTarget);
+                if (this._lForearm) this._lForearm.quaternion.copy(qForeTarget);
+              } else {
+                this._lUpperArm.quaternion.slerp(qArmTarget, 1 - startBlend * 0.5);
+                if (this._lForearm) this._lForearm.quaternion.slerp(qForeTarget, 1 - startBlend * 0.5);
+              }
             }
           } else {
             this._lUpperArm.quaternion.slerp(qLArmRest, 0.25);
             if (this._lForearm) this._lForearm.quaternion.slerp(qLForeRest, 0.25);
           }
 
-          if (this._rForearmTwist) this._rForearmTwist.rotation.y = blendPrev(tgtRFTY, base.rFTY);
-          if (this._rClavicle) this._rClavicle.rotation.set(blendPrev(tgtRCLX, base.rCLX), REST.rCLY || 0, blendPrev(tgtRCLZ, base.rCLZ));
           if (hasRightHand && ikR && this._rHand) {
             const qForeWorldNowR = ikR.qParentW.clone()
               .multiply(this._rUpperArm.quaternion)
@@ -1913,7 +1961,9 @@ class AvatarRenderer {
               r1.right_hand_detail?.palm_normal,
               frac,
               poseMix,
-              0.55
+              0.55,
+              wristState.right,
+              detArm
             );
             if (!appliedWorldR) {
               this._handController.applyWristSlerp(this._rHand, blendPrev(tgtRHX, base.rHX), blendPrev(tgtRHY, base.rHY), blendPrev(tgtRHZ, base.rHZ), 0.45);
@@ -1922,8 +1972,6 @@ class AvatarRenderer {
             this._rHand.quaternion.slerp(qRHandRest, 0.25);
           }
 
-          if (this._lForearmTwist) this._lForearmTwist.rotation.y = blendPrev(tgtLFTY, base.lFTY);
-          if (this._lClavicle) this._lClavicle.rotation.set(blendPrev(tgtLCLX, base.lCLX), REST.lCLY || 0, blendPrev(tgtLCLZ, base.lCLZ));
           if (hasLeftHand && ikL && this._lHand) {
             const qForeWorldNowL = ikL.qParentW.clone()
               .multiply(this._lUpperArm.quaternion)
@@ -1939,7 +1987,9 @@ class AvatarRenderer {
               r1.left_hand_detail?.palm_normal,
               frac,
               poseMix,
-              0.55
+              0.55,
+              wristState.left,
+              detArm
             );
             if (!appliedWorldL) {
               this._handController.applyWristSlerp(this._lHand, blendPrev(tgtLHX, base.lHX), blendPrev(tgtLHY, base.lHY), blendPrev(tgtLHZ, base.lHZ), 0.45);
@@ -2015,7 +2065,8 @@ class AvatarRenderer {
           const fin1 = side === 'right' ? r1.right_fingers : r1.left_fingers;
           const det0 = side === 'right' ? r0.right_hand_detail : r0.left_hand_detail;
           const det1 = side === 'right' ? r1.right_hand_detail : r1.left_hand_detail;
-          this._handController.applyHandPose(side, fingerMap, fin0, fin1, det0, det1, frac, poseMix);
+          const detFingers = !coarticulateFromPrev || progress >= blendInFrac;
+          this._handController.applyHandPose(side, fingerMap, fin0, fin1, det0, det1, frac, poseMix, detFingers);
         }
 
         if (progress < 1.0) {
@@ -2023,7 +2074,7 @@ class AvatarRenderer {
         } else {
           if (!holdIntoNext) {
             this._proceduralActive = false;
-            this.resetPose(false);
+            this.resetPose(true);
           }
           resolve(true);
         }
@@ -2533,6 +2584,11 @@ class AvatarRenderer {
       if (this._rClavicle) this._rClavicle.rotation.set(curr.rCLX * (1 - t) + (REST.rCLX || 0) * t, REST.rCLY || 0, curr.rCLZ * (1 - t) + (REST.rCLZ || 0) * t);
       if (this._lForearmTwist) this._lForearmTwist.rotation.y = curr.lFTY * (1 - t) + (REST.lFTY || 0) * t;
       if (this._rForearmTwist) this._rForearmTwist.rotation.y = curr.rFTY * (1 - t) + (REST.rFTY || 0) * t;
+      if (this._fingers) {
+        for (const side of ['left', 'right']) {
+          this._handController.applyRelaxedPose(this._fingers[side], t, side);
+        }
+      }
       if (this.spine) {
         this.spine.rotation.set(curr.spX * (1 - t) + (REST.spX || 0) * t, curr.spY * (1 - t) + (REST.spY || 0) * t, curr.spZ * (1 - t) + (REST.spZ || 0) * t);
       }
@@ -2557,9 +2613,18 @@ class AvatarRenderer {
     const w = wrapper ? wrapper.clientWidth : (this.cvs.clientWidth || 600);
     const h = wrapper ? wrapper.clientHeight : (this.cvs.clientHeight || 450);
     if (!w || !h) return;
-    this.camera.aspect = w / h;
+    const aspect = w / h;
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    if (this.controls && !this._userOrbited) {
+      const targetZ = aspect < 0.95 ? 2.45 : 1.98;
+      if (Math.abs(this.camera.position.x) < 0.05 && Math.abs(this.camera.position.z - targetZ) > 0.05) {
+        this.camera.position.set(0, 1.18, targetZ);
+        this.controls.target.set(0, 1.13, 0);
+        this.controls.update();
+      }
+    }
   }
 
   _animate() {
@@ -2567,36 +2632,30 @@ class AvatarRenderer {
     const delta = this.clock.getDelta();
     const t = this.clock.elapsedTime;
 
-    // Idle breathing & subtle motion
+    // Fixed front-facing neutral posture (no idle yaw sway or head tilt)
     const hasProceduralBones = !!this._lUpperArm;
     if (this.avatar && (!this.mixer || Object.keys(this._clips).length === 0)) {
       if (!this._proceduralActive) {
-        this.avatar.rotation.y = (this._baseRotY || 0) + Math.sin(t * 0.15) * 0.025;
+        this.avatar.rotation.y = this._baseRotY || 0;
         if (this.headGroup && !this.headGroup.name?.startsWith('virtual')) {
-          const hdX = this._bindPose ? this._bindPose.hdX : 0;
-          const hdZ = this._bindPose ? this._bindPose.hdZ : 0;
-          this.headGroup.rotation.x = hdX + Math.sin(t * 0.38) * 0.018;
-          this.headGroup.rotation.z = hdZ + Math.sin(t * 0.22) * 0.012;
+          this.headGroup.rotation.x = this._bindPose ? this._bindPose.hdX : 0;
+          this.headGroup.rotation.z = this._bindPose ? this._bindPose.hdZ : 0;
         }
         if (hasProceduralBones && !this._proceduralActive) {
           if (this._isRiggedGLB) {
-            const lUX = this._bindPose ? this._bindPose.lUX : 1.30;
-            const rUX = this._bindPose ? this._bindPose.rUX : 1.30;
-            this._lUpperArm.rotation.x = lUX + Math.sin(t * 0.45) * 0.012;
-            this._rUpperArm.rotation.x = rUX + Math.sin(t * 0.45) * 0.012;
+            this._lUpperArm.rotation.x = this._bindPose ? this._bindPose.lUX : 1.30;
+            this._rUpperArm.rotation.x = this._bindPose ? this._bindPose.rUX : 1.30;
             this._lUpperArm.rotation.z = this._bindPose ? this._bindPose.lUZ : -0.05;
             this._rUpperArm.rotation.z = this._bindPose ? this._bindPose.rUZ : 0.05;
           } else {
-            const lUZ = this._bindPose ? this._bindPose.lUZ : 0.22;
-            const rUZ = this._bindPose ? this._bindPose.rUZ : -0.22;
-            this._lUpperArm.rotation.z = lUZ + Math.sin(t * 0.45) * 0.01;
-            this._rUpperArm.rotation.z = rUZ - Math.sin(t * 0.45) * 0.01;
+            this._lUpperArm.rotation.z = this._bindPose ? this._bindPose.lUZ : 0.22;
+            this._rUpperArm.rotation.z = this._bindPose ? this._bindPose.rUZ : -0.22;
           }
         }
       }
     } else if (this.avatar && this.mixer && Object.keys(this._clips).length === 0) {
       if (!this._proceduralActive) {
-        this.avatar.rotation.y = (this._baseRotY || 0) + Math.sin(t * 0.15) * 0.025;
+        this.avatar.rotation.y = this._baseRotY || 0;
       }
     }
 
@@ -2999,7 +3058,8 @@ class WSClient {
   }
 
   sendText(text, mode = 'ASL_GRAMMATICAL', targetLanguage = 'ISL') {
-    return this.send('text', { text, translation_mode: mode, target_language: targetLanguage });
+    const experimentalBanzsl = Boolean(document.getElementById('experimental-banzsl-toggle')?.checked);
+    return this.send('text', { text, translation_mode: mode, target_language: targetLanguage, experimental_banzsl_fallback: experimentalBanzsl });
   }
 
   _startPing() { this._keepAlive = setInterval(() => { this.send('ping'); }, 20000); }
@@ -3369,7 +3429,16 @@ class RealtimeSpeech {
         this.onStop?.();
         if (recInit.reason !== 'cancelled') {
           const mh = $('mic-hint');
-          if (mh) mh.textContent = recInit.reason === 'denied' ? 'Mic permission denied' : 'Mic unavailable';
+          if (mh) mh.textContent = recInit.reason === 'denied' ? 'Microphone permission required' : 'Microphone unavailable';
+          const usb = $('user-state-badge');
+          if (usb) {
+            usb.textContent = recInit.reason === 'denied' ? 'Microphone permission required' : 'Unavailable';
+            usb.className = 'user-state-badge state-warn';
+          }
+          const eb = $('error-banner');
+          const et = $('error-banner-text');
+          if (et) et.textContent = recInit.message;
+          if (eb) eb.hidden = false;
           showToast(recInit.message, recInit.reason === 'denied' ? 'error' : 'warning', 4000);
         }
         return false;
@@ -3492,8 +3561,11 @@ class SignAIApp {
   }
 
   async _boot() {
-    new ParticleSystem('bg-canvas');
+    if ($('bg-canvas') && !$('bg-canvas').hidden) {
+      new ParticleSystem('bg-canvas');
+    }
     this.avatar = new AvatarRenderer('avatar-canvas');
+    requestAnimationFrame(() => this.avatar?._onResize());
     this.engine = new RealtimeEngine(this.avatar);
     this.engine.onUpdate((cur, total, item) => this._onEngineUpdate(cur, total, item));
     this._setupWS();
@@ -3545,6 +3617,16 @@ class SignAIApp {
   }
 
   _onWSStatus(stat) {
+    const usb = $('user-state-badge');
+    if (usb && !this.speech?.isActive) {
+      if (stat === 'ws' || stat === 'online') {
+        usb.textContent = 'Ready';
+        usb.className = 'user-state-badge state-ready';
+      } else if (!this.demoMode) {
+        usb.textContent = 'Connection unavailable';
+        usb.className = 'user-state-badge state-warn';
+      }
+    }
     const el  = $('api-status');
     if (!el) return;
     const lbl = el.querySelector('.status-label');
@@ -3635,7 +3717,9 @@ class SignAIApp {
     const mb = $('btn-mic');
     if (mb) mb.classList.add('recording');
     const mh = $('mic-hint');
-    if (mh) mh.textContent = 'Recording… click to stop';
+    if (mh) mh.textContent = 'Listening… click to stop';
+    const usb = $('user-state-badge');
+    if (usb) { usb.textContent = 'Listening'; usb.className = 'user-state-badge state-listening'; }
     const lb = $('listening-bar');
     if (lb) lb.hidden = false;
     const cb = $('cursor-blink');
@@ -3649,7 +3733,9 @@ class SignAIApp {
     const mb = $('btn-mic');
     if (mb) mb.classList.remove('recording');
     const mh = $('mic-hint');
-    if (mh) mh.innerHTML = 'Click to start <strong>recording</strong> (Whisper ASR)';
+    if (mh) mh.textContent = 'Click the microphone to start speaking';
+    const usb = $('user-state-badge');
+    if (usb) { usb.textContent = 'Ready'; usb.className = 'user-state-badge state-ready'; }
     const lb = $('listening-bar');
     if (lb) lb.hidden = true;
     const cb = $('cursor-blink');
@@ -3675,8 +3761,8 @@ class SignAIApp {
   _setPlaybackStatus(label, isWarn = false) {
     const pill = $('playback-status-pill');
     if (!pill) return;
-    pill.textContent = `Playback: ${label}`;
-    pill.className = `prov-chip ${isWarn ? 'prov-chip-warn' : 'prov-chip-info'}`;
+    pill.textContent = label;
+    pill.className = `status-pill ${isWarn ? 'prov-chip-warn' : 'prov-chip-info'}`;
   }
 
   // ── Translation ───────────────────────────────────────────
@@ -3692,6 +3778,15 @@ class SignAIApp {
     if (!text) return;
 
     this._hideErrorBanner();
+    const recDisp = $('recognized-text-display');
+    if (recDisp) recDisp.textContent = text;
+    const resEmpty = $('results-empty-state');
+    if (resEmpty) resEmpty.hidden = true;
+    const usb = $('user-state-badge');
+    if (usb && !this.speech?.isActive) {
+      usb.textContent = 'Translating';
+      usb.className = 'user-state-badge state-processing';
+    }
     const ldEl = $('translation-loading');
     if (ldEl) ldEl.hidden = false;
     this._setPlaybackStatus('Translating…');
@@ -3710,10 +3805,11 @@ class SignAIApp {
       if (!this.demoMode) {
         // ── Tier 2: POST /process-text  (hybrid dataset: phrase→word→spell) ───
         try {
+          const experimentalBanzsl = Boolean($('experimental-banzsl-toggle')?.checked);
           const res = await fetch(`${CFG.API_BASE}/process-text`, {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify({ text, translation_mode: mode, target_language: targetLanguage }),
+            body:    JSON.stringify({ text, translation_mode: mode, target_language: targetLanguage, experimental_banzsl_fallback: experimentalBanzsl }),
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const body = await res.json();
@@ -3739,6 +3835,10 @@ class SignAIApp {
             unsupported_words:  body.unsupported_words || [],
             fingerspelled_words: body.fingerspelled_words || [],
             facial:             body.facial || null,
+            question_markers:   body.question_markers || null,
+            negation:           body.negation || null,
+            sentence_type:      body.sentence_type || null,
+            non_manual_markers: body.non_manual_markers || null,
             _source: 'hybrid',
           };
 
@@ -3915,8 +4015,9 @@ class SignAIApp {
           return;
         }
 
-        // Priority 3: Existing BANZSL fingerspelling fallback or unsupported
-        if (/^[a-z0-9 ]+$/.test(g)) {
+        // Priority 3: Experimental BANZSL fingerspelling ONLY when explicitly opted in; otherwise mark unsupported
+        const expBanzslEnabled = Boolean($('experimental-banzsl-toggle')?.checked);
+        if (expBanzslEnabled && /^[a-z0-9 ]+$/.test(g)) {
           effectiveFingerspelled.push(g);
           for (const ch of g.replace(/\s+/g, '')) {
             const fsTok = `fs:${ch}`;
@@ -3989,6 +4090,20 @@ class SignAIApp {
     if (emptyHint) emptyHint.hidden = true;
     const ldEl = $('translation-loading');
     if (ldEl) ldEl.hidden = true;
+    const recDisp = $('recognized-text-display');
+    if (recDisp && sentence) recDisp.textContent = sentence;
+    const resEmpty = $('results-empty-state');
+    if (resEmpty) resEmpty.hidden = true;
+    const usb = $('user-state-badge');
+    if (usb) {
+      if (this.speech?.isActive) {
+        usb.textContent = 'Listening';
+        usb.className = 'user-state-badge state-listening';
+      } else {
+        usb.textContent = 'Ready';
+        usb.className = 'user-state-badge state-ready';
+      }
+    }
     const normRow = $('normalized-text-row');
     const normVal = $('normalized-text-val');
     if (normVal && (data.normalized_text || sentence)) {
@@ -4010,10 +4125,12 @@ class SignAIApp {
     this._setPlaybackEnabled(true);
     if (sentence && chunkStrs.length) this.log.add(sentence, chunkStrs.join(' | '));
 
-    // ── Facial expression (non-manual signals) ────────────────
-    if (facial) {
-      this.avatar.applyFacialExpression(facial);
-      this._renderExpression(facial);
+    // ── Facial expression / NMM grammatical metadata HUD ──────
+    const resolvedNmm = this._resolveNmmExpression(data);
+    this._lastNmmExpr = resolvedNmm;
+    if (resolvedNmm) {
+      this.avatar.applyFacialExpression(resolvedNmm);
+      this._renderExpression(resolvedNmm);
     }
 
     // Avatar subtitle ribbon
@@ -4025,11 +4142,37 @@ class SignAIApp {
     this._subtitleTimer = setTimeout(() => { if (subtitleEl) subtitleEl.hidden = true; }, 6000);
   }
 
+  _resolveNmmExpression(data) {
+    const qm = data?.question_markers || {};
+    const neg = data?.negation || {};
+    const stype = String(data?.sentence_type || '').toLowerCase();
+    const qType = String(qm.question_type || '').toLowerCase();
+    const base = data?.facial || {};
+    if (qType === 'wh' || stype === 'wh_question') {
+      return { ...base, expression: 'wh_question', display_label: 'WH QUESTION', icon: '❓', intensity: base.intensity ?? 0.75 };
+    }
+    if (qType === 'yes_no' || stype === 'yes_no_question') {
+      return { ...base, expression: 'yes_no_question', display_label: 'YES/NO QUESTION', icon: '🤨', intensity: base.intensity ?? 0.7 };
+    }
+    if (neg.has_negation) {
+      return { ...base, expression: 'negation', display_label: 'NEGATION', icon: '🙅', intensity: base.intensity ?? 0.7 };
+    }
+    if (stype === 'imperative') {
+      return { ...base, expression: 'imperative', display_label: 'IMPERATIVE', icon: '👉', intensity: base.intensity ?? 0.6 };
+    }
+    return { ...base, expression: 'neutral', display_label: 'NEUTRAL', icon: '😐', intensity: base.intensity ?? 0.3 };
+  }
+
+  _resetNmmHud() {
+    this._renderExpression({ expression: 'neutral', display_label: 'NEUTRAL', icon: '😐', intensity: 0.3 }, false);
+  }
+
   /**
-   * Update the facial expression HUD badge on the avatar canvas.
-   * @param {Object} expr - expression object from facial_service
+   * Update the NMM grammatical metadata HUD badge on the avatar canvas.
+   * Note: Tahin GLTF has 0 facial morph targets; HUD reflects grammatical metadata only.
+   * @param {Object} expr - expression object
    */
-  _renderExpression(expr) {
+  _renderExpression(expr, autoHide = false) {
     if (!expr) return;
     const hud  = $('expr-hud');
     const icon = $('expr-icon');
@@ -4037,7 +4180,7 @@ class SignAIApp {
     const fill = $('expr-bar-fill');
     if (!hud) return;
 
-    const label = (expr.expression || 'neutral').replace(/_/g, ' ').toUpperCase();
+    const label = expr.display_label || (expr.expression || 'neutral').replace(/_/g, ' ').toUpperCase();
     if (icon) icon.textContent  = expr.icon || '😐';
     if (lbl)  lbl.textContent   = label;
     if (fill) fill.style.width  = `${Math.round((expr.intensity || 0.3) * 100)}%`;
@@ -4050,8 +4193,10 @@ class SignAIApp {
     if (icon) { icon.classList.remove('expr-icon'); void icon.offsetWidth; icon.classList.add('expr-icon'); }
 
     clearTimeout(this._exprHudTimer);
-    const hideAfterMs = (expr.duration_ms || 600) + 2500;
-    this._exprHudTimer = setTimeout(() => { if (hud) hud.hidden = true; }, hideAfterMs);
+    if (autoHide) {
+      const hideAfterMs = (expr.duration_ms || 600) + 2500;
+      this._exprHudTimer = setTimeout(() => { if (hud) hud.hidden = true; }, hideAfterMs);
+    }
   }
 
   // ── UI Rendering ──────────────────────────────────────────
@@ -4083,7 +4228,7 @@ class SignAIApp {
         msgs.push(`${fsPrefix}: ${fingerspelledWords.map(w => w.toUpperCase()).join(', ')}`);
       }
       if (unsupportedWords && unsupportedWords.length) {
-        msgs.push(`⚠️ Unsupported words (no verified ${activeLang} sign, not substituted): ${unsupportedWords.map(w => w.toUpperCase()).join(', ')}`);
+        msgs.push(`Sign unavailable — this concept needs a verified ISL motion. (${unsupportedWords.map(w => w.toUpperCase()).join(', ')})`);
       }
       if (msgs.length) {
         warnEl.innerHTML = msgs.join('<br/>');
@@ -4137,9 +4282,19 @@ class SignAIApp {
 
     const np    = $('now-playing');
     const npTxt = $('np-text');
+    const formatBadgeSign = (raw) => {
+      const clean = raw.startsWith('fs:') ? raw.slice(3).toUpperCase() : raw.toUpperCase();
+      const spaced = {
+        GOODMORNING: 'GOOD MORNING',
+        THANKYOU: 'THANK YOU',
+        HOWAREYOU: 'HOW ARE YOU',
+        NICETOMEETYOU: 'NICE TO MEET YOU',
+      };
+      return spaced[clean] || clean;
+    };
     if (np) {
+      np.hidden = false;
       if (cur >= 0 && cur < total && item) {
-        np.hidden = false;
         const dispInfo = resolveSignProvenanceDisplay(item.name, {
           provenance: item.provenance,
           sourceLanguage: item.sourceLanguage,
@@ -4148,15 +4303,27 @@ class SignAIApp {
           legacyStatus: item.status,
           targetLanguage: item.targetLanguage,
         });
-        const cleanDisp = item.name.startsWith('fs:') ? item.name.slice(3).toUpperCase() : item.name.toUpperCase();
+        const cleanDisp = formatBadgeSign(item.name);
         const isUnsuppItem = item.provenance === 'UNSUPPORTED' || item.status === 'unsupported';
-        const prefix = this.engine.isPaused
-          ? 'Paused'
-          : (isUnsuppItem ? 'Neutral Pose (No Motion)' : 'Signing');
-        if (npTxt) npTxt.textContent = `${prefix}: ${cleanDisp} (${dispInfo.label})`;
+        if (this.engine.isPaused) {
+          if (npTxt) npTxt.textContent = 'Paused';
+          np.className = 'now-playing status-paused';
+        } else if (isUnsuppItem) {
+          if (npTxt) npTxt.textContent = `Unsupported: ${cleanDisp}`;
+          np.className = 'now-playing status-paused';
+        } else {
+          if (npTxt) npTxt.textContent = `Signing: ${cleanDisp}`;
+          np.className = 'now-playing status-signing';
+        }
+        np.title = dispInfo.label;
+      } else if (total > 0 && cur >= total && !this.engine.isPlaying) {
+        if (npTxt) npTxt.textContent = 'Completed';
+        np.className = 'now-playing status-completed';
+        np.title = '';
       } else {
-        np.hidden = true;
-        if (npTxt) npTxt.textContent = '';
+        if (npTxt) npTxt.textContent = 'Ready';
+        np.className = 'now-playing';
+        np.title = '';
       }
     }
 
@@ -4171,6 +4338,7 @@ class SignAIApp {
       this._setPlaybackStatus('Playing');
     } else if (total > 0 && cur >= total && !this.engine.isPlaying) {
       this._setPlaybackStatus('Completed');
+      this._resetNmmHud();
     }
   }
 
@@ -4206,6 +4374,7 @@ class SignAIApp {
     liveToggle?.addEventListener('click', () => {
       this._liveMode = !this._liveMode;
       liveToggle.classList.toggle('active', this._liveMode);
+      liveToggle.setAttribute('aria-pressed', String(this._liveMode));
       const ll  = $('live-label');
       const rtb = $('rt-badge');
       if (ll) ll.textContent = this._liveMode ? 'Live Mode ON' : 'Live Mode OFF';
@@ -4256,6 +4425,18 @@ class SignAIApp {
       const uw = $('unsupported-warning'); if (uw) { uw.innerHTML = ''; uw.hidden = true; }
       const as = $('avatar-subtitle'); if (as) as.hidden = true;
       const aus = $('audio-upload-status'); if (aus) { aus.textContent = ''; aus.hidden = true; }
+      const recDisp = $('recognized-text-display');
+      if (recDisp) recDisp.innerHTML = '<span class="muted-placeholder">No input translated yet.</span>';
+      const normRow = $('normalized-text-row');
+      if (normRow) normRow.hidden = true;
+      const resEmpty = $('results-empty-state');
+      if (resEmpty) resEmpty.hidden = false;
+      this._setPlaybackStatus('Ready');
+      const np = $('now-playing'); const npTxt = $('np-text');
+      if (np) np.className = 'now-playing';
+      if (npTxt) npTxt.textContent = 'Ready';
+      const usb = $('user-state-badge');
+      if (usb && !this.speech?.isActive) { usb.textContent = 'Ready'; usb.className = 'user-state-badge state-ready'; }
       this.speech.cancelPendingAudio?.();
       this.engine.stop();
       this._setPlaybackEnabled(false);
@@ -4270,9 +4451,12 @@ class SignAIApp {
       e.target.value = '';
     });
 
-    // Enter → translate
+    // Enter → translate (Shift+Enter allows newline)
     $('manual-input')?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') $('btn-translate')?.click();
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        $('btn-translate')?.click();
+      }
     });
 
     // Playback controls
@@ -4281,8 +4465,8 @@ class SignAIApp {
       if (this.engine.isPlaying) { this.engine.pause(); this._setPlaybackStatus('Paused', true); }
       else { this.engine.play(); this._setPlaybackStatus('Playing'); }
     });
-    $('pb-stop')?.addEventListener('click',   () => { this.speech.cancelPendingAudio?.(); this.engine.stop(); this._setPlaybackStatus('Stopped / Cancelled', true); const np = $('now-playing'); if (np) np.hidden = true; });
-    $('pb-replay')?.addEventListener('click', () => { this._setPlaybackStatus('Replaying'); this.engine.replay(); });
+    $('pb-stop')?.addEventListener('click',   () => { this.speech.cancelPendingAudio?.(); this.engine.stop(); this._setPlaybackStatus('Stopped / Cancelled', true); this._resetNmmHud(); const np = $('now-playing'); const npTxt = $('np-text'); if (np) np.className = 'now-playing'; if (npTxt) npTxt.textContent = 'Ready'; });
+    $('pb-replay')?.addEventListener('click', () => { this._setPlaybackStatus('Replaying'); if (this._lastNmmExpr) this._renderExpression(this._lastNmmExpr); this.engine.replay(); });
 
     // Error banner dismiss, Theme toggle, How It Works & About modals
     $('error-dismiss')?.addEventListener('click', () => this._hideErrorBanner());
@@ -4292,15 +4476,70 @@ class SignAIApp {
       const isSlate = document.body.classList.toggle('theme-slate');
       localStorage.setItem('signai_theme', isSlate ? 'slate' : 'navy');
     });
-    const bindModal = (navId, modalId, closeId) => {
-      const modal = $(modalId);
-      $(navId)?.addEventListener('click', () => { if (modal) modal.hidden = false; });
-      $(closeId)?.addEventListener('click', () => { if (modal) modal.hidden = true; });
-      modal?.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+    // Primary view switching (Translator / How It Works / About)
+    const switchView = (viewName) => {
+      const views = {
+        translator: $('view-translator'),
+        'how-it-works': $('view-how-it-works'),
+        about: $('view-about'),
+      };
+      Object.entries(views).forEach(([k, el]) => {
+        if (el) el.hidden = k !== viewName;
+      });
+      document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      const drawer = $('mobile-nav-drawer');
+      if (drawer) drawer.hidden = true;
+      $('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
+      if (viewName === 'translator') {
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    bindModal('nav-how-it-works', 'how-it-works-modal', 'how-it-works-close');
-    bindModal('nav-about', 'about-modal', 'about-close');
-    $('nav-home')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    $('nav-home')?.addEventListener('click', () => switchView('translator'));
+    $('nav-how-it-works')?.addEventListener('click', () => switchView('how-it-works'));
+    $('nav-about')?.addEventListener('click', () => switchView('about'));
+    $('brand-logo')?.addEventListener('click', (e) => { e.preventDefault(); switchView('translator'); });
+    $('btn-go-translator-from-how')?.addEventListener('click', () => switchView('translator'));
+    $('btn-go-translator-from-about')?.addEventListener('click', () => switchView('translator'));
+    document.querySelectorAll('.mobile-nav-link').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view || 'translator'));
+    });
+
+    // Mobile menu drawer
+    $('mobile-menu-btn')?.addEventListener('click', () => {
+      const drawer = $('mobile-nav-drawer');
+      if (!drawer) return;
+      const open = drawer.hidden;
+      drawer.hidden = !open;
+      $('mobile-menu-btn')?.setAttribute('aria-expanded', String(open));
+    });
+
+    // Settings popover
+    const settingsBtn = $('btn-settings');
+    const settingsPop = $('settings-popover');
+    const closeSettings = () => {
+      if (settingsPop) settingsPop.hidden = true;
+      settingsBtn?.setAttribute('aria-expanded', 'false');
+    };
+    settingsBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!settingsPop) return;
+      const open = settingsPop.hidden;
+      settingsPop.hidden = !open;
+      settingsBtn.setAttribute('aria-expanded', String(open));
+    });
+    $('settings-close')?.addEventListener('click', closeSettings);
+    document.addEventListener('click', (e) => {
+      if (settingsPop && !settingsPop.hidden && !settingsPop.contains(e.target) && !settingsBtn?.contains(e.target)) {
+        closeSettings();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSettings();
+    });
 
     // Speed slider
     $('speed-slider')?.addEventListener('input', e => {
