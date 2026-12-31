@@ -1,0 +1,549 @@
+{
+  "stage": "Stage 6 Phase 1",
+  "timestamp_utc": "2026-12-31T03:00:50.701152+00:00",
+  "expert_validated": false,
+  "physical_microphone_tested": false,
+  "feature_flags": {
+    "ISL_ENABLE_BRIDGECONN_PROJECT_CARE": false,
+    "ISL_ENABLE_BRIDGECONN_STAGE4G": false
+  },
+  "metrics": {
+    "speech_transcription_wer_prerecorded_wav": 0.0,
+    "vocabulary_recognition_accuracy": 0.75,
+    "vocabulary_recognized_count": 15,
+    "vocabulary_total_count": 20,
+    "unsupported_word_detection_accuracy": 1.0,
+    "unsupported_detected_count": 6,
+    "unsupported_expected_count": 6,
+    "translation_concept_accuracy": 1.0,
+    "translation_correct_count": 20,
+    "motion_asset_retrieval_accuracy": 0.7,
+    "motion_retrieved_count": 14,
+    "e2e_text_to_motion_success_rate": 0.7,
+    "e2e_text_success_count": 14,
+    "e2e_wav_to_motion_success_rate": 1.0,
+    "e2e_wav_success_count": 5,
+    "e2e_wav_total_count": 5,
+    "mean_translation_ms": 1.47,
+    "mean_motion_retrieval_ms": 62.64,
+    "mean_asr_wav_ms": 946.85
+  },
+  "missing_concepts": [
+    "Line",
+    "Medal",
+    "Safety",
+    "Photo",
+    "Charger"
+  ],
+  "ambiguous_excluded_concepts": [
+    "Glass"
+  ],
+  "concept_results": [
+    {
+      "concept": "Hello",
+      "category": "existing",
+      "expected_gloss": "hello",
+      "in_runtime_vocab": true,
+      "include_samples": 21,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "hello"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 27,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 2.18,
+      "motion_retrieval_ms": 95.37
+    },
+    {
+      "concept": "Good morning",
+      "category": "existing",
+      "expected_gloss": "goodmorning",
+      "in_runtime_vocab": true,
+      "include_samples": 21,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "goodmorning"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 36,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.99,
+      "motion_retrieval_ms": 89.17
+    },
+    {
+      "concept": "Thank you",
+      "category": "existing",
+      "expected_gloss": "thankyou",
+      "in_runtime_vocab": true,
+      "include_samples": 21,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "thankyou"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 32,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 2.01,
+      "motion_retrieval_ms": 114.9
+    },
+    {
+      "concept": "How are you",
+      "category": "existing",
+      "expected_gloss": "howareyou",
+      "in_runtime_vocab": true,
+      "include_samples": 21,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "howareyou"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 47,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.6,
+      "motion_retrieval_ms": 92.01
+    },
+    {
+      "concept": "Sorry",
+      "category": "everyday",
+      "expected_gloss": "sorry",
+      "in_runtime_vocab": true,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "generated_gloss_tokens": [
+        "sorry"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "BridgeConn_ISL",
+      "motion_frames": 71,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.42,
+      "motion_retrieval_ms": 76.24
+    },
+    {
+      "concept": "Line",
+      "category": "everyday",
+      "expected_gloss": "line",
+      "in_runtime_vocab": false,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "line"
+      ],
+      "unsupported_words": [
+        "line"
+      ],
+      "translation_concept_match": true,
+      "motion_retrieved": false,
+      "motion_source": null,
+      "motion_frames": 0,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": false,
+      "translation_ms": 1.63,
+      "motion_retrieval_ms": 0.13
+    },
+    {
+      "concept": "News",
+      "category": "everyday",
+      "expected_gloss": "news",
+      "in_runtime_vocab": true,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "generated_gloss_tokens": [
+        "news"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "BridgeConn_ISL",
+      "motion_frames": 99,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.19,
+      "motion_retrieval_ms": 81.64
+    },
+    {
+      "concept": "Plate",
+      "category": "everyday",
+      "expected_gloss": "plate",
+      "in_runtime_vocab": true,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "generated_gloss_tokens": [
+        "plate"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "BridgeConn_ISL",
+      "motion_frames": 88,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.4,
+      "motion_retrieval_ms": 86.14
+    },
+    {
+      "concept": "Glass",
+      "category": "everyday",
+      "expected_gloss": "glass",
+      "in_runtime_vocab": true,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "generated_gloss_tokens": [
+        "glass"
+      ],
+      "unsupported_words": [
+        "glass"
+      ],
+      "translation_concept_match": true,
+      "motion_retrieved": false,
+      "motion_source": null,
+      "motion_frames": 0,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": false,
+      "translation_ms": 1.46,
+      "motion_retrieval_ms": 0.13
+    },
+    {
+      "concept": "Cup",
+      "category": "everyday",
+      "expected_gloss": "cup",
+      "in_runtime_vocab": true,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "generated_gloss_tokens": [
+        "cup"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "BridgeConn_ISL",
+      "motion_frames": 93,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.22,
+      "motion_retrieval_ms": 102.15
+    },
+    {
+      "concept": "Box",
+      "category": "everyday",
+      "expected_gloss": "box",
+      "in_runtime_vocab": true,
+      "include_samples": 14,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "box"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 65,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.4,
+      "motion_retrieval_ms": 107.95
+    },
+    {
+      "concept": "TV",
+      "category": "everyday",
+      "expected_gloss": "television",
+      "in_runtime_vocab": true,
+      "include_samples": 14,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "television"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 37,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.42,
+      "motion_retrieval_ms": 49.39
+    },
+    {
+      "concept": "Medal",
+      "category": "everyday",
+      "expected_gloss": "medal",
+      "in_runtime_vocab": false,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "medal"
+      ],
+      "unsupported_words": [
+        "medal"
+      ],
+      "translation_concept_match": true,
+      "motion_retrieved": false,
+      "motion_source": null,
+      "motion_frames": 0,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": false,
+      "translation_ms": 1.39,
+      "motion_retrieval_ms": 0.06
+    },
+    {
+      "concept": "Safety",
+      "category": "everyday",
+      "expected_gloss": "safety",
+      "in_runtime_vocab": false,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "safety"
+      ],
+      "unsupported_words": [
+        "safety"
+      ],
+      "translation_concept_match": true,
+      "motion_retrieved": false,
+      "motion_source": null,
+      "motion_frames": 0,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": false,
+      "translation_ms": 1.2,
+      "motion_retrieval_ms": 0.0
+    },
+    {
+      "concept": "Photo",
+      "category": "everyday",
+      "expected_gloss": "photo",
+      "in_runtime_vocab": false,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "photo"
+      ],
+      "unsupported_words": [
+        "photo"
+      ],
+      "translation_concept_match": true,
+      "motion_retrieved": false,
+      "motion_source": null,
+      "motion_frames": 0,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": false,
+      "translation_ms": 1.13,
+      "motion_retrieval_ms": 0.0
+    },
+    {
+      "concept": "Window",
+      "category": "everyday",
+      "expected_gloss": "window",
+      "in_runtime_vocab": true,
+      "include_samples": 14,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "window"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 64,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.1,
+      "motion_retrieval_ms": 132.95
+    },
+    {
+      "concept": "Charger",
+      "category": "everyday",
+      "expected_gloss": "charger",
+      "in_runtime_vocab": false,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "charger"
+      ],
+      "unsupported_words": [
+        "charger"
+      ],
+      "translation_concept_match": true,
+      "motion_retrieved": false,
+      "motion_source": null,
+      "motion_frames": 0,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": false,
+      "translation_ms": 1.42,
+      "motion_retrieval_ms": 0.12
+    },
+    {
+      "concept": "Light",
+      "category": "everyday",
+      "expected_gloss": "light",
+      "in_runtime_vocab": true,
+      "include_samples": 8,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "light"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 32,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.2,
+      "motion_retrieval_ms": 88.15
+    },
+    {
+      "concept": "Fan",
+      "category": "everyday",
+      "expected_gloss": "fan",
+      "in_runtime_vocab": true,
+      "include_samples": 15,
+      "bridgeconn_2b_samples": 0,
+      "generated_gloss_tokens": [
+        "fan"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "INCLUDE",
+      "motion_frames": 41,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.55,
+      "motion_retrieval_ms": 50.74
+    },
+    {
+      "concept": "Floor",
+      "category": "everyday",
+      "expected_gloss": "floor",
+      "in_runtime_vocab": true,
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "generated_gloss_tokens": [
+        "floor"
+      ],
+      "unsupported_words": [],
+      "translation_concept_match": true,
+      "motion_retrieved": true,
+      "motion_source": "BridgeConn_ISL",
+      "motion_frames": 86,
+      "expert_validated": false,
+      "e2e_text_to_motion_success": true,
+      "translation_ms": 1.44,
+      "motion_retrieval_ms": 85.63
+    }
+  ],
+  "wav_fixture_results": [
+    {
+      "filename": "hello.wav",
+      "present": true,
+      "http_status": 200,
+      "reference": "hello",
+      "transcript": "Hello.",
+      "wer": 0.0,
+      "edits": 0,
+      "ref_words": 1,
+      "expected_glosses": [
+        "hello"
+      ],
+      "generated_gloss_tokens": [
+        "hello"
+      ],
+      "e2e_wav_to_motion_success": true,
+      "asr_latency_ms": 831.87
+    },
+    {
+      "filename": "good_morning.wav",
+      "present": true,
+      "http_status": 200,
+      "reference": "good morning",
+      "transcript": "Good morning.",
+      "wer": 0.0,
+      "edits": 0,
+      "ref_words": 2,
+      "expected_glosses": [
+        "goodmorning"
+      ],
+      "generated_gloss_tokens": [
+        "goodmorning"
+      ],
+      "e2e_wav_to_motion_success": true,
+      "asr_latency_ms": 989.24
+    },
+    {
+      "filename": "thank_you.wav",
+      "present": true,
+      "http_status": 200,
+      "reference": "thank you",
+      "transcript": "Thank you.",
+      "wer": 0.0,
+      "edits": 0,
+      "ref_words": 2,
+      "expected_glosses": [
+        "thankyou"
+      ],
+      "generated_gloss_tokens": [
+        "thankyou"
+      ],
+      "e2e_wav_to_motion_success": true,
+      "asr_latency_ms": 983.86
+    },
+    {
+      "filename": "you.wav",
+      "present": true,
+      "http_status": 200,
+      "reference": "you",
+      "transcript": "you",
+      "wer": 0.0,
+      "edits": 0,
+      "ref_words": 1,
+      "expected_glosses": [
+        "you"
+      ],
+      "generated_gloss_tokens": [
+        "you"
+      ],
+      "e2e_wav_to_motion_success": true,
+      "asr_latency_ms": 939.89
+    },
+    {
+      "filename": "hello_and_you.wav",
+      "present": true,
+      "http_status": 200,
+      "reference": "hello and you",
+      "transcript": "Hello and you.",
+      "wer": 0.0,
+      "edits": 0,
+      "ref_words": 3,
+      "expected_glosses": [
+        "hello",
+        "you"
+      ],
+      "generated_gloss_tokens": [
+        "hello",
+        "you"
+      ],
+      "e2e_wav_to_motion_success": true,
+      "asr_latency_ms": 989.4
+    }
+  ]
+}
