@@ -1,0 +1,386 @@
+{
+  "stage": "Stage 6 Phase 2",
+  "timestamp_utc": "2026-12-31T14:52:17.522478+00:00",
+  "expert_validated": false,
+  "physical_microphone_tested": false,
+  "phase1_metric_audit": {
+    "why_translation_100_while_motion_70": "plan_isl_sequence preserves OOV/unsupported single-word tokens in gloss_tokens (e.g. ['line'], ['medal']) while simultaneously listing them in unsupported_words. Phase 1 translation_concept_accuracy checked gloss-token preservation (20/20 = 100%), whereas motion_asset_retrieval_accuracy excluded unsupported/ambiguous concepts (14/20 = 70%)."
+  },
+  "readiness_summary": {
+    "READY FOR TRAINING": 0,
+    "NEEDS MORE DATA": 14,
+    "NEEDS EXPERT REVIEW": 2,
+    "UNSUPPORTED": 4
+  },
+  "glass_ambiguity_investigation": {
+    "runtime_status": "UNSUPPORTED_AMBIGUOUS",
+    "bridgeconn_sample": "BC_shard_00003-train_2205.parquet",
+    "frames": 115,
+    "duration_ms": 3833,
+    "hand_detection": {
+      "left_hand_pct": 37.0,
+      "right_hand_pct": 62.5
+    },
+    "meanings": [
+      "drinking vessel (tumbler)",
+      "eyeglass / spectacles",
+      "glass material"
+    ],
+    "silently_mapped_to_cup": false,
+    "decision": "Keep unsupported / needs expert review until sense-disambiguated isolated recordings exist."
+  },
+  "data_collection_plan": {
+    "target_concepts": [
+      "LINE",
+      "MEDAL",
+      "SAFETY",
+      "PHOTO",
+      "CHARGER",
+      "GLASS (drinking vessel)",
+      "GLASS (material)"
+    ],
+    "min_samples_per_concept": 30,
+    "min_signers_per_concept": 5,
+    "camera_spec": "1080p @ 30 FPS, front-facing upper-body framing (head to hips), neutral background, even lighting",
+    "hand_visibility_threshold": ">= 90% valid left/right hand landmarks during active sign window",
+    "annotation_and_review": "Word-level gloss + sense tag + certified ISL linguist review before expert_validated=True",
+    "consent_and_license": "Written participant consent required; CC BY 4.0 or CC BY-SA 4.0 compatible; no auto-publishing."
+  },
+  "concept_readiness": [
+    {
+      "concept": "Hello",
+      "category": "existing",
+      "target_gloss": "hello",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 21,
+      "bridgeconn_2b_samples": 0,
+      "frames": 27,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (21 samples, 27 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "Good morning",
+      "category": "existing",
+      "target_gloss": "goodmorning",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 21,
+      "bridgeconn_2b_samples": 0,
+      "frames": 36,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (21 samples, 36 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "Thank you",
+      "category": "existing",
+      "target_gloss": "thankyou",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 21,
+      "bridgeconn_2b_samples": 0,
+      "frames": 32,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (21 samples, 32 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "How are you",
+      "category": "existing",
+      "target_gloss": "howareyou",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 21,
+      "bridgeconn_2b_samples": 0,
+      "frames": 47,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (21 samples, 47 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "Sorry",
+      "category": "everyday",
+      "target_gloss": "sorry",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "frames": 71,
+      "license": "CC BY-SA 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Single BridgeConn_ISL Stage 2B clip (71 frames, CC BY-SA 4.0); insufficient sample count (n=1) for training and expert_validated=False."
+    },
+    {
+      "concept": "Line",
+      "category": "everyday",
+      "target_gloss": "line",
+      "readiness": "UNSUPPORTED",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "frames": 0,
+      "license": null,
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "No isolated or equivalent sign found in INCLUDE, BridgeConn_ISL, ISL-CSLTR, or ISL500."
+    },
+    {
+      "concept": "News",
+      "category": "everyday",
+      "target_gloss": "news",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "frames": 99,
+      "license": "CC BY-SA 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Single BridgeConn_ISL Stage 2B clip (99 frames, CC BY-SA 4.0); insufficient sample count (n=1) for training and expert_validated=False."
+    },
+    {
+      "concept": "Plate",
+      "category": "everyday",
+      "target_gloss": "plate",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "frames": 88,
+      "license": "CC BY-SA 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Single BridgeConn_ISL Stage 2B clip (88 frames, CC BY-SA 4.0); insufficient sample count (n=1) for training and expert_validated=False."
+    },
+    {
+      "concept": "Glass",
+      "category": "everyday",
+      "target_gloss": "glass",
+      "readiness": "NEEDS EXPERT REVIEW",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "frames": 115,
+      "license": "CC BY-SA 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [
+        {
+          "dataset": "BridgeConn_ISL",
+          "label": "glass",
+          "source": "BC_shard_00003-train_2205.parquet",
+          "frames": 115
+        },
+        {
+          "dataset": "ISL-CSLTR",
+          "label": "pour some more water into the glass (continuous sentence)",
+          "samples": 1
+        }
+      ],
+      "rationale": "Single BridgeConn clip has ambiguous English gloss (drinking vessel vs spectacles/material) and limited hand detection (LH 37.0%, RH 62.5%); held out as UNSUPPORTED_AMBIGUOUS and never mapped to CUP."
+    },
+    {
+      "concept": "Cup",
+      "category": "everyday",
+      "target_gloss": "cup",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "frames": 93,
+      "license": "CC BY-SA 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Single BridgeConn_ISL Stage 2B clip (93 frames, CC BY-SA 4.0); insufficient sample count (n=1) for training and expert_validated=False."
+    },
+    {
+      "concept": "Box",
+      "category": "everyday",
+      "target_gloss": "box",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 14,
+      "bridgeconn_2b_samples": 0,
+      "frames": 65,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (14 samples, 65 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "TV",
+      "category": "everyday",
+      "target_gloss": "television",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 14,
+      "bridgeconn_2b_samples": 0,
+      "frames": 37,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (14 samples, 37 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "Medal",
+      "category": "everyday",
+      "target_gloss": "medal",
+      "readiness": "UNSUPPORTED",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "frames": 0,
+      "license": null,
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [
+        {
+          "dataset": "BridgeConn_ISL",
+          "label": "award & reward (1)",
+          "source": "shard_00007-train.tar/820.json"
+        },
+        {
+          "dataset": "BridgeConn_ISL",
+          "label": "award & reward (2)",
+          "source": "shard_00006-train.tar/44.json"
+        }
+      ],
+      "rationale": "No exact 'medal' sign; BridgeConn contains compound 'award & reward' clips requiring expert semantic review."
+    },
+    {
+      "concept": "Safety",
+      "category": "everyday",
+      "target_gloss": "safety",
+      "readiness": "UNSUPPORTED",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "frames": 0,
+      "license": null,
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [
+        {
+          "dataset": "BridgeConn_ISL",
+          "label": "safe",
+          "source": "shard_00004-train.tar/2418.json"
+        }
+      ],
+      "rationale": "No exact 'safety' sign; single BridgeConn 'safe' clip is a distinct adjective/homograph."
+    },
+    {
+      "concept": "Photo",
+      "category": "everyday",
+      "target_gloss": "photo",
+      "readiness": "NEEDS EXPERT REVIEW",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "frames": 0,
+      "license": null,
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [
+        {
+          "dataset": "INCLUDE",
+          "label": "photograph",
+          "samples": 14,
+          "category": "home",
+          "license": "CC-BY-4.0"
+        },
+        {
+          "dataset": "INCLUDE",
+          "label": "camera",
+          "samples": 14,
+          "category": "electronics",
+          "license": "CC-BY-4.0"
+        }
+      ],
+      "rationale": "Runtime token 'photo' is unmapped, but INCLUDE contains 14 isolated 'photograph' samples (unknown signer diversity) needing expert alias review."
+    },
+    {
+      "concept": "Window",
+      "category": "everyday",
+      "target_gloss": "window",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 14,
+      "bridgeconn_2b_samples": 0,
+      "frames": 64,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (14 samples, 64 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "Charger",
+      "category": "everyday",
+      "target_gloss": "charger",
+      "readiness": "UNSUPPORTED",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 0,
+      "frames": 0,
+      "license": null,
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [
+        {
+          "dataset": "BridgeConn_ISL",
+          "label": "charge 1",
+          "source": "shard_00002-train.tar/1748.json"
+        },
+        {
+          "dataset": "BridgeConn_ISL",
+          "label": "charge 2",
+          "source": "shard_00005-train.tar/2974.json"
+        }
+      ],
+      "rationale": "No exact 'charger' sign; BridgeConn 'charge 1'/'charge 2' are ambiguous numbered homographs."
+    },
+    {
+      "concept": "Light",
+      "category": "everyday",
+      "target_gloss": "light",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 8,
+      "bridgeconn_2b_samples": 0,
+      "frames": 32,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (8 samples, 32 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "Fan",
+      "category": "everyday",
+      "target_gloss": "fan",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 15,
+      "bridgeconn_2b_samples": 0,
+      "frames": 41,
+      "license": "CC BY 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Playable INCLUDE motion (15 samples, 41 frames), but signer IDs are unavailable in Parquet metadata and expert_validated=False."
+    },
+    {
+      "concept": "Floor",
+      "category": "everyday",
+      "target_gloss": "floor",
+      "readiness": "NEEDS MORE DATA",
+      "include_samples": 0,
+      "bridgeconn_2b_samples": 1,
+      "frames": 86,
+      "license": "CC BY-SA 4.0",
+      "signer_diversity": "Unknown (signer IDs unavailable in dataset metadata)",
+      "expert_validated": false,
+      "related_candidates": [],
+      "rationale": "Single BridgeConn_ISL Stage 2B clip (86 frames, CC BY-SA 4.0); insufficient sample count (n=1) for training and expert_validated=False."
+    }
+  ]
+}
