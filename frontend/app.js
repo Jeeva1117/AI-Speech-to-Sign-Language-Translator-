@@ -543,7 +543,7 @@ class TahinHandPoseController {
       dir0[1] * (1 - frac) + d1[1] * frac,
       dir0[2] * (1 - frac) + d1[2] * frac
     );
-    if (yAxis.lengthSq() < 1e-8) return false;
+    if (!Number.isFinite(yAxis.lengthSq()) || yAxis.lengthSq() < 1e-8) return false;
     yAxis.normalize();
 
     const pVec = new THREE.Vector3(
@@ -552,7 +552,7 @@ class TahinHandPoseController {
       palm0[2] * (1 - frac) + p1[2] * frac
     );
     let zAxis = pVec.clone().addScaledVector(yAxis, -pVec.dot(yAxis));
-    if (zAxis.lengthSq() < 1e-8) return false;
+    if (!Number.isFinite(zAxis.lengthSq()) || zAxis.lengthSq() < 1e-8) return false;
     zAxis.normalize();
 
     const mix = THREE.MathUtils.clamp(poseMix ?? 1.0, 0, 1);
@@ -566,8 +566,8 @@ class TahinHandPoseController {
 
     let qBlended = buildBlended(zAxis);
     // Guard against 1-frame MediaPipe palm_normal cross-product sign flips (>100 deg)
-    // across the entire sign lifecycle (including lift and ending transitions).
-    const refQuat = wristState?.prevTarget || qHandBindLocal;
+    // across signing frames using previous frame target (never neutral bind pose).
+    const refQuat = wristState?.prevTarget || null;
     if (refQuat) {
       const angDirect = refQuat.angleTo(qBlended);
       if (angDirect > 1.75) {
@@ -2558,25 +2558,25 @@ class AvatarRenderer {
       const t = smooth(el / dur);
       this._lUpperArm.rotation.set(
         curr.lUX * (1 - t) + (REST.lUX || 0) * t,
-        REST.lUY || 0,
+        curr.lUY * (1 - t) + (REST.lUY || 0) * t,
         curr.lUZ * (1 - t) + (REST.lUZ || 0) * t
       );
       this._rUpperArm.rotation.set(
         curr.rUX * (1 - t) + (REST.rUX || 0) * t,
-        REST.rUY || 0,
+        curr.rUY * (1 - t) + (REST.rUY || 0) * t,
         curr.rUZ * (1 - t) + (REST.rUZ || 0) * t
       );
       if (this._lForearm) {
         this._lForearm.rotation.set(
           curr.lFX * (1 - t) + (REST.lFX || 0) * t,
-          REST.lFY || 0,
+          curr.lFY * (1 - t) + (REST.lFY || 0) * t,
           curr.lFZ * (1 - t) + (REST.lFZ || 0) * t
         );
       }
       if (this._rForearm) {
         this._rForearm.rotation.set(
           curr.rFX * (1 - t) + (REST.rFX || 0) * t,
-          REST.rFY || 0,
+          curr.rFY * (1 - t) + (REST.rFY || 0) * t,
           curr.rFZ * (1 - t) + (REST.rFZ || 0) * t
         );
       }
